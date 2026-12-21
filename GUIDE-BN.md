@@ -51,7 +51,7 @@
    - Start: `gunicorn app:app --bind 0.0.0.0:$PORT --timeout 300`
    - Plan: Free
 4. Environment-এ উপরের সব env বসাও।
-5. Deploy শেষে লিংক পাবে, যেমন `https://personal-assistant.onrender.com`
+5. Deploy শেষে লিংক পাবে। তোমার live backend: `https://personal-assistant-g8s7.onrender.com` (strings.xml-এ বসানো আছে)
    - ব্রাউজারে খুললে চ্যাট UI আসবে। Free tier ঘুমিয়ে থাকে, প্রথমবার খুলতে ৩০-৬০ সেকেন্ড লাগতে পারে।
 
 ## ৬) Android APK Build (5MB-এর নিচে)

@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">Personal Assistant</string>
     <!-- Render deploy-er por ekhane tomar backend URL bosao -->
-    <string name="backend_url">https://personal-assistant.onrender.com/</string>
+    <string name="backend_url">https://personal-assistant-g8s7.onrender.com/</string>
 </resources>

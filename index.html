@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personal Assistant</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* Fallback styles if Tailwind CDN cannot load (offline / slow net) */
+  :root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--out:#005c4b;--txt:#e9edef;--mut:#8696a0;--acc:#00a884}
+  *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  #app{display:flex;flex-direction:column;height:100dvh;max-width:820px;margin:0 auto}
+  header{background:var(--panel);padding:10px 14px;display:flex;align-items:center;gap:10px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#00a884,#53bdeb);
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#06281f}
+  #status{font-size:12px;color:var(--mut)}
+  #tools{display:flex;gap:8px;padding:8px 10px;background:var(--panel);overflow-x:auto}
+  .chip{background:var(--in);color:var(--txt);border:1px solid #2a3942;border-radius:999px;
+    padding:7px 13px;font-size:13px;white-space:nowrap;cursor:pointer}
+  .chip:active{background:var(--acc);color:#06281f}
+  #chat{flex:1;overflow-y:auto;padding:14px 10px;background:
+    radial-gradient(600px 300px at 20% 0%,rgba(0,168,132,.12),transparent),var(--bg)}
+  .row{display:flex;margin:5px 0}.row.me{justify-content:flex-end}
+  .bubble{max-width:82%;padding:8px 11px;border-radius:10px;font-size:15px;line-height:1.45;
+    white-space:pre-wrap;word-break:break-word;background:var(--in);border-top-left-radius:2px}
+  .me .bubble{background:var(--out);border-top-left-radius:10px;border-top-right-radius:2px}
+  .time{display:block;text-align:right;font-size:10px;color:rgba(233,237,239,.6);margin-top:3px}
+  .perm{display:flex;gap:8px;margin-top:8px}
+  .perm button{flex:1;padding:9px;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+  .yes{background:var(--acc);color:#06281f}.no{background:#3b4a54;color:var(--txt)}
+  #progressWrap{display:none;padding:8px 14px;background:var(--panel)}
+  #bar{height:8px;background:var(--in);border-radius:99px;overflow:hidden}
+  #barFill{height:100%;width:0;background:var(--acc);transition:width .4s}
+  form#composer{display:flex;gap:8px;padding:9px;background:var(--panel);align-items:flex-end}
+  #msg{flex:1;background:var(--in);color:var(--txt);border:0;border-radius:22px;
+    padding:11px 15px;font-size:15px;resize:none;max-height:110px;outline:none}
+  #send{width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);
+    color:#fff;font-size:19px;cursor:pointer;flex:none}
+  .sheet{display:none;background:var(--panel);padding:14px;border-top:1px solid #2a3942;
+    max-height:62dvh;overflow-y:auto}
+  .sheet h3{margin:0 0 10px;font-size:16px}
+  .sheet input,.sheet textarea,.sheet select{width:100%;background:var(--in);color:var(--txt);
+    border:1px solid #2a3942;border-radius:9px;padding:10px;margin:5px 0;font-size:14px}
+  .sheet .go{width:100%;padding:12px;border:0;border-radius:9px;background:var(--acc);
+    color:#06281f;font-weight:800;cursor:pointer;margin-top:6px}
+  .note{font-size:12px;color:var(--mut);line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="avatar">PA</div>
+    <div>
+      <div style="font-weight:700">Personal Assistant</div>
+      <div id="status">checking…</div>
+    </div>
+  </header>
+
+  <div id="tools">
+    <button class="chip" onclick="toggleSheet('fbSheet')">📘 Facebook Post</button>
+    <button class="chip" onclick="toggleSheet('igSheet')">📸 Instagram</button>
+    <button class="chip" onclick="toggleSheet('ytSheet')">▶️ YouTube Upload</button>
+    <button class="chip" onclick="toggleSheet('ghSheet')">🐙 GitHub</button>
+    <button class="chip" onclick="toggleSheet('screenSheet')">📱 Screen Dekho</button>
+    <button class="chip" onclick="toggleSheet('fixSheet')">🛠️ Test &amp; Fix</button>
+    <button class="chip" onclick="quick('Amar repo list dekhao')">📂 Repo List</button>
+    <button class="chip" onclick="clearHistory()">🗑️ Chat Clear</button>
+  </div>
+
+  <div id="chat"></div>
+
+  <div id="progressWrap">
+    <div style="font-size:13px;margin-bottom:5px">YouTube upload: <span id="pct">0%</span></div>
+    <div id="bar"><div id="barFill"></div></div>
+  </div>
+
+  <!-- Facebook -->
+  <div class="sheet" id="fbSheet"><h3>📘 Facebook Page Post</h3>
+    <textarea id="fbText" rows="3" placeholder="Post-er lekha (Bangla/English)"></textarea>
+    <input id="fbImage" placeholder="Image URL (optional, public link)">
+    <button class="go" onclick="prepareAction('facebook_post',{text:v('fbText'),image_url:v('fbImage')})">Preview Dekhao</button>
+    <p class="note">Preview-er por Haa bollei post hobe. Password/OTP kokhono lagbe na.</p></div>
+
+  <!-- Instagram -->
+  <div class="sheet" id="igSheet"><h3>📸 Instagram Post</h3>
+    <textarea id="igText" rows="3" placeholder="Caption"></textarea>
+    <input id="igImage" placeholder="Public image URL (lagbei)">
+    <button class="go" onclick="prepareAction('instagram_post',{text:v('igText'),image_url:v('igImage')})">Preview Dekhao</button></div>
+
+  <!-- YouTube -->
+  <div class="sheet" id="ytSheet"><h3>▶️ YouTube Video Upload</h3>
+    <input type="file" id="ytFile" accept="video/*">
+    <input id="ytTitle" placeholder="Title (Bangla)">
+    <textarea id="ytDesc" rows="3" placeholder="Description (Bangla)"></textarea>
+    <select id="ytPrivacy"><option value="unlisted">Unlisted</option>
+      <option value="public">Public</option><option value="private">Private</option></select>
+    <button class="go" onclick="prepareYouTube()">Preview Dekhao</button></div>
+
+  <!-- GitHub -->
+  <div class="sheet" id="ghSheet"><h3>🐙 GitHub</h3>
+    <input id="ghRepoName" placeholder="Notun repo-r naam">
+    <button class="go" onclick="prepareAction('github_create_repo',{name:v('ghRepoName')})">Repo Banao (Preview)</button>
+    <hr style="border-color:#2a3942;margin:14px 0">
+    <input id="ghRepo" placeholder="Repo naam (file-er jonno)">
+    <input id="ghPath" placeholder="File path, jemon main.py">
+    <textarea id="ghContent" rows="6" placeholder="Code / lekha"></textarea>
+    <input id="ghCommit" placeholder="Commit message (optional)">
+    <button class="go" onclick="prepareAction('github_file',{repo:v('ghRepo'),path:v('ghPath'),content:v('ghContent'),commit:v('ghCommit')})">File Commit (Preview)</button>
+    <button class="go" style="background:#7a2e2e;color:#fff"
+      onclick="prepareAction('github_delete_file',{repo:v('ghRepo'),path:v('ghPath')})">File Delete (Preview)</button>
+    <p class="note">Delete-o permission chara hobe na.</p></div>
+
+
+  <!-- Screen (consent-based MediaProjection / screenshot upload) -->
+  <div class="sheet" id="screenSheet"><h3>📱 Phone Screen Dekho</h3>
+    <p class="note">Registration/login nai. Screen dekhte Android system permission dialog asbe —
+    tumi Allow dilei kebol screen capture hobe, upore notification + Stop button thakbe.
+    Screenshot server-e save hoy na, shudhu tumi Analyze chaple AI vision model-e jay.
+    Problem hole AI tap-by-tap step bole dibe, step kore abar screenshot pathao.</p>
+    <button class="go" onclick="startScreen()">▶️ Screen Share Shuru (Permission)</button>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="captureAgain()">📸 Abar Screenshot Nao</button>
+    <button class="go" style="background:#7a2e2e;color:#fff" onclick="stopScreen()">⏹️ Screen Share Bondho</button>
+    <p class="note">Browser-e thakle screenshot file select koro:</p>
+    <input type="file" id="screenFile" accept="image/*" onchange="screenFromFile(this)">
+    <img id="screenPreview" style="display:none;width:100%;border-radius:10px;margin:8px 0">
+    <input id="screenQ" placeholder="Problem ki? Jemon: ei error ta kivabe thik korbo?">
+    <button class="go" onclick="analyzeScreen()">🔍 AI diye Screen Analyze Koro</button>
+  </div>
+
+  <!-- Test & Fix -->
+  <div class="sheet" id="fixSheet"><h3>🛠️ Test &amp; Fix (Error Thik Koro)</h3>
+    <p class="note">Code paste koro ba GitHub file ano. Safe syntax/parse check hobe —
+    code server-e run kora hoy na. AI fixed code + diff dibe, GitHub-e apply korte hole
+    age preview, tarpor Haa / Na permission lagbe.</p>
+    <input id="fixRepo" placeholder="GitHub repo (optional, file anar jonno)">
+    <input id="fixPath" placeholder="File path, jemon main.py (optional)">
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="fetchGithubFile()">⬇️ GitHub theke File Ano</button>
+    <input id="fixName" placeholder="File naam, jemon main.py / app.js / data.json">
+    <textarea id="fixCode" rows="8" placeholder="Code ekhane paste koro"></textarea>
+    <textarea id="fixError" rows="3" placeholder="Error message (optional)"></textarea>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="runCheck()">✅ Shudhu Test (Syntax Check)</button>
+    <button class="go" onclick="runAnalyze()">🤖 AI Analyze + Fix Banao</button>
+    <pre id="fixResult" style="white-space:pre-wrap;font-size:12px;background:#0b141a;padding:10px;border-radius:9px;display:none;max-height:40dvh;overflow:auto"></pre>
+    <div id="fixActions" style="display:none">
+      <button class="go" style="background:#3b4a54;color:#fff" onclick="downloadFix()">⬇️ Fixed File Download</button>
+      <button class="go" onclick="applyFixGithub()">🐙 GitHub-e Apply (Preview + Permission)</button>
+    </div>
+  </div>
+
+  <form id="composer">
+    <textarea id="msg" rows="1" placeholder="Message lekho bhai… (Bangla / English)"></textarea>
+    <button id="send" type="submit" aria-label="Send">➤</button>
+  </form>
+</div>
+
+<script>
+const chatEl=document.getElementById('chat');
+let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
+const v=id=>document.getElementById(id).value.trim();
+function save(){localStorage.setItem('pa_history',JSON.stringify(history.slice(-100)))}
+function bubble(text,me,action){
+  const row=document.createElement('div');row.className='row'+(me?' me':'');
+  const b=document.createElement('div');b.className='bubble';b.textContent=text;
+  const t=document.createElement('span');t.className='time';
+  t.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  b.appendChild(t);
+  if(action&&action.status==='waiting_permission'){
+    const p=document.createElement('div');p.className='perm';
+    const y=document.createElement('button');y.className='yes';y.textContent='✅ Haa, koro';
+    const n=document.createElement('button');n.className='no';n.textContent='❌ Na';
+    y.onclick=()=>{p.remove();confirmAction(action.id,'Haa')};
+    n.onclick=()=>{p.remove();confirmAction(action.id,'Na')};
+    p.append(y,n);b.appendChild(p);
+  }
+  row.appendChild(b);chatEl.appendChild(row);chatEl.scrollTop=chatEl.scrollHeight;
+}
+function add(text,me,action){history.push({role:me?'user':'assistant',text});save();bubble(text,me,action)}
+history.forEach(h=>bubble(h.text,h.role==='user'));
+if(!history.length) add('Assalamu alaikum bhai! Ami tomar Personal Assistant. Bangla/English-e chat koro, code, kobita, krishi poramorsho — sob hobe. Facebook post, YouTube upload, GitHub kaj-o korte pari, kintu prottek kajer age permission chaibo: Haa / Na?',false);
+
+async function postJSON(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return r.json();
+}
+async function sendMsg(text){
+  add(text,true);
+  try{
+    const d=await postJSON('/api/chat',{message:text,history:history.slice(-12)});
+    add(d.reply||'Bujhlam na bhai, abar bolo?',false,d.action);
+  }catch(e){add('Server-e connect hoilo na bhai. Backend (Render) chalu ache kina dekho.',false)}
+}
+document.getElementById('composer').addEventListener('submit',e=>{
+  e.preventDefault();const m=document.getElementById('msg');
+  const text=m.value.trim();if(!text)return;m.value='';sendMsg(text);
+});
+document.getElementById('msg').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('composer').requestSubmit()}
+});
+function quick(t){sendMsg(t)}
+function clearHistory(){history=[];save();chatEl.innerHTML='';add('Chat clear kore dilam bhai.',false)}
+function toggleSheet(id){
+  document.querySelectorAll('.sheet').forEach(s=>{if(s.id!==id)s.style.display='none'});
+  const s=document.getElementById(id);
+  s.style.display=s.style.display==='block'?'none':'block';
+}
+async function prepareAction(type,payload){
+  document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');
+  try{
+    const d=await postJSON('/api/action/prepare',{type,payload});
+    add(d.reply||'Problem hoise',false,d.action);
+  }catch(e){add('Server-e connect hoilo na bhai.',false)}
+}
+async function prepareYouTube(){
+  const f=document.getElementById('ytFile').files[0];
+  if(!f){add('Age video file select koro bhai.',false);return}
+  const fd=new FormData();fd.append('video',f);
+  fd.append('title',v('ytTitle'));fd.append('description',v('ytDesc'));
+  fd.append('privacy',document.getElementById('ytPrivacy').value);
+  document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');
+  add('Video pathacchi preview-r jonno…',true);
+  try{
+    const r=await fetch('/api/youtube/prepare',{method:'POST',body:fd});
+    const d=await r.json();add(d.reply||'Problem hoise',false,d.action);
+  }catch(e){add('Upload preview hoilo na bhai, server check koro.',false)}
+}
+async function confirmAction(id,answer){
+  add(answer,true);
+  try{
+    const d=await postJSON('/api/action/confirm',{id,answer});
+    add(d.reply||'',false);
+    if(d.action&&d.action.type==='youtube_upload'&&answer==='Haa')pollProgress(id);
+  }catch(e){add('Server-e connect hoilo na bhai.',false)}
+}
+async function pollProgress(id){
+  const wrap=document.getElementById('progressWrap');wrap.style.display='block';
+  const timer=setInterval(async()=>{
+    try{
+      const d=await (await fetch('/api/action/'+id)).json();
+      const a=d.action;if(!a)return;
+      document.getElementById('barFill').style.width=(a.progress||0)+'%';
+      document.getElementById('pct').textContent=(a.progress||0)+'%';
+      if(a.status==='done'||a.status==='failed'){
+        clearInterval(timer);
+        add(a.result?(a.result.message||('Problem: '+a.result.error)):'Upload shesh',false);
+        setTimeout(()=>wrap.style.display='none',2500);
+      }
+    }catch(e){clearInterval(timer)}
+  },1500);
+}
+
+// ---- v2 Screen (consent-based) ----
+let screenImage=null, screenMime='image/jpeg', lastFixId=null;
+function showScreenPreview(){
+  const img=document.getElementById('screenPreview');
+  if(screenImage){img.src='data:'+screenMime+';base64,'+screenImage;img.style.display='block'}
+}
+window.onScreenCapture=function(b64,mime){screenImage=b64;screenMime=mime||'image/jpeg';
+  showScreenPreview();add('Screenshot peyechi bhai. Ekhon Analyze chap dao, dekhe step bole dicchi.',false)};
+window.onScreenCaptureStopped=function(){add('Screen share bondho kore dilam bhai.',false)};
+window.onScreenCaptureError=function(m){add('Screen capture problem: '+m,false)};
+function startScreen(){
+  if(window.PersonalAssistant&&PersonalAssistant.startScreenCapture){PersonalAssistant.startScreenCapture()}
+  else add('Browser-e screen share nai bhai, screenshot file select koro. Android app-e permission dialog asbe.',false);
+}
+function captureAgain(){
+  if(window.PersonalAssistant&&PersonalAssistant.captureNow){PersonalAssistant.captureNow()}
+  else add('Age Screen Share Shuru koro bhai.',false);
+}
+function stopScreen(){
+  if(window.PersonalAssistant&&PersonalAssistant.stopScreenCapture){PersonalAssistant.stopScreenCapture()}
+  screenImage=null;document.getElementById('screenPreview').style.display='none';
+}
+function screenFromFile(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{screenImage=String(r.result).split(',')[1];screenMime=f.type||'image/jpeg';showScreenPreview()};
+  r.readAsDataURL(f);
+}
+async function analyzeScreen(){
+  if(!screenImage){add('Age screenshot nao bhai.',false);return}
+  add('Screen analyze korte pathacchi…',true);
+  try{
+    const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,question:v('screenQ')});
+    add(d.reply||'Problem hoise',false);
+  }catch(e){add('Server-e connect hoilo na bhai.',false)}
+}
+// ---- v2 Test & Fix ----
+function showFix(text){const el=document.getElementById('fixResult');
+  el.style.display='block';el.textContent=text}
+function checksText(d){return (d.checks||[]).map(c=>
+  (c.ok===true?'✅ ':c.ok===false?'❌ ':'⏭️ ')+c.check+': '+c.detail).join('\n')+
+  ((d.hints&&d.hints.length)?'\n'+d.hints.join('\n'):'')}
+async function fetchGithubFile(){
+  try{
+    const d=await postJSON('/api/testfix/github-fetch',{repo:v('fixRepo'),path:v('fixPath')});
+    if(d.ok){document.getElementById('fixCode').value=d.code;
+      document.getElementById('fixName').value=d.filename;showFix('File ana hoise: '+d.filename)}
+    else showFix(d.reply||'File ana jay nai');
+  }catch(e){showFix('Server-e connect hoilo na')}
+}
+async function runCheck(){
+  try{
+    const d=await postJSON('/api/testfix/check',{code:document.getElementById('fixCode').value,filename:v('fixName')});
+    showFix(d.ok?checksText(d)+'\n'+(d.note||''):(d.reply||'Problem'));
+  }catch(e){showFix('Server-e connect hoilo na')}
+}
+async function runAnalyze(){
+  showFix('AI analyze kortese… ektu wait koro bhai');
+  try{
+    const d=await postJSON('/api/testfix/analyze',{code:document.getElementById('fixCode').value,
+      filename:v('fixName'),error:document.getElementById('fixError').value});
+    if(!d.ok){showFix(d.reply||'Problem');return}
+    let out=checksText(d)+'\n\n'+(d.reply||'');
+    if(d.diff)out+='\n\n--- Diff ---\n'+d.diff;
+    if(d.fixed_checks)out+='\n\nFixed code re-test:\n'+checksText({checks:d.fixed_checks});
+    if(d.ask)out+='\n\n'+d.ask;
+    showFix(out);
+    lastFixId=d.fix_id||null;
+    document.getElementById('fixActions').style.display=lastFixId?'block':'none';
+    add('Test & Fix result ready bhai, sheet-e dekho. '+(d.ask||''),false);
+  }catch(e){showFix('Server-e connect hoilo na')}
+}
+function downloadFix(){if(lastFixId)window.open('/api/testfix/download/'+lastFixId,'_blank')}
+async function applyFixGithub(){
+  if(!lastFixId){add('Age AI Analyze kore fix banao bhai.',false);return}
+  if(!v('fixRepo')||!v('fixPath')){add('GitHub repo ar file path dao bhai.',false);return}
+  document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');
+  try{
+    const d=await postJSON('/api/testfix/apply-github',{fix_id:lastFixId,repo:v('fixRepo'),path:v('fixPath')});
+    add(d.reply||'Problem hoise',false,d.action);
+  }catch(e){add('Server-e connect hoilo na bhai.',false)}
+}
+
+fetch('/api/status').then(r=>r.json()).then(s=>{
+  const on=Object.entries(s).filter(([,x])=>x).map(([k])=>k);
+  document.getElementById('status').textContent=
+    on.length?'online • no registration • '+on.join(', '):'online • no registration • AI bosano nai (GUIDE-BN.md)';
+}).catch(()=>document.getElementById('status').textContent='backend offline');
+</script>
+</body>
+</html>

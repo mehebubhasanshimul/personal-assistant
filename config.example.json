@@ -1,0 +1,14 @@
+{
+  "ai_provider": "auto",
+  "ai_base_url": "http://localhost:11434/v1",
+  "ai_api_key": "ollama",
+  "ai_model": "qwen2.5:7b",
+  "ai_vision_model": "llava",
+  "gemini_api_key": "YOUR_GEMINI_API_KEY",
+  "facebook_page_id": "YOUR_FACEBOOK_PAGE_ID",
+  "facebook_page_access_token": "YOUR_PAGE_ACCESS_TOKEN",
+  "instagram_user_id": "YOUR_INSTAGRAM_BUSINESS_USER_ID",
+  "youtube_access_token": "YOUR_YOUTUBE_OAUTH2_ACCESS_TOKEN",
+  "github_token": "YOUR_GITHUB_PERSONAL_ACCESS_TOKEN",
+  "github_username": "your-github-username"
+}

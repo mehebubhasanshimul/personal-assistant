@@ -1,0 +1,120 @@
+# Personal Assistant — বাংলা গাইড (ধাপে ধাপে)
+
+এই অ্যাপে পাসওয়ার্ড / OTP / 2FA কখনো লাগবে না। শুধু API Token লাগবে।
+টোকেন কখনো GitHub-এ পাবলিক করবে না — `config.json` ফাইল `.gitignore`-এ আছে,
+আর Render-এ Environment Variable হিসেবে বসানোই সবচেয়ে নিরাপদ।
+
+---
+
+## ১) Gemini API Key (চ্যাটের ব্রেইন) — ফ্রি
+1. https://aistudio.google.com/apikey -তে যাও, Google অ্যাকাউন্টে লগইন করো।
+2. **Create API key** চাপো, key কপি করো।
+3. Render-এ env বসাও: `GEMINI_API_KEY = তোমার key`
+   (অথবা লোকালে `config.json`-এ `"gemini_api_key"`)
+
+## ২) Facebook Page Access Token + Instagram
+1. https://developers.facebook.com -এ App বানাও (Business টাইপ)।
+2. তোমার Facebook Page-এর সাথে Instagram Business/Creator অ্যাকাউন্ট লিংক করো
+   (Page Settings → Linked Accounts)।
+3. Graph API Explorer (https://developers.facebook.com/tools/explorer/) -এ
+   permission দাও: `pages_manage_posts`, `pages_read_engagement`,
+   `instagram_basic`, `instagram_content_publish`।
+4. Explorer-এ `me/accounts` চালালে তোমার Page-এর **Page Access Token** আর **Page ID** পাবে।
+5. Instagram User ID: `/{page-id}?fields=instagram_business_account` চালালে পাবে।
+6. Render env: `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`, `IG_USER_ID`
+7. লম্বা মেয়াদের token চাইলে Access Token Tool দিয়ে long-lived token বানাও।
+   ⚠️ Instagram পোস্টে **public image URL** লাগবে (নিজের ছবি কোথাও হোস্ট করে লিংক দাও)।
+
+## ৩) YouTube OAuth2 Token
+1. https://console.cloud.google.com -এ প্রজেক্ট বানাও।
+2. **YouTube Data API v3** Enable করো।
+3. OAuth consent screen সেট করো, তারপর Credentials → OAuth Client ID (Web) বানাও।
+4. https://developers.google.com/oauthplayground -এ নিজের Client ID/Secret বসিয়ে
+   scope দাও: `https://www.googleapis.com/auth/youtube.upload`
+5. Authorize করে **Access Token** কপি করো।
+6. Render env: `YOUTUBE_ACCESS_TOKEN = token`
+   ⚠️ এই token প্রায় ১ ঘণ্টা থাকে। মেয়াদ শেষ হলে আবার নিতে হবে।
+   স্থায়ী সমাধান চাইলে refresh token দিয়ে backend আপগ্রেড করা যাবে।
+
+## ৪) GitHub Personal Access Token
+1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens**
+2. Generate new token: Repository access = All (বা নির্দিষ্ট), Permissions:
+   **Contents: Read and write**, **Administration: Read and write** (repo বানাতে লাগে)।
+3. Token কপি করো (একবারই দেখায়)।
+4. Render env: `GITHUB_TOKEN = token`, `GITHUB_USERNAME = তোমার-username`
+
+## ৫) Render-এ Backend Deploy (ফ্রি)
+1. এই কোড GitHub repo-তে push করো (`config.json` push হবে না, .gitignore আছে)।
+2. https://render.com → New → Web Service → repo সিলেক্ট করো।
+3. `render.yaml` থাকলে Render নিজেই সেটিং নেবে। না হলে:
+   - Build: `pip install -r requirements.txt`
+   - Start: `gunicorn app:app --bind 0.0.0.0:$PORT --timeout 300`
+   - Plan: Free
+4. Environment-এ উপরের সব env বসাও।
+5. Deploy শেষে লিংক পাবে, যেমন `https://personal-assistant.onrender.com`
+   - ব্রাউজারে খুললে চ্যাট UI আসবে। Free tier ঘুমিয়ে থাকে, প্রথমবার খুলতে ৩০-৬০ সেকেন্ড লাগতে পারে।
+
+## ৬) Android APK Build (5MB-এর নিচে)
+1. `android/app/src/main/res/values/strings.xml`-এ `backend_url`-এ তোমার Render লিংক বসাও।
+2. GitHub-এ push করলেই `.github/workflows/build.yml` অটো APK বানাবে।
+3. GitHub repo → **Actions** ট্যাব → শেষ run → **Artifacts** থেকে APK নামাও,
+   অথবা **Releases** থেকে `app-debug.apk` নামাও।
+4. ফোনে ইনস্টল করো (Unknown apps allow করতে হতে পারে)।
+
+## ৭) ব্যবহার
+- চ্যাট: "একটা কবিতা লেখো", "Python code dao", "ধান চাষের পরামর্শ দাও"
+- Facebook: চ্যাটে লেখো `Facebook e post de: তোমার লেখা`
+  → Agent draft দেখাবে → **Haa** বললেই post, **Na** বললে cancel।
+- GitHub: `repo banao my-repo`, `Amar repo list dekhao`
+- YouTube/Facebook/GitHub ফর্ম: উপরের বাটনগুলো থেকে।
+- প্রতিটা post/upload/delete-এর আগে Agent জিজ্ঞেস করবে: **"Ei kaj ta korbo? Haa / Na?"**
+- সব কাজ `actions.log` ফাইলে সময়সহ লেখা থাকে (টোকেন লেখা হয় না)।
+  ⚠️ Render free tier-এ ফাইল স্থায়ী নয়, restart-এ log মুছে যেতে পারে।
+
+## নিরাপত্তা
+- টোকেন শুধু Render env / `config.json`-এ। `index.html`-এ কোনো টোকেন নেই।
+- কেউ পাসওয়ার্ড/OTP চাইলে দেবে না — এই অ্যাপ কখনো চাইবে না।
+- টোকেন ফাঁস হলে সাথে সাথে ওই সার্ভিস থেকে revoke করে নতুন বানাও।
+
+---
+
+## v2 — Open-Source AI (Registration ছাড়া) + Screen Dekho + Test & Fix
+
+অ্যাপে কোনো registration/login নেই। AI brain দুইভাবে চলবে:
+
+### ক) Open-source AI — Ollama (ফ্রি, নিজের PC-তে)
+1. PC-তে Ollama install করো: https://ollama.com/download
+2. Terminal-এ চালাও: `ollama pull qwen2.5:7b` (chat/code) আর screen দেখার জন্য `ollama pull llava`
+   - হালকা PC হলে `qwen2.5:3b`, শক্তিশালী হলে `llama3.1:8b` / `qwen2.5-coder:7b`।
+3. `ollama serve` চালু রাখো (সাধারণত নিজেই চালু থাকে)।
+4. Backend-এর config/env-এ বসাও:
+   - `AI_BASE_URL=http://localhost:11434/v1`
+   - `AI_MODEL=qwen2.5:7b`
+   - `AI_VISION_MODEL=llava`
+   - `AI_API_KEY=ollama` (Ollama-তে আসল key লাগে না, এই লেখাটাই যথেষ্ট)
+   - `AI_PROVIDER=auto`
+5. ⚠️ সৎ কথা: backend যদি Render-এ থাকে, Render তোমার PC-র `localhost` দেখতে পাবে না।
+   তখন হয় backend নিজের PC-তে চালাও (`python app.py`), নয়তো Ollama-কে
+   tunnel/public endpoint দিয়ে reachable করো, নয়তো OpenRouter/HuggingFace-এর
+   OpenAI-compatible endpoint ব্যবহার করো (সেখানে তাদের key লাগতে পারে —
+   কিন্তু এই অ্যাপে registration নেই)। Gemini key থাকলে সেটা fallback হিসেবে চলবে।
+
+### খ) 📱 Screen Dekho (সম্মতিতে, গোপনে নয়)
+1. অ্যাপে **📱 Screen Dekho** → **Screen Share Shuru** চাপো।
+2. Android system permission dialog আসবে — তুমি Allow দিলেই কেবল screen capture হবে।
+3. উপরে notification + **Stop** button সবসময় থাকবে। যেকোনো সময় বন্ধ করা যাবে।
+4. Screenshot preview দেখবে। **Analyze** চাপলেই কেবল ছবিটা AI vision model-এ যাবে,
+   server-এ save হয় না।
+5. AI বাংলায় problem + tap-by-tap step বলবে। Step করে আবার **Abar Screenshot Nao** →
+   Analyze, AI check করে দেবে।
+6. Accessibility দিয়ে নিজে নিজে tap করানো হয়নি — সেটা ঝুঁকিপূর্ণ/covert হতে পারে,
+   তাই AI step বলবে, tap তুমি নিজে করবে। এটাই নিরাপদ।
+
+### গ) 🛠️ Test & Fix (Error নিজে ঠিক করা)
+1. **🛠️ Test & Fix** sheet খোলো। Code paste করো, বা GitHub repo/path দিয়ে file আনো।
+2. **Shudhu Test** = safe syntax/parse check (Python AST, JS node --check, JSON/YAML)।
+   ⚠️ তোমার code server-এ run করা হয় না — শুধু syntax check, তাই নিরাপদ।
+3. **AI Analyze + Fix** = AI error-এর কারণ + fixed code + diff দেবে, fixed code আবার
+   safe check দিয়ে re-test হবে।
+4. Fixed file download করতে পারো, বা **GitHub-e Apply** চাপলে preview দেখিয়ে
+   **"Ei kaj ta korbo? Haa / Na?"** জিজ্ঞেস করবে — Haa বললেই commit হবে।

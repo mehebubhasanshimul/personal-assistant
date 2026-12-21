@@ -1,0 +1,6 @@
+config.json
+actions.log
+uploads/
+__pycache__/
+*.pyc
+.env

@@ -172,6 +172,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             addView(btn("🔋 Saver চালু/বন্ধ (৪৫s)", Color.parseColor("#365314")) {
                 saver = !saver; updateAutoStatus(); scheduleAuto(if (saver) 45000L else 25000L)
             })
+            addView(btn("▶ স্ক্রিন শেয়ার চালু করো", Color.parseColor("#155e75")) { openAppForScreen() })
             addView(btn("🏠 অ্যাপ খোলো", Color.parseColor("#334155")) { openApp() })
             addView(btn("⏹ Stop / বন্ধ", Color.parseColor("#7f1d1d")) { stopAll() })
         }
@@ -284,6 +285,12 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     private fun updateLayout() {
         val r = root ?: return; val p = params ?: return
         try { wm?.updateViewLayout(r, p) } catch (_: Exception) {}
+    }
+
+    private fun openAppForScreen() {
+        startActivity(Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra("autostart_screen", true))
     }
 
     private fun openApp() {

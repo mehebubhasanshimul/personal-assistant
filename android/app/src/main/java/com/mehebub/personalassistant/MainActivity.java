@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         // Marker so bundled frontend knows it is inside the Android app
         // (bridge detection never falsely says "browser-e na").
-        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.6");
+        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.9");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest request) {
@@ -91,14 +91,21 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (getIntent() != null && getIntent().getBooleanExtra("autostart_screen", false)) {
+            getIntent().removeExtra("autostart_screen");
+            if (web != null) web.postDelayed(() ->
+                web.evaluateJavascript("window.toggleFloatingBubble && toggleFloatingBubble()", null), 600);
+        }
         // User returned from HyperOS overlay settings: if permission now
         // granted, continue automatically to screen-share consent + bubble.
         if (pendingOverlayPermission) {
             pendingOverlayPermission = false;
             if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) {
+                // Bubble FIRST so user sees it immediately, then consent.
+                OverlayService.start(this);
                 pendingOverlay = true;
                 if (ScreenCaptureService.isRunning()) {
-                    OverlayService.start(this); pendingOverlay = false;
+                    pendingOverlay = false;
                 } else {
                     Bridge b = new Bridge(); b.startScreenCapture();
                 }
@@ -125,9 +132,10 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void startScreenCapture() {
             runOnUiThread(() -> {
-                if (Build.VERSION.SDK_INT >= 33) {
-                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1003);
-                }
+                // NOTE: do NOT request POST_NOTIFICATIONS here. Two system
+                // dialogs racing (notification + MediaProjection) made the
+                // screen-share consent vanish on HyperOS, so bubble never
+                // started. Notification permission is asked elsewhere.
                 MediaProjectionManager mpm = (MediaProjectionManager)
                         getSystemService(MEDIA_PROJECTION_SERVICE);
                 startActivityForResult(mpm.createScreenCaptureIntent(), SCREEN_REQ);
@@ -254,9 +262,12 @@ public class MainActivity extends Activity {
                     openOverlaySettings();
                     return;
                 }
+                // Bubble FIRST (visible at once), then screen-share consent.
+                // Before, bubble waited for consent, so a cancelled/racing
+                // consent dialog meant no bubble at all.
+                OverlayService.start(MainActivity.this);
                 pendingOverlay = true;
                 if (ScreenCaptureService.isRunning()) {
-                    OverlayService.start(MainActivity.this);
                     pendingOverlay = false;
                 } else {
                     startScreenCapture();

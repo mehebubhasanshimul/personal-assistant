@@ -117,7 +117,7 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void stopBackground() { BackgroundService.stop(MainActivity.this); }
-        @JavascriptInterface public boolean isBackgroundRunning() { return BackgroundService.getRunning(); }
+        @JavascriptInterface public boolean isBackgroundRunning() { return BackgroundService.running; }
 
         // ---- v3.2 Remote control (Accessibility, Haa-confirmed only) ----
         @JavascriptInterface public boolean accessibilityEnabled() {
@@ -130,34 +130,34 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public String remoteStatus() {
-            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            RemoteAccessibilityService svc = RemoteAccessibilityService.instance;
             if (svc == null) return "off";
-            return "on:" + RemoteAccessibilityService.getLastPackage();
+            return "on:" + RemoteAccessibilityService.lastPackage;
         }
         // confirmed=true only after user taps Haa in the app for THIS action.
         @JavascriptInterface public boolean remoteTap(float x, float y, boolean confirmed) {
             if (!confirmed) return false;
-            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            RemoteAccessibilityService svc = RemoteAccessibilityService.instance;
             return svc != null && svc.tap(x, y);
         }
         @JavascriptInterface public boolean remoteSwipe(float x1, float y1, float x2, float y2, boolean confirmed) {
             if (!confirmed) return false;
-            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            RemoteAccessibilityService svc = RemoteAccessibilityService.instance;
             return svc != null && svc.swipe(x1, y1, x2, y2);
         }
         @JavascriptInterface public boolean remoteBack(boolean confirmed) {
             if (!confirmed) return false;
-            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            RemoteAccessibilityService svc = RemoteAccessibilityService.instance;
             return svc != null && svc.back();
         }
         @JavascriptInterface public boolean remoteHome(boolean confirmed) {
             if (!confirmed) return false;
-            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            RemoteAccessibilityService svc = RemoteAccessibilityService.instance;
             return svc != null && svc.home();
         }
         @JavascriptInterface public boolean remoteRecents(boolean confirmed) {
             if (!confirmed) return false;
-            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            RemoteAccessibilityService svc = RemoteAccessibilityService.instance;
             return svc != null && svc.recents();
         }
         @JavascriptInterface public int[] screenSize() {
@@ -207,7 +207,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void startOverlay() { OverlayService.start(MainActivity.this); }
         @JavascriptInterface public void stopOverlay() { OverlayService.stop(MainActivity.this); }
-        @JavascriptInterface public boolean isOverlayRunning() { return OverlayService.getRunning(); }
+        @JavascriptInterface public boolean isOverlayRunning() { return OverlayService.running; }
         @JavascriptInterface public void captureNow() { ScreenCaptureService.captureNow(); }
         @JavascriptInterface public void stopScreenCapture() {
             ScreenCaptureService.stopSession(MainActivity.this);

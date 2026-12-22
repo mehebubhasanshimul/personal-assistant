@@ -200,7 +200,7 @@ background:radial-gradient(circle at 35% 30%,#a5f3fc,var(--cyan) 60%,#0284c7);bo
     <button class="chip" onclick="quick('Amar repo list dekhao')">📂<br>Repo List</button>
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.0.3</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.0.4</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -622,7 +622,7 @@ function pillSoul(){add('Soul: আমি তোমার '+(gender==='girl'?'ব
 function pillSettings(){document.getElementById('tools').scrollIntoView({behavior:'smooth'});
   add('Settings: নিচের বাটনগুলো থেকে Facebook, Instagram, YouTube, GitHub, Screen, Test & Fix — সব পাবে ভাই।',false)}
 // ===== in-app update =====
-const APP_VERSION='3.0.3';
+const APP_VERSION='3.0.4';
 function verCmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
   for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1}return 0}
 function showVersion(){add('Personal Assistant v'+APP_VERSION+' চলতেছে ভাই। আপডেট দেখতে Check Update চাপো।',false)}

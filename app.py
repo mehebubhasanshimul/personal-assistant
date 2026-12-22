@@ -73,8 +73,8 @@ SYSTEM = ("Tumi 'Personal Assistant', user-er boro bhai-er moto bondhu. "
           "jaiga na janle jiggasha koro, kokhono banano weather bolbe na. "
           "Password, OTP, 2FA kokhono chaibe na.")
 
-GEMINI_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]
-APP_VERSION = "3.0.3"
+GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
+APP_VERSION = "3.0.4"
 
 def gemini_models():
     models = []

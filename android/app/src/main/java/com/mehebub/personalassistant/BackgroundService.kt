@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
-import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.*
 import java.net.HttpURLConnection
 import java.net.URL
@@ -73,7 +72,7 @@ class BackgroundService : Service() {
         val stop = PendingIntent.getService(this, 1,
             Intent(this, BackgroundService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        return NotificationCompat.Builder(this, CHANNEL)
+        return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Personal Assistant চলছে")
             .setContentText(text)

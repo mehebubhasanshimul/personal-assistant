@@ -121,11 +121,11 @@ class BackgroundService : Service() {
         const val CHANNEL = "pa_background"
         const val NOTIF_ID = 3201
         const val ACTION_STOP = "com.mehebub.personalassistant.STOP_BG"
-        @Volatile var running = false
-        fun start(ctx: Context) {
+        @JvmField @Volatile var running = false
+        @JvmStatic fun start(ctx: Context) {
             val i = Intent(ctx, BackgroundService::class.java)
             if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
         }
-        fun stop(ctx: Context) { ctx.stopService(Intent(ctx, BackgroundService::class.java)) }
+        @JvmStatic fun stop(ctx: Context) { ctx.stopService(Intent(ctx, BackgroundService::class.java)) }
     }
 }

@@ -57,10 +57,10 @@ class RemoteAccessibilityService : AccessibilityService() {
     fun recents(): Boolean = performGlobalAction(GLOBAL_ACTION_RECENTS)
 
     companion object {
-        @Volatile var instance: RemoteAccessibilityService? = null
-        @Volatile var lastPackage: String = ""
+        @JvmField @Volatile var instance: RemoteAccessibilityService? = null
+        @JvmField @Volatile var lastPackage: String = ""
 
-        fun isEnabled(ctx: android.content.Context): Boolean {
+        @JvmStatic fun isEnabled(ctx: android.content.Context): Boolean {
             val enabled = Settings.Secure.getString(
                 ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
             return enabled.split(':').any {

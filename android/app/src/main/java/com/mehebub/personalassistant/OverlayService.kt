@@ -57,9 +57,10 @@ class OverlayService : Service() {
             addView(bubble); addView(close)
         }
         view = layout
+        @Suppress("DEPRECATION")
         val type = if (Build.VERSION.SDK_INT >= 26)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+        else WindowManager.LayoutParams.TYPE_PHONE
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -100,8 +101,8 @@ class OverlayService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.mehebub.personalassistant.STOP_OVERLAY"
-        @Volatile var running = false
-        fun start(ctx: Context) { ctx.startService(Intent(ctx, OverlayService::class.java)) }
-        fun stop(ctx: Context) { ctx.stopService(Intent(ctx, OverlayService::class.java)) }
+        @JvmField @Volatile var running = false
+        @JvmStatic fun start(ctx: Context) { ctx.startService(Intent(ctx, OverlayService::class.java)) }
+        @JvmStatic fun stop(ctx: Context) { ctx.stopService(Intent(ctx, OverlayService::class.java)) }
     }
 }

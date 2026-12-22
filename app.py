@@ -74,7 +74,7 @@ SYSTEM = ("Tumi 'Personal Assistant', user-er boro bhai-er moto bondhu. "
           "Password, OTP, 2FA kokhono chaibe na.")
 
 GEMINI_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]
-APP_VERSION = "3.0.2"
+APP_VERSION = "3.0.3"
 
 def gemini_models():
     models = []
@@ -123,7 +123,7 @@ def gemini_generate(contents, system=None, timeout=60):
         try: detail = r.json().get("error", {}).get("message", "")
         except Exception: detail = r.text[:200]
         last = _sanitize(f"{model} error {r.status_code}: {detail[:140]}"); errors.append(last)
-        if r.status_code in (400, 403, 404, 429):
+        if r.status_code in (400, 403, 404, 429, 500, 502, 503):
             continue  # model unavailable / quota: try next model in chain
         break
     raise RuntimeError(" | ".join(errors) or last)
@@ -373,6 +373,12 @@ def home(): return send_from_directory(BASE, "index.html")
 
 @app.route("/health")
 def health(): return jsonify(ok=True, app="personal-assistant", version=APP_VERSION)
+
+@app.route("/api/version")
+def api_version():
+    return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
+        apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
+        notes="রঙিন anime avatar, Gemini model fallback, অ্যাপের ভিতর আপডেট ডাউনলোড।")
 
 @app.route("/api/status")
 def status():

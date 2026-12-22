@@ -14,6 +14,9 @@ import android.content.pm.PackageManager;
 import android.webkit.JavascriptInterface;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
+import android.app.DownloadManager;
+import android.content.Context;
+import android.os.Environment;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -78,6 +81,19 @@ public class MainActivity extends Activity {
 
     /** JS bridge: screen capture starts ONLY via system consent dialog. */
     public class Bridge {
+        @JavascriptInterface public void downloadApk(String url) {
+            try {
+                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+                req.setTitle("Personal Assistant update");
+                req.setDescription("APK download hocche");
+                req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "personal-assistant-update.apk");
+                dm.enqueue(req);
+            } catch (Exception e) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+            }
+        }
         @JavascriptInterface public void startScreenCapture() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= 33) {

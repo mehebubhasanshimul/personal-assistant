@@ -47,7 +47,7 @@ padding:11px 8px;font-weight:800;font-size:12.5px;cursor:pointer;text-align:cent
 box-shadow:0 0 12px rgba(34,211,238,.25)}
 .pill:active{background:var(--cyan);color:#04121f}
 .avatarwrap{text-align:center;min-width:0}
-#bigAvatar{width:min(270px,62vw);margin:0 auto;filter:drop-shadow(0 0 22px rgba(59,130,246,.45));
+#bigAvatar{width:min(280px,64vw);margin:0 auto;filter:drop-shadow(0 0 30px rgba(168,85,247,.65)) drop-shadow(0 0 14px rgba(34,211,238,.5));
 animation:floaty 4s ease-in-out infinite}
 #bigAvatar svg{width:100%;height:auto;display:block}
 #bigAvatar.talking{animation:talk .45s ease-in-out infinite alternate}
@@ -55,6 +55,11 @@ animation:floaty 4s ease-in-out infinite}
 @keyframes talk{from{transform:scale(1)}to{transform:scale(1.025)}}
 .eye{transform-origin:center;animation:blink 4.6s infinite}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.spark{transform-origin:center;animation:sparkle 2.2s ease-in-out infinite}
+.spark2{animation-delay:.7s}.spark3{animation-delay:1.3s}
+@keyframes sparkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0deg)}50%{opacity:1;transform:scale(1.25) rotate(25deg)}}
+.hairshine{animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{0%,100%{opacity:.35}50%{opacity:.9}}
 .soulbadge{display:inline-block;margin-top:2px;border:1px solid #7f1d3d;color:#fda4af;background:rgba(80,10,30,.55);
 border-radius:999px;padding:5px 18px;font-size:13px;font-weight:700}
 .toggle{display:flex;gap:8px;justify-content:center;margin:10px 0 2px}
@@ -472,33 +477,52 @@ fetch('/api/status').then(r=>r.json()).then(s=>{
 // ===== v3: avatar / voice / clock / camera / headlines / tasks =====
 let gender=localStorage.getItem('pa_gender')||'boy';
 window.speakerOn=localStorage.getItem('pa_speaker')!=='off';
+let avatarSeq=0;
 function avatarSVG(g){
-  const girl=g==='girl';
-  const hair=girl?'#241a2e':'#14161f', skin='#f2c9a4', hood=girl?'#2a2138':'#1c2233',
-        accent=girl?'#e879f9':'#22d3ee';
-  return `<svg viewBox="0 0 240 260" role="img" aria-label="${girl?'মেয়ে':'ছেলে'} avatar">
-  <defs><linearGradient id="hg${g}" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="${hood}"/><stop offset="1" stop-color="#0b1020"/></linearGradient>
-  <radialGradient id="gl${g}" cx=".5" cy=".35" r=".75">
-    <stop offset="0" stop-color="${accent}" stop-opacity=".35"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs>
-  <circle cx="120" cy="118" r="112" fill="url(#gl${g})"/>
-  ${girl?`<path d="M62 78 Q52 190 70 238 L96 238 Q84 150 88 96 Z" fill="${hair}"/>
-          <path d="M178 78 Q188 190 170 238 L144 238 Q156 150 152 96 Z" fill="${hair}"/>`:''}
-  <path d="M120 168 Q58 176 44 260 L196 260 Q182 176 120 168Z" fill="url(#hg${g})" stroke="${accent}" stroke-opacity=".45"/>
-  <path d="M96 178 L120 214 L144 178 L132 170 L120 192 L108 170Z" fill="#0e1426"/>
-  <line x1="108" y1="196" x2="104" y2="238" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
-  <line x1="132" y1="196" x2="136" y2="238" stroke="${accent}" stroke-width="4" stroke-linecap="round"/>
-  <rect x="104" y="140" width="32" height="38" rx="12" fill="${skin}"/>
-  <ellipse cx="120" cy="104" rx="46" ry="54" fill="${skin}"/>
-  ${girl?`<path d="M72 104 Q66 38 120 34 Q174 38 168 104 Q166 66 140 58 Q120 74 96 60 Q76 68 72 104Z" fill="${hair}"/>
-          <path d="M150 44 l4 9 10 1 -7 7 2 10 -9-5 -9 5 2-10 -7-7 10-1Z" fill="${accent}"/>`
-        :`<path d="M73 96 Q70 40 120 36 Q170 40 167 96 Q160 58 128 54 Q92 50 82 76 Q76 86 73 96Z" fill="${hair}"/>`}
-  <ellipse class="eye" cx="102" cy="108" rx="5" ry="7" fill="#20242e"/>
-  <ellipse class="eye" cx="138" cy="108" rx="5" ry="7" fill="#20242e"/>
-  <path d="M92 94 Q102 89 112 94 M128 94 Q138 89 148 94" stroke="#3a2c22" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <path d="M120 112 L116 128 Q120 132 125 129" stroke="#c98d64" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <path class="mouth" d="M106 142 Q120 152 134 142" stroke="#9c5b4a" stroke-width="4" fill="none" stroke-linecap="round"/>
-  ${girl?'<circle cx="88" cy="130" r="8" fill="#f9a8d4" opacity=".45"/><circle cx="152" cy="130" r="8" fill="#f9a8d4" opacity=".45"/>':''}
+  const girl=g==='girl', u=g+(++avatarSeq);
+  const c = girl
+    ? {hair1:'#ff5fc8',hair2:'#8b3dff',hair3:'#3b1163',eye1:'#ff7ad9',eye2:'#7c3aed',hood1:'#ff4fa3',hood2:'#7c3aed',hood3:'#1e1b4b',accent:'#ffd166',accent2:'#67e8f9',skin1:'#ffe3c2',skin2:'#f7b98a',lip:'#e11d74'}
+    : {hair1:'#22d3ee',hair2:'#2563eb',hair3:'#1e1b4b',eye1:'#67e8f9',eye2:'#2563eb',hood1:'#06b6d4',hood2:'#7c3aed',hood3:'#111827',accent:'#a3e635',accent2:'#facc15',skin1:'#ffe0bd',skin2:'#f2b183',lip:'#b45309'};
+  const spark=(x,y,sc,cls,col)=>`<path class="spark ${cls}" transform="translate(${x} ${y}) scale(${sc})" d="M0-11 L2.8-2.8 L11 0 L2.8 2.8 L0 11 L-2.8 2.8 L-11 0 L-2.8-2.8Z" fill="${col}"/>`;
+  return `<svg viewBox="0 0 240 260" role="img" aria-label="${girl?'মেয়ে':'ছেলে'} anime avatar">
+  <defs>
+    <linearGradient id="hair${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.hair1}"/><stop offset=".55" stop-color="${c.hair2}"/><stop offset="1" stop-color="${c.hair3}"/></linearGradient>
+    <linearGradient id="hood${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.hood1}"/><stop offset=".55" stop-color="${c.hood2}"/><stop offset="1" stop-color="${c.hood3}"/></linearGradient>
+    <radialGradient id="skin${u}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${c.skin1}"/><stop offset="1" stop-color="${c.skin2}"/></radialGradient>
+    <radialGradient id="eye${u}" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c.eye1}"/><stop offset="1" stop-color="${c.eye2}"/></radialGradient>
+    <radialGradient id="gl${u}" cx=".5" cy=".38" r=".72"><stop offset="0" stop-color="${c.hair1}" stop-opacity=".55"/><stop offset=".55" stop-color="${c.hair2}" stop-opacity=".28"/><stop offset="1" stop-color="${c.hair2}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ring${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.accent2}"/><stop offset=".5" stop-color="${c.hair1}"/><stop offset="1" stop-color="${c.accent}"/></linearGradient>
+  </defs>
+  <circle cx="120" cy="122" r="112" fill="url(#gl${u})"/>
+  <circle cx="120" cy="122" r="104" fill="none" stroke="url(#ring${u})" stroke-width="3" stroke-dasharray="10 8" opacity=".85"/>
+  ${spark(34,52,1,'',c.accent)}${spark(206,66,.85,'spark2',c.accent2)}${spark(196,168,.7,'spark3',c.hair1)}${spark(40,178,.65,'spark2','#fff')}
+  ${girl?`<path d="M64 70 Q44 170 58 244 L98 244 Q82 150 88 92Z" fill="url(#hair${u})"/><path d="M176 70 Q196 170 182 244 L142 244 Q158 150 152 92Z" fill="url(#hair${u})"/>
+          <path class="hairshine" d="M62 92 Q56 170 66 228" stroke="#ffd6f2" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+          <path class="hairshine" d="M178 92 Q184 170 174 228" stroke="#c4b5fd" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>`:''}
+  <path d="M120 166 Q52 174 38 260 L202 260 Q188 174 120 166Z" fill="url(#hood${u})" stroke="${c.accent2}" stroke-width="2" stroke-opacity=".7"/>
+  <path d="M92 174 L120 218 L148 174 L134 166 L120 194 L106 166Z" fill="#0f172a" opacity=".88"/>
+  <path d="M70 214 Q120 196 170 214 L176 260 L64 260Z" fill="#ffffff" opacity=".08"/>
+  <line x1="107" y1="198" x2="102" y2="242" stroke="${c.accent}" stroke-width="5" stroke-linecap="round"/>
+  <line x1="133" y1="198" x2="138" y2="242" stroke="${c.accent2}" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="102" cy="246" r="5" fill="${c.accent}"/><circle cx="138" cy="246" r="5" fill="${c.accent2}"/>
+  <rect x="104" y="138" width="32" height="40" rx="13" fill="url(#skin${u})"/>
+  <ellipse cx="73" cy="108" rx="9" ry="14" fill="url(#skin${u})"/><ellipse cx="167" cy="108" rx="9" ry="14" fill="url(#skin${u})"/>
+  <ellipse cx="120" cy="103" rx="47" ry="55" fill="url(#skin${u})"/>
+  ${girl?`<path d="M70 108 Q58 30 120 28 Q182 30 170 108 Q168 62 142 54 Q126 76 104 58 Q78 64 70 108Z" fill="url(#hair${u})"/>
+          <path class="hairshine" d="M84 52 Q108 36 140 44" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55"/>
+          <path d="M148 34 l5 11 12 1 -9 8 3 12 -11-6 -10 6 2-12 -8-8 12-1Z" fill="${c.accent}" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="76" cy="76" r="7" fill="${c.accent2}"/><circle cx="164" cy="76" r="7" fill="${c.accent}"/>`
+        :`<path d="M71 100 Q62 34 118 30 Q176 34 169 100 Q164 56 132 50 Q104 70 86 54 Q76 74 71 100Z" fill="url(#hair${u})"/>
+          <path class="hairshine" d="M82 52 Q108 36 146 44" stroke="#e0faff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".6"/>
+          <path d="M66 92 Q60 58 84 44 L92 62 Q78 72 76 98Z" fill="${c.hair1}" opacity=".8"/>`}
+  <g class="eye"><ellipse cx="101" cy="109" rx="8" ry="11" fill="url(#eye${u})"/><ellipse cx="101" cy="111" rx="3.6" ry="6" fill="#111827"/><circle cx="98" cy="104" r="2.6" fill="#fff"/><circle cx="104" cy="114" r="1.5" fill="#fff"/></g>
+  <g class="eye"><ellipse cx="139" cy="109" rx="8" ry="11" fill="url(#eye${u})"/><ellipse cx="139" cy="111" rx="3.6" ry="6" fill="#111827"/><circle cx="136" cy="104" r="2.6" fill="#fff"/><circle cx="142" cy="114" r="1.5" fill="#fff"/></g>
+  ${girl?`<path d="M91 102 Q101 94 112 102 M128 102 Q139 94 149 102" stroke="#2e1065" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M92 100 l-6-4 M148 100 l6-4" stroke="#2e1065" stroke-width="3.5" stroke-linecap="round"/>`
+        :`<path d="M91 103 Q101 96 112 103 M128 103 Q139 96 149 103" stroke="#172554" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
+  <path d="M90 90 Q101 84 112 90 M128 90 Q139 84 150 90" stroke="${girl?'#7e22ce':'#1d4ed8'}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M120 114 L116 129 Q120 133 125 130" stroke="#d97706" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+  <ellipse cx="86" cy="131" rx="10" ry="6" fill="#fb7185" opacity="${girl?'.65':'.35'}"/><ellipse cx="154" cy="131" rx="10" ry="6" fill="#fb7185" opacity="${girl?'.65':'.35'}"/>
+  <path class="mouth" d="M107 143 Q120 154 133 143 Q120 149 107 143Z" fill="${c.lip}"/>
   </svg>`;
 }
 function renderAvatar(){

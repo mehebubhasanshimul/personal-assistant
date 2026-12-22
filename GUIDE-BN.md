@@ -126,3 +126,10 @@
 - নতুন neon UI: live clock, ছেলে/মেয়ে avatar + voice pitch, LIVE CAMERA/FRONT/SHARE SCREEN,
   TRANSCRIPT, MEMORY/CHAT/SOUL/SETTINGS, headlines (BBC Bangla RSS), tasks (ফোনে সেভ)।
 - Voice: 🎤 চাপলে বাংলা শুনবে, উত্তর speaker-এ বলবে (🔊/🔇)। STOP সব বন্ধ করে।
+
+## v3.1.0 পাওয়ারফুল আপডেট
+- নতুন প্রিমিয়াম ব্রেইন-সার্কিট আইকন (adaptive, সব ফোনে ক্রিস্প) + স্প্ল্যাশ স্ক্রিন।
+- বড় রঙিন anime ছেলে/মেয়ে মডেল: কথা বললে মুখ নড়ে, শুনলে glow pulse, blink/float।
+- MEMORY: চ্যাটে "মনে রাখো, আমার নাম …" বললে ফোনেই fact সেভ হয়; MEMORY বাটনে দেখা/যোগ/মোছা যায়। লম্বা চ্যাটের summary-ও ব্রেইন মনে রাখে।
+- শক্তিশালী ব্রেইন: Gemini model fallback chain, লম্বা context (30 মেসেজ), কোড/কবিতা/কৃষি/আবহাওয়া mode বুঝে উত্তর, খবর/স্ক্রিন/Test&Fix-এ সঠিক বাটনে পাঠায়।
+- অ্যাপের ভিতর আপডেট পপআপ + Download APK আগের মতোই আছে।

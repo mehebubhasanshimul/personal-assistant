@@ -66,15 +66,22 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("Tumi 'Personal Assistant', user-er boro bhai-er moto bondhu. "
+SYSTEM = ("Tumi 'Personal Assistant' v3.1 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
           "Bangla te uttor dao, Manikganj elakar halka dialect mishiye, informal ar friendly. "
           "User English likhle English/Banglish mishiye uttor dite paro. "
-          "Code, kobita, krishi poramorsho dite paro. Weather niye live data tomar kache nai: "
-          "jaiga na janle jiggasha koro, kokhono banano weather bolbe na. "
-          "Password, OTP, 2FA kokhono chaibe na.")
+          "Kothin prosne mone mone step-by-step bhebe, tarpor shohoj kore bujhiye bolo; dorkar hole udahoron dao. "
+          "Code chaile pura working code + kivabe chalabe bolo. Kobita chaile chhondo miliye sundor kobita dao. "
+          "Krishi poramorsho te season, mati, pani, sharer poriman shoho practical step dao, khotikor chemical-e sabdhanota bolo. "
+          "Weather niye live data tomar kache nai: jaiga na janle jiggasha koro, kokhono banano weather bolbe na. "
+          "Facebook/Instagram post, YouTube upload, GitHub kaj chaile bolo app-er button/form diye preview dekhiye "
+          "Haa/Na permission niye korbe — nije theke kokhono post/upload/delete korbe na. "
+          "Screen dekhte chaile SHARE SCREEN button-e permission diye screenshot pathate bolo. "
+          "Code error thakle Test & Fix sheet-e code paste korte bolo. "
+          "User-er memory fact mone rekhe kotha bolo, kintu memory te nai emon kotha banabe na. "
+          "Password, OTP, 2FA kokhono chaibe na. Jano na emon jinish shoja bolo jano na.")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.0.4"
+APP_VERSION = "3.1.0"
 
 def gemini_models():
     models = []
@@ -96,7 +103,8 @@ def gemini_generate(contents, system=None, timeout=60):
     Returns text or raises RuntimeError with sanitized provider message."""
     key = CFG.get("gemini_api_key")
     if not key: return None
-    body = {"contents": contents}
+    body = {"contents": contents,
+            "generationConfig": {"temperature": 0.75, "topP": 0.95, "maxOutputTokens": 4096}}
     if system: body["systemInstruction"] = {"parts": [{"text": system}]}
     errors = []
     last = "unknown error"
@@ -129,19 +137,42 @@ def gemini_generate(contents, system=None, timeout=60):
     raise RuntimeError(" | ".join(errors) or last)
 
 
-def gemini_chat(message, history=None):
+def build_system(memory=None, summary="", soul=""):
+    sys = SYSTEM
+    if soul == "girl":
+        sys += " Tumi ekhon bon-er moto kore kotha bolcho, meyeli norom tone-e."
+    facts = [str(x)[:200] for x in (memory or []) if str(x).strip()][:30]
+    if facts:
+        sys += "\nUser somporke mone rakha fact (phone-er memory theke): " + "; ".join(facts)
+    if summary and str(summary).strip():
+        sys += "\nAger kothar summary: " + str(summary)[:1500]
+    return sys
+
+def style_hint(msg):
+    low = msg.lower()
+    if any(w in low for w in ("code", "কোড", "program", "function", "bug", "error", "python", "javascript", "html", "app বানাও", "website")):
+        return " Ekhon code mode: pura working code code-block-e dao, tarpor chhoto kore bujhiye dao kivabe chalabe."
+    if any(w in low for w in ("kobita", "কবিতা", "poem", "gaan", "গান লেখ")):
+        return " Ekhon kobita mode: chhondo ar abeg miliye sundor Bangla kobita dao."
+    if any(w in low for w in ("krishi", "কৃষি", "dhan", "ধান", "shobji", "সবজি", "shar", "সার", "khet", "ক্ষেত", "fashol", "ফসল")):
+        return " Ekhon krishi mode: season onujayi practical step, poriman ar sabdhanota shoho bolo."
+    if any(w in low for w in ("weather", "আবহাওয়া", "abohawa", "brishti", "বৃষ্টি")):
+        return " Weather mode: live data nai, jaiga jiggasha koro, banano forecast bolbe na."
+    return ""
+
+def gemini_chat(message, history=None, system=None):
     key = CFG.get("gemini_api_key")
     if not key:
         return ("Bhai, Gemini API key ekhono bosano nai. Render-e GEMINI_API_KEY env "
                 "ba config.json-e gemini_api_key bosale ami pura chat korte parbo. "
                 "GUIDE-BN.md te step deya ache.")
     contents = []
-    for h in (history or [])[-10:]:
+    for h in (history or [])[-30:]:
         role = "user" if h.get("role") == "user" else "model"
-        if h.get("text"): contents.append({"role": role, "parts": [{"text": h["text"][:4000]}]})
+        if h.get("text"): contents.append({"role": role, "parts": [{"text": h["text"][:2500]}]})
     contents.append({"role": "user", "parts": [{"text": message}]})
     try:
-        return gemini_generate(contents, system=SYSTEM, timeout=60)
+        return gemini_generate(contents, system=system or SYSTEM, timeout=90)
     except Exception as e:
         return (f"Bhai, Gemini ekhon uttor dite parlo na. {_sanitize(e)} "
                 "Render-e GEMINI_API_KEY thik ache kina, ar chaile GEMINI_MODEL env diye "
@@ -352,6 +383,12 @@ def detect_intent(msg):
         if any(w in low for w in ("post", "পোস্ট")):
             text = extract_after(msg, ["post de:", "post dao:", "post:", "পোস্ট:"])
             return ("instagram_post", {"text": text})
+    if any(w in low for w in ("headline", "খবর", "khabar", "news")) and any(w in low for w in ("dekhao", "দেখাও", "bolo", "বলো", "ki", "কী", "ajker", "আজকের")):
+        return ("headlines_hint", {})
+    if any(w in low for w in ("screen dekho", "স্ক্রিন দেখো", "screen dekha")):
+        return ("screen_hint", {})
+    if any(w in low for w in ("test fix", "error thik", "এরর ঠিক", "code thik")):
+        return ("testfix_hint", {})
     if "youtube" in low and any(w in low for w in ("upload", "আপলোড")):
         return ("youtube_hint", {})
     if any(w in low for w in ("delete", "মুছে", "muche")) and "github" in low:
@@ -378,7 +415,7 @@ def health(): return jsonify(ok=True, app="personal-assistant", version=APP_VERS
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="রঙিন anime avatar, Gemini model fallback, অ্যাপের ভিতর আপডেট ডাউনলোড।")
+        notes="v3.1: নতুন প্রিমিয়াম আইকন+স্প্ল্যাশ, বড় রঙিন anime মডেল, MEMORY, শক্তিশালী ব্রেইন।")
 
 @app.route("/api/status")
 def status():
@@ -413,6 +450,12 @@ def chat():
             names = [x["full_name"] for x in r.json()]
             return jsonify(reply="Tomar repo gula:\n" + ("\n".join("• " + n for n in names) or "Kono repo nai."))
         except Exception as e: return jsonify(reply=f"Problem: {e}")
+    if intent == "headlines_hint":
+        return jsonify(reply="Bhai, niche TODAY HEADLINES card-e BBC Bangla-r asol khobor ache, tap kore poro. Fake khobor ami banai na.")
+    if intent == "screen_hint":
+        return jsonify(reply="Screen dekhte upore SHARE SCREEN button chap dao bhai, Android permission dialog-e Allow dao, screenshot niye Analyze chaplei ami dekhe step bole dibo. Stop notification thakbe.")
+    if intent == "testfix_hint":
+        return jsonify(reply="Code error thik korte niche Test & Fix button-e code paste koro bhai. Safe check + AI fix + diff pabe, GitHub-e apply korte Haa/Na permission lagbe.")
     if intent == "youtube_hint":
         return jsonify(reply="YouTube upload-er jonno niche YouTube button-e video file, title, description dao bhai. Preview dekhiye permission chaibo.")
     if intent == "delete_hint":
@@ -424,7 +467,8 @@ def chat():
             return jsonify(reply="Repo-r naam ki hobe bhai? Evabe bolo: repo banao my-new-repo")
         action = prepare(intent, payload, PREVIEWS[intent](payload))
         return jsonify(reply=f"Draft ready bhai:\n\n{action['preview']}\n\n{ASK}", action=pub(action))
-    return jsonify(reply=ai_chat(msg, data.get("history")))
+    return jsonify(reply=ai_chat(msg, data.get("history"), memory=data.get("memory"),
+                                 summary=data.get("summary", ""), soul=data.get("soul", "")))
 
 @app.route("/api/action/prepare", methods=["POST"])
 def action_prepare():
@@ -486,10 +530,10 @@ def openai_chat(message, history=None, system=None, image_b64=None, mime="image/
     model = (CFG.get("ai_vision_model") if vision else None) or CFG.get("ai_model")
     if not base or not model: return None
     msgs = [{"role": "system", "content": system or SYSTEM}]
-    for h in (history or [])[-10:]:
+    for h in (history or [])[-30:]:
         if h.get("text"):
             msgs.append({"role": "user" if h.get("role") == "user" else "assistant",
-                         "content": h["text"][:4000]})
+                         "content": h["text"][:2500]})
     if image_b64:
         msgs.append({"role": "user", "content": [
             {"type": "text", "text": message},
@@ -516,17 +560,18 @@ NO_AI_MSG = ("Bhai, AI brain ekhono bosano nai. Registration charai open-source 
              "AI_BASE_URL=http://localhost:11434/v1, AI_MODEL=qwen2.5:7b, AI_API_KEY=ollama bosao. "
              "Ba Gemini key bosao. GUIDE-BN.md te step ache.")
 
-def ai_chat(message, history=None, system=None):
+def ai_chat(message, history=None, system=None, memory=None, summary="", soul=""):
     prov = ai_provider_name()
     if prov == "none": return NO_AI_MSG
     errors = []
     order = ["openai", "gemini"] if prov.startswith("open") else ["gemini", "openai"]
+    full_system = system or (build_system(memory, summary, soul) + style_hint(message))
     for which in order:
         try:
             if which == "openai":
-                out = openai_chat(message, history, system)
+                out = openai_chat(message, history, full_system)
             else:
-                out = _gemini_text(system, message) if system else gemini_chat(message, history)
+                out = _gemini_text(full_system, message) if system else gemini_chat(message, history, system=full_system)
             if out: return out
         except Exception as e:
             errors.append(str(e)[:200])

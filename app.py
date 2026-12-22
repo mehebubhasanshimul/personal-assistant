@@ -73,8 +73,8 @@ SYSTEM = ("Tumi 'Personal Assistant', user-er boro bhai-er moto bondhu. "
           "jaiga na janle jiggasha koro, kokhono banano weather bolbe na. "
           "Password, OTP, 2FA kokhono chaibe na.")
 
-GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
-APP_VERSION = "3.0.1"
+GEMINI_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]
+APP_VERSION = "3.0.2"
 
 def gemini_models():
     models = []
@@ -98,6 +98,7 @@ def gemini_generate(contents, system=None, timeout=60):
     if not key: return None
     body = {"contents": contents}
     if system: body["systemInstruction"] = {"parts": [{"text": system}]}
+    errors = []
     last = "unknown error"
     for model in gemini_models():
         try:
@@ -106,7 +107,7 @@ def gemini_generate(contents, system=None, timeout=60):
                 headers={"x-goog-api-key": key, "Content-Type": "application/json"},
                 json=body, timeout=timeout)
         except Exception as e:
-            last = f"network {type(e).__name__}"; continue
+            last = f"{model}: network {type(e).__name__}"; errors.append(last); continue
         if r.status_code == 200:
             try:
                 parts = r.json()["candidates"][0]["content"]["parts"]
@@ -114,18 +115,18 @@ def gemini_generate(contents, system=None, timeout=60):
                 if text:
                     CFG["_gemini_model_used"] = model
                     return text
-                last = f"{model}: empty reply"; continue
+                last = f"{model}: empty reply"; errors.append(last); continue
             except Exception:
-                last = f"{model}: reply parse hoilo na"; continue
+                last = f"{model}: reply parse hoilo na"; errors.append(last); continue
         # parse provider error safely
         detail = ""
         try: detail = r.json().get("error", {}).get("message", "")
         except Exception: detail = r.text[:200]
-        last = _sanitize(f"{model} error {r.status_code}: {detail}")
+        last = _sanitize(f"{model} error {r.status_code}: {detail[:140]}"); errors.append(last)
         if r.status_code in (400, 403, 404, 429):
             continue  # model unavailable / quota: try next model in chain
         break
-    raise RuntimeError(last)
+    raise RuntimeError(" | ".join(errors) or last)
 
 
 def gemini_chat(message, history=None):

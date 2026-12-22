@@ -193,3 +193,11 @@
 6. Qutex chart-এ **📈 Qutex Analyze** চাপলে trend/candle/support-resistance দেখে UP/DOWN probability + কারণ + risk warning বলবে। **Guarantee নাই, auto trade/login হবে না** — নিজের risk-এ সিদ্ধান্ত নাও।
 7. বন্ধ করতে bubble মেনুতে **⏹ Stop** চাপো (screen share + bubble দুটোই বন্ধ হবে)।
 8. GIF background picker ঠিক করা হয়েছে; ছেলে/মেয়ে avatar এখন normal সুন্দর anime ছবি (অ্যাপের ভিতরে, offline-ও চলবে)।
+
+## v3.2.6 Floating Bubble + Auto Screen
+1. অ্যাপে 📱 Screen Dekho → 🫧 Overlay Bubble চালু চাপো।
+2. Overlay permission না থাকলে সেটিংস খুলবে → Display over other apps → Allow দাও। অ্যাপে ফিরলেই নিজে Screen Share permission চাইবে → Allow দাও।
+3. অন্য অ্যাপে যাও — 🧠 bubble উপরে থাকবে, AI নিজে স্ক্রিন দেখে (২৫ সেকেন্ডে, Saver-এ ৪৫ সেকেন্ডে) ভয়েস+টেক্সট গাইড দেবে। Analyze চাপতে হবে না। Qutex chart হলে UP/DOWN analysis + risk warning।
+4. Bubble চাপলে Pause/Resume, Saver, Stop। Password/OTP স্ক্রিনে AI চুপ থাকবে। একই স্ক্রিন বারবার বলবে না।
+5. HyperOS: Battery → No restrictions, Autostart ON রাখো।
+6. সেটিংসে Auto Screen, Saver, Auto Update Download toggle আছে। Update এলে popup জিজ্ঞেস করবে; Auto Download চালু থাকলে নিজে download করে Install confirm চাইবে।

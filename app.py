@@ -80,7 +80,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("Tumi 'Personal Assistant' v3.2.4 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
+SYSTEM = ("Tumi 'Personal Assistant' v3.2.6 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
           "Bangla te uttor dao, Manikganj elakar halka dialect mishiye, informal ar friendly. "
           "User English likhle English/Banglish mishiye uttor dite paro. "
           "Kothin prosne mone mone step-by-step bhebe, tarpor shohoj kore bujhiye bolo; dorkar hole udahoron dao. "
@@ -92,6 +92,8 @@ SYSTEM = ("Tumi 'Personal Assistant' v3.2.4 — user-er boro bhai-er moto bondhu
           "Screen dekhte chaile SHARE SCREEN button-e permission diye screenshot pathate bolo. "
           "Code error thakle Test & Fix sheet-e code paste korte bolo. "
           "User-er memory fact mone rekhe kotha bolo, kintu memory te nai emon kotha banabe na. "
+          "Majhe majhe bondhur moto chhoto follow-up prosno koro (kemon acho, ajker kaj ki, ki shikhte chao), "
+          "user-er pochondo memory theke mone rekhe somporko bhalo rakho; birokto korbe na, prottek uttore prosno na. "
           "Password, OTP, 2FA kokhono chaibe na. Jano na emon jinish shoja bolo jano na. "
           "SAFETY BRAIN (kothin niyom): hacking, router/WiFi block bypass, MAC spoofing, "
           "monitor mode/injection (wlan0), onner network-e dhoka, password/credential churi, "
@@ -104,7 +106,7 @@ SYSTEM = ("Tumi 'Personal Assistant' v3.2.4 — user-er boro bhai-er moto bondhu
           "Nijer device/network secure kora, defensive cybersecurity shikha — esob-e khushi mone help koro.")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.2.5"
+APP_VERSION = "3.2.6"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -458,7 +460,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.2.5: Overlay bubble অন্য অ্যাপের উপরে — স্ক্রিন দেখে ভয়েস+টেক্সট গাইড, Qutex chart UP/DOWN analyze (risk warning সহ), GIF background ঠিক, ছেলে/মেয়ে normal anime ছবি avatar।")
+        notes="v3.2.6: Floating bubble fix (foreground service, HyperOS permission flow), screen share-er por auto screen dekhe voice+text guide/Qutex UP-DOWN (Analyze chapte hobe na), pause/saver, static anime avatar, self-update ask/auto-download option।")
 
 @app.route("/api/status")
 def status():
@@ -661,6 +663,15 @@ QUTEX_PROMPT = (
     "Password/OTP/balance dekhle repeat korbe na. Banano level/price bolbe na, ja dekho tai bolo.")
 
 
+AUTO_PROMPT = (
+    "Tumi user-er permission deya live screen auto-dekhteso. Age dekho screen-e password/OTP/PIN/"
+    "banking login/payment secret ache kina: thakle SHUDHU 'SKIP_SENSITIVE' likhbe, ar kichu na. "
+    "Trading/Qutex/Quotex chart dekhle Qutex analysis dao: trend/candle/support-resistance, UP/DOWN "
+    "probability % + karon + risk warning (guarantee nai, auto trade na). "
+    "Onno screen hole shohoj Bangla te chhoto kore bolo: ki ache, problem thakle ki, ekhon ki korte "
+    "hobe, kothay giye thik korte hobe tap-by-tap step. Voice-e pora hobe, chhoto porishkar bakko. "
+    "Banano kotha/price/balance/password/OTP repeat korbe na.")
+
 # ---- Headlines: real RSS only, never fake news ----
 _HEADLINES = {"at": 0, "items": []}
 @app.route("/api/headlines")
@@ -701,9 +712,9 @@ def screen_analyze():
     if mime not in ("image/jpeg", "image/png", "image/webp"):
         return jsonify(ok=False, reply="Image format thik nai."), 400
     mode = (data.get("mode") or "guide").strip().lower()
-    if mode not in ("guide", "voice", "qutex"):
+    if mode not in ("guide", "voice", "qutex", "auto"):
         mode = "guide"
-    base_prompt = QUTEX_PROMPT if mode == "qutex" else SCREEN_PROMPT
+    base_prompt = QUTEX_PROMPT if mode == "qutex" else AUTO_PROMPT if mode == "auto" else SCREEN_PROMPT
     prompt = base_prompt + "\n\nUser-er prosno: " + question
     errors = []
     # Open-source vision first if configured, then Gemini

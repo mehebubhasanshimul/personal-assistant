@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -24,7 +25,11 @@
         </activity>
         <service android:name=".ScreenCaptureService" android:exported="false"
             android:foregroundServiceType="mediaProjection" />
-        <service android:name=".OverlayService" android:exported="false" />
+        <service android:name=".OverlayService" android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-enabled floating assistant bubble with visible notification, screen-share guidance and stop control" />
+        </service>
         <service android:name=".BackgroundService" android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service android:name=".RemoteAccessibilityService" android:exported="true"

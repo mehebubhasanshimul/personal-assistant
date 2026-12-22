@@ -1,6 +1,11 @@
 package com.mehebub.personalassistant
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
+import android.content.pm.ServiceInfo
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -27,6 +32,7 @@ import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
+import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
@@ -50,6 +56,37 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     private var lastReply = ""
     private var lastMode = "guide"
     private val handler = Handler(Looper.getMainLooper())
+    private var autoEnabled = pendingAutoEnabled
+    private var autoPaused = false
+    private var saver = pendingSaver
+    private var analyzing = false
+    private var lastHash = ""
+    private var autoStatus: TextView? = null
+    private val autoRunnable = object : Runnable {
+        override fun run() {
+            if (root == null) return
+            if (autoEnabled && !autoPaused && !analyzing && ScreenCaptureService.isRunning()) {
+                analyze("auto", auto = true)
+            } else {
+                updateAutoStatus()
+                scheduleAuto(if (saver) 45000L else 25000L)
+            }
+        }
+    }
+    private fun scheduleAuto(delayMs: Long) {
+        handler.removeCallbacks(autoRunnable)
+        if (root != null && autoEnabled && !autoPaused) handler.postDelayed(autoRunnable, delayMs)
+    }
+    private fun updateAutoStatus() {
+        val s = when {
+            !autoEnabled -> "🤖 Auto screen: বন্ধ"
+            autoPaused -> "⏸ Auto screen: pause"
+            !ScreenCaptureService.isRunning() -> "🤖 Auto screen: screen share চালু হলে নিজে দেখবে"
+            saver -> "🤖 Auto screen চালু (saver, ৪৫s)"
+            else -> "🤖 Auto screen চালু — নিজে দেখে ভয়েস দেবে"
+        }
+        handler.post { autoStatus?.text = s }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -87,9 +124,21 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) { stopAll(); return START_NOT_STICKY }
-        if (root != null) return START_STICKY
+        if (intent?.action == ACTION_AUTO) {
+            autoEnabled = intent.getBooleanExtra("enabled", true)
+            saver = intent.getBooleanExtra("saver", false)
+            if (root != null) { updateAutoStatus(); scheduleAuto(3000); return START_STICKY }
+            stopSelf(); return START_NOT_STICKY
+        }
+        if (root != null) { updateAutoStatus(); return START_STICKY }
+        // Foreground service FIRST: HyperOS/Android 14 kills plain background
+        // services when user leaves the app — that was why bubble vanished.
+        try { startForegroundBubble() } catch (e: Exception) {
+            Toast.makeText(this, "Bubble service চালু হলো না: ${e.message}", Toast.LENGTH_LONG).show()
+            stopSelf(); return START_NOT_STICKY
+        }
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "আগে Overlay permission Allow দাও (সেটিংস)", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "আগে Overlay permission Allow দাও ভাই — অ্যাপে ফিরে 🫧 Bubble চাপলেই সেটিংস খুলবে", Toast.LENGTH_LONG).show()
             stopSelf(); return START_NOT_STICKY
         }
         tts = TextToSpeech(this, this)
@@ -109,6 +158,20 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             addView(btn("🔍 স্ক্রিন দেখো (Analyze)", Color.parseColor("#155e75")) { analyze("guide") })
             addView(btn("🎙️ ভয়েস গাইড", Color.parseColor("#4c1d95")) { analyze("voice") })
             addView(btn("📈 Qutex Analyze (UP/DOWN)", Color.parseColor("#14532d")) { analyze("qutex") })
+            autoStatus = TextView(this@OverlayService).apply {
+                text = "🤖 Auto screen চালু"; setTextColor(Color.parseColor("#a5f3fc")); textSize = 13f
+                setPadding(dp(6), dp(6), dp(6), dp(2))
+            }
+            addView(autoStatus)
+            addView(btn("⏸ Auto Pause / ▶ Resume", Color.parseColor("#7c2d12")) {
+                autoPaused = !autoPaused; updateAutoStatus()
+                if (!autoPaused) scheduleAuto(3000) else handler.removeCallbacks(autoRunnable)
+                Toast.makeText(this@OverlayService,
+                    if (autoPaused) "Auto screen pause" else "Auto screen আবার চালু", Toast.LENGTH_SHORT).show()
+            })
+            addView(btn("🔋 Saver চালু/বন্ধ (৪৫s)", Color.parseColor("#365314")) {
+                saver = !saver; updateAutoStatus(); scheduleAuto(if (saver) 45000L else 25000L)
+            })
             addView(btn("🏠 অ্যাপ খোলো", Color.parseColor("#334155")) { openApp() })
             addView(btn("⏹ Stop / বন্ধ", Color.parseColor("#7f1d1d")) { stopAll() })
         }
@@ -182,10 +245,40 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                 else -> false
             }
         }
-        try { wm?.addView(root, params) } catch (e: Exception) { stopSelf(); return START_NOT_STICKY }
+        try { wm?.addView(root, params) } catch (e: Exception) {
+            Toast.makeText(this, "Bubble দেখানো গেল না ভাই: ${e.message} — Overlay permission Allow আছে কিনা দেখো", Toast.LENGTH_LONG).show()
+            stopSelf(); return START_NOT_STICKY
+        }
         running = true
-        Toast.makeText(this, "🧠 AI bubble চালু — অন্য অ্যাপে গিয়ে bubble চাপো", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "🧠 AI bubble চালু — অন্য অ্যাপে যাও, auto screen নিজে দেখে ভয়েস দেবে", Toast.LENGTH_LONG).show()
+        updateAutoStatus(); scheduleAuto(6000)
         return START_STICKY
+    }
+
+    private fun startForegroundBubble() {
+        val channelId = "overlay_bubble"
+        val nm = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(NotificationChannel(channelId,
+                "AI Floating Bubble", NotificationManager.IMPORTANCE_LOW))
+        }
+        val stopPi = PendingIntent.getService(this, 7,
+            Intent(this, OverlayService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val openPi = PendingIntent.getActivity(this, 8,
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(this, channelId)
+            .setContentTitle("🧠 Personal Assistant bubble চালু")
+            .setContentText("Auto screen guide চালু (permission সহ)। বন্ধ করতে Stop চাপো।")
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentIntent(openPi)
+            .addAction(Notification.Action.Builder(null, "Stop", stopPi).build())
+            .setOngoing(true).build()
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(43, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else startForeground(43, n)
     }
 
     private fun updateLayout() {
@@ -216,9 +309,11 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         }
     }
 
-    private fun analyze(mode: String) {
+    private fun analyze(mode: String, auto: Boolean = false) {
         lastMode = mode
+        if (analyzing) { if (!auto) showPanel("একটু অপেক্ষা করো ভাই, আগের স্ক্রিন দেখতেছি…"); return }
         if (!ScreenCaptureService.isRunning()) {
+            if (auto) { updateAutoStatus(); scheduleAuto(15000); return }
             showPanel("আগে অ্যাপে গিয়ে 📱 Screen Dekho → Screen Share চালু করে " +
                 "Android permission-এ Allow দাও ভাই। তারপর অন্য অ্যাপে এসে bubble চাপলেই " +
                 "আমি লাইভ স্ক্রিন দেখে ভয়েসে বলে দেবো।")
@@ -233,22 +328,35 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             ScreenCaptureService.captureForOverlay(object : ScreenCaptureService.CaptureCallback {
                 override fun onResult(b64: String) {
                     root?.visibility = View.VISIBLE
-                    showPanel(when (mode) {
+                    if (auto) {
+                        val h = try {
+                            val d = MessageDigest.getInstance("SHA-256")
+                            // sample middle chunk: cheap significant-change check
+                            val sample = if (b64.length > 20000) b64.substring(b64.length/2, b64.length/2 + 20000) else b64
+                            d.digest(sample.toByteArray()).joinToString("") { "%02x".format(it) }
+                        } catch (_: Exception) { b64.length.toString() }
+                        if (h == lastHash) { scheduleAuto(if (saver) 45000L else 25000L); return }
+                        lastHash = h
+                    }
+                    analyzing = true
+                    if (!auto) showPanel(when (mode) {
                         "qutex" -> "📈 Qutex chart দেখতেছি ভাই… trend, candle, support/resistance বুঝে UP/DOWN বলতেছি।"
                         "voice" -> "🎙️ স্ক্রিন দেখতেছি ভাই… একটু পর ভয়েসে গাইড দেবো।"
                         else -> "🔍 স্ক্রিন দেখতেছি ভাই… সমস্যা আর সমাধানের ধাপ বলতেছি।"
                     })
-                    sendToBackend(b64, mode)
+                    sendToBackend(b64, mode, auto)
                 }
                 override fun onFail(message: String) {
                     root?.visibility = View.VISIBLE
-                    showPanel("Screenshot নেওয়া গেল না ভাই: $message\nআবার bubble চেপে চেষ্টা করো।")
+                    analyzing = false
+                    if (auto) scheduleAuto(20000)
+                    else showPanel("Screenshot নেওয়া গেল না ভাই: $message\nআবার bubble চেপে চেষ্টা করো।")
                 }
             })
         }, 380)
     }
 
-    private fun sendToBackend(b64: String, mode: String) {
+    private fun sendToBackend(b64: String, mode: String, auto: Boolean = false) {
         thread {
             var reply: String? = null
             var lastErr = ""
@@ -262,6 +370,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                     conn.doOutput = true
                     conn.setRequestProperty("Content-Type", "application/json")
                     val question = when (mode) {
+                        "auto" -> "Auto live screen: trading chart hole UP/DOWN analysis, na hole problem/solution voice guide Bangla te dao. Password/OTP screen hole SKIP_SENSITIVE."
                         "qutex" -> "Qutex trading chart analyze koro: UP na DOWN probability, karon shoho Bangla te bolo. Risk warning dao."
                         "voice" -> "Live screen dekhe voice guide dao: ki korte hobe, problem ki, kothay giye thik korte hobe step by step Bangla te bolo."
                         else -> "Live screen dekhe bolo: ki problem hoyeche, ki korte hobe, kothay giye thik korte hobe step by step Bangla te bolo."
@@ -278,19 +387,27 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                     lastErr = "empty reply"
                 } catch (e: Exception) {
                     lastErr = e.message ?: e.javaClass.simpleName
-                    if (attempt == 1) showPanel("🟡 সার্ভার জাগতেছে ভাই… জাগলেই উত্তর দেবো, একটু অপেক্ষা করো।")
+                    if (attempt == 1 && !auto) showPanel("🟡 সার্ভার জাগতেছে ভাই… জাগলেই উত্তর দেবো, একটু অপেক্ষা করো।")
                     try { Thread.sleep(4000) } catch (_: Exception) {}
                 }
             }
             val finalText = if (!reply.isNullOrBlank()) reply!!
                 else "সার্ভারে connect হলো না ভাই ($lastErr)। ইন্টারনেট দেখে আবার 🔁 চাপো।"
+            analyzing = false
+            if (finalText.trim().startsWith("SKIP_SENSITIVE")) {
+                // Password/OTP screen: stay silent, check again later.
+                if (auto) scheduleAuto(if (saver) 45000L else 25000L)
+                return@thread
+            }
             lastReply = finalText
             showPanel(finalText)
             speak(finalText)
+            if (auto) scheduleAuto(if (saver) 45000L else 25000L)
         }
     }
 
     private fun stopAll() {
+        handler.removeCallbacks(autoRunnable)
         try { tts?.stop() } catch (_: Exception) {}
         ScreenCaptureService.stopSession(this)
         stopSelf()
@@ -298,6 +415,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
     override fun onDestroy() {
         running = false
+        handler.removeCallbacks(autoRunnable)
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) {}
         root?.let { try { wm?.removeView(it) } catch (_: Exception) {} }
         root = null; menu = null; panel = null
@@ -306,9 +424,21 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
     companion object {
         const val ACTION_STOP = "com.mehebub.personalassistant.STOP_OVERLAY"
+        const val ACTION_AUTO = "com.mehebub.personalassistant.AUTO_OVERLAY"
         const val BACKEND = "https://personal-assistant-g8s7.onrender.com"
         @JvmField @Volatile var running = false
-        @JvmStatic fun start(ctx: Context) { ctx.startService(Intent(ctx, OverlayService::class.java)) }
+        @JvmField @Volatile var pendingAutoEnabled = true
+        @JvmField @Volatile var pendingSaver = false
+        @JvmStatic fun start(ctx: Context) {
+            val i = Intent(ctx, OverlayService::class.java)
+            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+        }
+        @JvmStatic fun setAuto(ctx: Context, enabled: Boolean, saver: Boolean) {
+            pendingAutoEnabled = enabled; pendingSaver = saver
+            if (!running) return
+            ctx.startService(Intent(ctx, OverlayService::class.java).setAction(ACTION_AUTO)
+                .putExtra("enabled", enabled).putExtra("saver", saver))
+        }
         @JvmStatic fun stop(ctx: Context) { ctx.stopService(Intent(ctx, OverlayService::class.java)) }
     }
 }

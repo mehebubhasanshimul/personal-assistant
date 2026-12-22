@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
     private static final int SCREEN_REQ = 1002;
     private PermissionRequest pendingPerm;
     private boolean pendingOverlay = false;
+    private boolean pendingOverlayPermission = false;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -40,7 +41,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         // Marker so bundled frontend knows it is inside the Android app
         // (bridge detection never falsely says "browser-e na").
-        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.5");
+        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.6");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest request) {
@@ -86,6 +87,25 @@ public class MainActivity extends Activity {
         // Render is ONLY backend. Frontend is bundled in APK assets/ for
         // fast startup + offline UI; API calls go to backend_url (Render).
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        // User returned from HyperOS overlay settings: if permission now
+        // granted, continue automatically to screen-share consent + bubble.
+        if (pendingOverlayPermission) {
+            pendingOverlayPermission = false;
+            if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) {
+                pendingOverlay = true;
+                if (ScreenCaptureService.isRunning()) {
+                    OverlayService.start(this); pendingOverlay = false;
+                } else {
+                    Bridge b = new Bridge(); b.startScreenCapture();
+                }
+            } else if (web != null) {
+                web.evaluateJavascript("window.onOverlayPermissionMissing && onOverlayPermissionMissing()", null);
+            }
+        }
     }
 
     /** JS bridge: screen capture starts ONLY via system consent dialog. */
@@ -212,15 +232,26 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public void startOverlay() { OverlayService.start(MainActivity.this); }
-        // v3.2.5: overlay permission granted -> screen-share consent -> bubble stays on top.
+        @JavascriptInterface public void startOverlay() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
+                    pendingOverlayPermission = true;
+                    openOverlaySettings(); return;
+                }
+                OverlayService.start(MainActivity.this);
+            });
+        }
+        @JavascriptInterface public void setAutoScreen(boolean enabled, boolean saver) {
+            OverlayService.setAuto(MainActivity.this, enabled, saver);
+        }
+        // v3.2.6: overlay permission granted -> screen-share consent -> bubble stays on top.
         @JavascriptInterface public void startScreenAndOverlay() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
-                    try {
-                        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:" + getPackageName())));
-                    } catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+                    // Remember intent: onResume continues after Allow, so the
+                    // user does not have to find the button again (HyperOS).
+                    pendingOverlayPermission = true;
+                    openOverlaySettings();
                     return;
                 }
                 pendingOverlay = true;

@@ -203,7 +203,7 @@ public class ScreenCaptureService extends Service {
     @Override public void onDestroy() {
         capturePending = false;
         if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail("Screen share bondho hoye geche"); }
-        OverlayService.stop(this);
+        // Bubble stays (visible) so user can restart share; auto loop waits.
         try { if (virtualDisplay != null) virtualDisplay.release(); } catch (Exception ignored) {}
         try { if (imageReader != null) imageReader.close(); } catch (Exception ignored) {}
         try { if (projection != null) projection.stop(); } catch (Exception ignored) {}

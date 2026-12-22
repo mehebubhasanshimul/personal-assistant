@@ -31,7 +31,7 @@ def load_config():
         "github_token": "GITHUB_TOKEN", "github_username": "GITHUB_USERNAME",
         "ai_base_url": "AI_BASE_URL", "ai_api_key": "AI_API_KEY",
         "ai_model": "AI_MODEL", "ai_vision_model": "AI_VISION_MODEL",
-        "ai_provider": "AI_PROVIDER",
+        "ai_provider": "AI_PROVIDER", "gemini_model": "GEMINI_MODEL",
     }
     for k, e in env_map.items():
         if os.environ.get(e): cfg[k] = os.environ[e]
@@ -73,6 +73,61 @@ SYSTEM = ("Tumi 'Personal Assistant', user-er boro bhai-er moto bondhu. "
           "jaiga na janle jiggasha koro, kokhono banano weather bolbe na. "
           "Password, OTP, 2FA kokhono chaibe na.")
 
+GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+APP_VERSION = "3.0.0"
+
+def gemini_models():
+    models = []
+    configured = (CFG.get("gemini_model") or "").strip()
+    if configured: models.append(configured)
+    for m in GEMINI_MODELS:
+        if m not in models: models.append(m)
+    return models
+
+def _sanitize(msg):
+    msg = str(msg or "")
+    key = CFG.get("gemini_api_key") or ""
+    if key: msg = msg.replace(key, "***")
+    msg = re.sub(r"AIza[0-9A-Za-z_-]{10,}", "***", msg)
+    return msg[:300]
+
+def gemini_generate(contents, system=None, timeout=60):
+    """Try configured model, then fallback chain. Header auth (key never in URL).
+    Returns text or raises RuntimeError with sanitized provider message."""
+    key = CFG.get("gemini_api_key")
+    if not key: return None
+    body = {"contents": contents}
+    if system: body["systemInstruction"] = {"parts": [{"text": system}]}
+    last = "unknown error"
+    for model in gemini_models():
+        try:
+            r = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+                json=body, timeout=timeout)
+        except Exception as e:
+            last = f"network {type(e).__name__}"; continue
+        if r.status_code == 200:
+            try:
+                parts = r.json()["candidates"][0]["content"]["parts"]
+                text = "".join(p.get("text", "") for p in parts).strip()
+                if text:
+                    CFG["_gemini_model_used"] = model
+                    return text
+                last = f"{model}: empty reply"; continue
+            except Exception:
+                last = f"{model}: reply parse hoilo na"; continue
+        # parse provider error safely
+        detail = ""
+        try: detail = r.json().get("error", {}).get("message", "")
+        except Exception: detail = r.text[:200]
+        last = _sanitize(f"{model} error {r.status_code}: {detail}")
+        if r.status_code in (400, 403, 404, 429):
+            continue  # model unavailable / quota: try next model in chain
+        break
+    raise RuntimeError(last)
+
+
 def gemini_chat(message, history=None):
     key = CFG.get("gemini_api_key")
     if not key:
@@ -85,16 +140,11 @@ def gemini_chat(message, history=None):
         if h.get("text"): contents.append({"role": role, "parts": [{"text": h["text"][:4000]}]})
     contents.append({"role": "user", "parts": [{"text": message}]})
     try:
-        r = requests.post(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
-            params={"key": key}, timeout=60,
-            json={"systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": contents})
-        if r.status_code != 200:
-            return f"Gemini error ({r.status_code}). Key thik ache kina check koro."
-        data = r.json()
-        return data["candidates"][0]["content"]["parts"][0]["text"]
+        return gemini_generate(contents, system=SYSTEM, timeout=60)
     except Exception as e:
-        return f"Network problem hoise bhai: {type(e).__name__}. Abar try koro."
+        return (f"Bhai, Gemini ekhon uttor dite parlo na. {_sanitize(e)} "
+                "Render-e GEMINI_API_KEY thik ache kina, ar chaile GEMINI_MODEL env diye "
+                "model bosiye dekho (jemon gemini-2.5-flash).")
 
 # ---------------- Executors (run ONLY after permission) ----------------
 def need(*keys):
@@ -321,15 +371,15 @@ PREVIEWS = {
 def home(): return send_from_directory(BASE, "index.html")
 
 @app.route("/health")
-def health(): return jsonify(ok=True, app="personal-assistant")
+def health(): return jsonify(ok=True, app="personal-assistant", version=APP_VERSION)
 
 @app.route("/api/status")
 def status():
     return jsonify(
-        ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or ("gemini-2.0-flash" if CFG.get("gemini_api_key") else ""),
+        ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or CFG.get("_gemini_model_used") or (gemini_models()[0] if CFG.get("gemini_api_key") else ""),
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
-        registration=False, screen=True, testfix=True,
+        registration=False, screen=True, testfix=True, version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -448,18 +498,11 @@ def openai_chat(message, history=None, system=None, image_b64=None, mime="image/
     return r.json()["choices"][0]["message"]["content"]
 
 def gemini_vision(image_b64, mime, prompt):
-    key = CFG.get("gemini_api_key")
-    if not key: return None
-    r = requests.post(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
-        params={"key": key}, timeout=120,
-        json={"systemInstruction": {"parts": [{"text": SYSTEM}]},
-              "contents": [{"role": "user", "parts": [
-                  {"text": prompt},
-                  {"inline_data": {"mime_type": mime, "data": image_b64}}]}]})
-    if r.status_code != 200:
-        raise RuntimeError(f"Gemini vision error {r.status_code}")
-    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    if not CFG.get("gemini_api_key"): return None
+    contents = [{"role": "user", "parts": [
+        {"text": prompt},
+        {"inlineData": {"mimeType": mime, "data": image_b64}}]}]
+    return gemini_generate(contents, system=SYSTEM, timeout=120)
 
 NO_AI_MSG = ("Bhai, AI brain ekhono bosano nai. Registration charai open-source AI chalate paro: "
              "PC-te Ollama install kore `ollama pull qwen2.5:7b` chalao, tarpor config/env-e "
@@ -483,15 +526,9 @@ def ai_chat(message, history=None, system=None):
     return "AI connect hoilo na bhai: " + ("; ".join(errors) or "config check koro")
 
 def _gemini_text(system, message):
-    key = CFG.get("gemini_api_key")
-    if not key: return None
-    r = requests.post(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
-        params={"key": key}, timeout=120,
-        json={"systemInstruction": {"parts": [{"text": system}]},
-              "contents": [{"role": "user", "parts": [{"text": message}]}]})
-    if r.status_code != 200: raise RuntimeError(f"Gemini error {r.status_code}")
-    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    if not CFG.get("gemini_api_key"): return None
+    return gemini_generate([{"role": "user", "parts": [{"text": message}]}],
+                           system=system, timeout=120)
 
 SCREEN_PROMPT = (
     "Tumi phone screen dekhteso (user nije permission diye screenshot pathaise). "
@@ -499,6 +536,34 @@ SCREEN_PROMPT = (
     "3) Thik korar tap-by-tap step number diye (kothay tap korbe, ki likhbe), "
     "4) Sheshe bolo step gula kore abar screenshot pathate, tumi check kore dibe. "
     "Password/OTP dekhle seta kokhono repeat korbe na. Banano kotha bolbe na, ja dekho tai bolo.")
+
+
+# ---- Headlines: real RSS only, never fake news ----
+_HEADLINES = {"at": 0, "items": []}
+@app.route("/api/headlines")
+def headlines():
+    import xml.etree.ElementTree as ET
+    now = time.time()
+    if _HEADLINES["items"] and now - _HEADLINES["at"] < 1800:
+        return jsonify(ok=True, source="BBC Bangla RSS", items=_HEADLINES["items"])
+    try:
+        r = requests.get("https://feeds.bbci.co.uk/bengali/rss.xml", timeout=15,
+                         headers={"User-Agent": "PersonalAssistant/3.0"})
+        r.raise_for_status()
+        root = ET.fromstring(r.content)
+        items = []
+        for it in root.iter("item"):
+            title = (it.findtext("title") or "").strip()
+            link = (it.findtext("link") or "").strip()
+            if title: items.append({"title": title, "link": link})
+            if len(items) >= 8: break
+        if items:
+            _HEADLINES.update(at=now, items=items)
+            return jsonify(ok=True, source="BBC Bangla RSS", items=items)
+        return jsonify(ok=False, items=[], note="Headline ekhon paoa jay nai bhai.")
+    except Exception as e:
+        return jsonify(ok=False, items=_HEADLINES["items"],
+                       note=f"Headline load hoilo na ({type(e).__name__}). Fake khobor dekhano hobe na.")
 
 @app.route("/api/screen/analyze", methods=["POST"])
 def screen_analyze():

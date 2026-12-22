@@ -10,5 +10,6 @@
   "instagram_user_id": "YOUR_INSTAGRAM_BUSINESS_USER_ID",
   "youtube_access_token": "YOUR_YOUTUBE_OAUTH2_ACCESS_TOKEN",
   "github_token": "YOUR_GITHUB_PERSONAL_ACCESS_TOKEN",
-  "github_username": "your-github-username"
+  "github_username": "your-github-username",
+  "gemini_model": "gemini-2.5-flash"
 }

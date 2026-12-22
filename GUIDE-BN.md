@@ -118,3 +118,11 @@
    safe check দিয়ে re-test হবে।
 4. Fixed file download করতে পারো, বা **GitHub-e Apply** চাপলে preview দেখিয়ে
    **"Ei kaj ta korbo? Haa / Na?"** জিজ্ঞেস করবে — Haa বললেই commit হবে।
+
+
+## v3.0.0 আপডেট
+- Gemini 404 fix: model fallback chain `gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemini-2.0-flash`।
+  চাইলে Render env-এ `GEMINI_MODEL=gemini-2.5-flash` বসাতে পারো (না বসালেও চলবে)।
+- নতুন neon UI: live clock, ছেলে/মেয়ে avatar + voice pitch, LIVE CAMERA/FRONT/SHARE SCREEN,
+  TRANSCRIPT, MEMORY/CHAT/SOUL/SETTINGS, headlines (BBC Bangla RSS), tasks (ফোনে সেভ)।
+- Voice: 🎤 চাপলে বাংলা শুনবে, উত্তর speaker-এ বলবে (🔊/🔇)। STOP সব বন্ধ করে।

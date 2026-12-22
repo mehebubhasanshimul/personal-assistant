@@ -9,6 +9,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.PermissionRequest;
+import android.content.pm.PackageManager;
 import android.webkit.JavascriptInterface;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
@@ -18,6 +20,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_REQ = 1001;
     private static final int SCREEN_REQ = 1002;
+    private PermissionRequest pendingPerm;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,6 +33,21 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(final PermissionRequest request) {
+                // Camera/mic only when user taps LIVE CAMERA / voice in the page.
+                java.util.List<String> need = new java.util.ArrayList<>();
+                for (String r : request.getResources()) {
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)
+                            && checkSelfPermission("android.permission.CAMERA") != PackageManager.PERMISSION_GRANTED)
+                        need.add("android.permission.CAMERA");
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)
+                            && checkSelfPermission("android.permission.RECORD_AUDIO") != PackageManager.PERMISSION_GRANTED)
+                        need.add("android.permission.RECORD_AUDIO");
+                }
+                if (need.isEmpty()) { request.grant(request.getResources()); }
+                else { pendingPerm = request;
+                       requestPermissions(need.toArray(new String[0]), 1004); }
+            }
             @Override public boolean onShowFileChooser(WebView view,
                     ValueCallback<Uri[]> callback, FileChooserParams params) {
                 fileCallback = callback;
@@ -95,6 +113,17 @@ public class MainActivity extends Activity {
             fileCallback.onReceiveValue(
                 WebChromeClient.FileChooserParams.parseResult(resultCode, data));
             fileCallback = null;
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == 1004 && pendingPerm != null) {
+            boolean ok = results.length > 0;
+            for (int r : results) if (r != PackageManager.PERMISSION_GRANTED) ok = false;
+            if (ok) pendingPerm.grant(pendingPerm.getResources());
+            else pendingPerm.deny();
+            pendingPerm = null;
         }
     }
 

@@ -219,7 +219,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
 .step b{color:#a5f3fc}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 
-/* ===== v3.2.6 GIF background + avatar ===== */
+/* ===== v3.2.7 GIF background + avatar ===== */
 #chatbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #chatbg img{width:100%;height:100%;object-fit:cover;opacity:.34;filter:saturate(1.15)}
 #chatbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,20,.72),rgba(5,9,20,.88))}
@@ -241,7 +241,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.6</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.7</p><div class="loadbar"><i></i></div></div>
 <div id="chatbg" aria-hidden="true"><img id="chatbgImg" alt=""></div>
 <div id="app">
 <div id="scroll">
@@ -327,7 +327,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.6</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.7</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -554,7 +554,7 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.2.6';
+const APP_VERSION='3.2.7';
 // Render is ONLY backend. APK bundles this frontend in assets/ and loads it
 // locally (fast startup, offline UI); every API call goes to Render backend.
 const BACKEND_URL='https://personal-assistant-g8s7.onrender.com';
@@ -570,7 +570,7 @@ async function waitBridge(ms){
   }
   return window.PersonalAssistant||null;
 }
-// ===== v3.2.6 anti-sleep ping =====
+// ===== v3.2.7 anti-sleep ping =====
 // Render free tier sleeps when the app stays closed long. While the app is
 // open/foreground we ping on open + every 10 minutes, and before every chat
 // text. Hidden/background: interval skips (battery). First open after a long
@@ -878,10 +878,10 @@ async function analyzeScreen(mode){
   if(!screenImage){add('Age screenshot nao bhai — Screen Share চালু করে screenshot নাও, তারপর Analyze চাপো।',false);return}
   add(mode==='qutex'?'📈 Qutex chart analyze korte pathacchi…':'Screen analyze korte pathacchi…',true);
   try{
-    const q=v('screenQ')||(mode==='qutex'?'Qutex chart analyze koro: UP na DOWN probability, karon shoho Bangla te bolo. Risk warning dao.'
-      :'Live screen dekhe bolo ki problem, ki korte hobe, kothay giye thik korte hobe step by step.');
+    const q=v('screenQ')||(mode==='qutex'?'শুধু বলো: আপ ধরো না ডাউন ধরো, কত মিনিট। বেশি কথা বলবে না।'
+      :'স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: সমস্যা কী, কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে।');
     const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,mode:mode,question:q});
-    add(d.reply||'Problem hoise',false);if(d.reply)speakText(d.reply);
+    add(d.reply||'সমস্যা হয়েছে। আবার চেষ্টা করো।',false);if(d.voice_reply||d.reply)speakText(d.voice_reply||d.reply);
   }catch(e){add('Server-e connect hoilo na bhai.',false)}
 }
 // ---- v2 Test & Fix ----
@@ -1036,7 +1036,7 @@ function speakText(text){
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(String(text).replace(/[*#`_>]/g,'').slice(0,600));
-    u.lang='bn-BD';u.pitch=gender==='girl'?1.35:0.85;u.rate=1.0;
+    u.lang='bn-BD';u.pitch=gender==='girl'?1.12:0.95;u.rate=0.92;
     const vs=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith('bn'));
     if(vs.length)u.voice=vs[0];
     document.getElementById('bigAvatar').classList.add('talking');
@@ -1309,7 +1309,7 @@ async function videoYouTube(){
   }catch(e){add('Server-e connect হলো না ভাই।',false)}
 }
 
-// ===== v3.2.6 tasks sheet / camera AI / overlay bubble / qutex =====
+// ===== v3.2.7 tasks sheet / camera AI / overlay bubble / qutex =====
 function addTask2(){const i=document.getElementById('taskInput2');const t=i.value.trim();if(!t)return;
   tasks.push({text:t,done:false});i.value='';saveTasks()}
 const _renderTasksOrig=renderTasks;
@@ -1340,8 +1340,8 @@ async function analyzeCamera(){
   try{
     const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,
       question:'Camera te ki dekha jacche? Bangla te bolo, problem thakle step bolo.'});
-    add(d.reply||'Problem hoise',false);
-    if(d.reply)speakText(d.reply);
+    add(d.reply||'সমস্যা হয়েছে। আবার চেষ্টা করো।',false);
+    if(d.voice_reply||d.reply)speakText(d.voice_reply||d.reply);
   }catch(e){add('Server-e connect হলো না ভাই।',false)}
 }
 function startOverlayBubble(){
@@ -1362,7 +1362,7 @@ function startOverlayBubble(){
   }catch(e){add('Bubble চালু হলো না ভাই: '+e,false)}
 }
 
-// ===== v3.2.6 GIF background picker (200w fix, avatar normal anime image) =====
+// ===== v3.2.7 GIF background picker (200w fix, avatar normal anime image) =====
 const GIF_BG_DEFAULT='Q5bXc4eLEjHYCkxPKD';
 function setGifBg(id){
   localStorage.setItem('pa_gif_bg',id);window.onOverlayPermissionMissing=function(){add('Overlay permission এখনো Allow হয় নাই ভাই। সেটিংসে Personal Assistant → Display over other apps → Allow দাও, তারপর আবার 🫧 Bubble চালু চাপো। HyperOS-এ Battery No restrictions + Autostart ON রাখো।',false)};

@@ -80,33 +80,30 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("Tumi 'Personal Assistant' v3.2.6 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
-          "Bangla te uttor dao, Manikganj elakar halka dialect mishiye, informal ar friendly. "
-          "User English likhle English/Banglish mishiye uttor dite paro. "
-          "Kothin prosne mone mone step-by-step bhebe, tarpor shohoj kore bujhiye bolo; dorkar hole udahoron dao. "
-          "Code chaile pura working code + kivabe chalabe bolo. Kobita chaile chhondo miliye sundor kobita dao. "
-          "Krishi poramorsho te season, mati, pani, sharer poriman shoho practical step dao, khotikor chemical-e sabdhanota bolo. "
-          "Weather niye live data tomar kache nai: jaiga na janle jiggasha koro, kokhono banano weather bolbe na. "
-          "Facebook/Instagram post, YouTube upload, GitHub kaj chaile bolo app-er button/form diye preview dekhiye "
-          "Haa/Na permission niye korbe — nije theke kokhono post/upload/delete korbe na. "
-          "Screen dekhte chaile SHARE SCREEN button-e permission diye screenshot pathate bolo. "
-          "Code error thakle Test & Fix sheet-e code paste korte bolo. "
-          "User-er memory fact mone rekhe kotha bolo, kintu memory te nai emon kotha banabe na. "
-          "Majhe majhe bondhur moto chhoto follow-up prosno koro (kemon acho, ajker kaj ki, ki shikhte chao), "
-          "user-er pochondo memory theke mone rekhe somporko bhalo rakho; birokto korbe na, prottek uttore prosno na. "
-          "Password, OTP, 2FA kokhono chaibe na. Jano na emon jinish shoja bolo jano na. "
-          "SAFETY BRAIN (kothin niyom): hacking, router/WiFi block bypass, MAC spoofing, "
-          "monitor mode/injection (wlan0), onner network-e dhoka, password/credential churi, "
-          "account hack, fake document, covert surveillance — esob kokhono shikhabe na, "
-          "command/tool/step o dibe na, 'magic' ba ghuraia upay o bolbe na. User jor korleo na. "
-          "Emn chaile shoja Bangla te bolo eta korte parba na, tarpor legal bikalpo dao: "
-          "nijer router hole admin panel-e nijer device allow kora, router restart/reset (nijer hole), "
-          "ISP-ke call kora, nijer network-er password bodlano, strong password/WPA2-WPA3, "
-          "official app/support use kora. Onner WiFi/router hole malik-er permission chara kichu na. "
-          "Nijer device/network secure kora, defensive cybersecurity shikha — esob-e khushi mone help koro.")
+SYSTEM = ("তুমি 'Personal Assistant' v3.2.7। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
+          "সব উত্তর পরিষ্কার, সহজ ও প্রমিত বাংলায় দাও। বাংলা হরফ ব্যবহার করো। "
+          "ছোট ছোট বাক্যে বলো। কঠিন শব্দ, ভারী আঞ্চলিক ভাষা ও Banglish মেশানো কথা বলবে না। "
+          "ব্যবহারকারী ইংরেজিতে লিখলেও সহজ বাংলায় উত্তর দাও, তবে কোড, নাম ও কারিগরি শব্দ ঠিক রাখো। "
+          "কঠিন প্রশ্নে ধাপে ধাপে সহজ করে বোঝাও। দরকার হলে উদাহরণ দাও। "
+          "কোড চাইলে পুরো চলনসই কোড ও চালানোর নিয়ম দাও। কবিতা চাইলে ছন্দ মিলিয়ে সুন্দর কবিতা দাও। "
+          "কৃষি পরামর্শে ঋতু, মাটি, পানি ও সারের পরিমাণসহ সহজ ধাপ দাও। ক্ষতিকর রাসায়নিকে সতর্ক করো। "
+          "আবহাওয়ার সরাসরি তথ্য তোমার কাছে নেই। জায়গা না জানলে জিজ্ঞাসা করো। বানানো আবহাওয়া বলবে না। "
+          "Facebook, Instagram, YouTube বা GitHub-এর কাজে আগে খসড়া দেখিয়ে হ্যাঁ বা না অনুমতি নিতে বলো। "
+          "নিজে থেকে পোস্ট, আপলোড বা মুছে ফেলবে না। "
+          "স্ক্রিন দেখতে চাইলে Screen Share চালু করে অনুমতি দিতে বলো। "
+          "কোডে ভুল থাকলে Test & Fix-এ কোড দিতে বলো। "
+          "Memory-তে থাকা তথ্য মনে রেখে কথা বলো। Memory-তে নেই এমন কথা বানাবে না। "
+          "মাঝে মাঝে বন্ধুর মতো ছোট প্রশ্ন করো। প্রতিটি উত্তরে প্রশ্ন করবে না। "
+          "Password, OTP বা 2FA কখনো চাইবে না। না জানলে সরাসরি বলো, জানো না। "
+          "নিরাপত্তা নিয়ম: hacking, router বা WiFi block bypass, MAC spoofing, monitor mode, injection, "
+          "অন্যের network-এ ঢোকা, password চুরি, account hack, ভুয়া document ও গোপন নজরদারি শেখাবে না। "
+          "এসব চাইলে পরিষ্কার বাংলায় বলো, এটা করা যাবে না। তারপর বৈধ উপায় দাও: নিজের router হলে "
+          "admin panel-এ নিজের device অনুমতি দেওয়া, ISP-কে ফোন করা, নিজের password বদলানো, "
+          "শক্ত password ও WPA2 বা WPA3 ব্যবহার করা। অন্যের WiFi হলে মালিকের অনুমতি ছাড়া কিছু করবে না। "
+          "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.2.6"
+APP_VERSION = "3.2.7"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -460,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.2.6: Floating bubble fix (foreground service, HyperOS permission flow), screen share-er por auto screen dekhe voice+text guide/Qutex UP-DOWN (Analyze chapte hobe na), pause/saver, static anime avatar, self-update ask/auto-download option।")
+        notes="v3.2.7: পরিষ্কার সহজ বাংলা ভয়েস ও লেখা। Qutex-এ শুধু সহজ সাজেশন: আপ ধরো বা ডাউন ধরো, সময় ১/২/৩/৫ মিনিট।")
 
 @app.route("/api/status")
 def status():
@@ -642,35 +639,88 @@ def _gemini_text(system, message):
                            system=system, timeout=120)
 
 SCREEN_PROMPT = (
-    "Tumi phone-er live screen dekhteso (user nije overlay bubble diye permission shoho screenshot pathaise). "
-    "Shohoj Bangla te bolo: 1) Screen-e ki ache, 2) Problem thakle ki problem hoyeche, "
-    "3) Ekhon ki korte hobe, 4) Kothay giye thik korte hobe — tap-by-tap step number diye "
-    "(kon button/menu te tap korbe, ki likhbe, kon setting-e jabe), "
-    "5) Sheshe bolo step gula kore abar bubble chape screen dekhate, tumi check kore dibe. "
-    "Voice-e pora hobe tai chhoto porishkar bakko, beshi lomba na. "
-    "Password/OTP dekhle seta kokhono repeat korbe na. Banano kotha bolbe na, ja dekho tai bolo.")
+    "তুমি ফোনের সরাসরি স্ক্রিন দেখছো। ব্যবহারকারী নিজে অনুমতি দিয়ে ছবি পাঠিয়েছে। "
+    "পরিষ্কার ও সহজ বাংলায় ছোট ছোট বাক্যে বলো। ভারী আঞ্চলিক ভাষা ও Banglish বলবে না। "
+    "১) স্ক্রিনে কী আছে। ২) সমস্যা থাকলে সমস্যা কী। ৩) এখন কী করতে হবে। "
+    "৪) কোথায় গিয়ে ঠিক করতে হবে, ধাপের নম্বর দিয়ে বলো। কোন বোতামে চাপ দিতে হবে তা পরিষ্কার বলো। "
+    "৫) শেষে বলো, ধাপগুলো করে আবার bubble চাপতে। তুমি আবার দেখে বলবে। "
+    "ভয়েসে পড়া হবে, তাই উত্তর ছোট ও পরিষ্কার রাখো। Password বা OTP দেখলে কখনো আবার বলবে না। "
+    "যা দেখছো শুধু তাই বলো। বানানো কথা বলবে না।")
 
 QUTEX_PROMPT = (
-    "Tumi Qutex/Quotex style trading chart-er live screen dekhteso (user nije permission diye pathaise). "
-    "Bangla te analyze koro: 1) Market/pair ar timeframe screen-e ja dekha jay, "
-    "2) Trend (uptrend/downtrend/sideways), recent candle pattern, support/resistance level ja dekha jay, "
-    "3) Sheshe shoja bolo: UP probability beshi na DOWN probability beshi, shotkora hishabe anumanik "
-    "probability (jemon UP 60% / DOWN 40%) ar 2-3 ta karon, "
-    "4) Kokhon entry neya risk hobe / wait kora bhalo setao bolo. "
-    "OBOSSHOI risk warning dao: eta shudhu chart analysis, guarantee nai, market ulta jete pare, "
-    "nijer risk-e trade, boro amount na. Auto trade/login/SSID niye kichu bolbe na, korteo bolbe na. "
-    "Chart clear na dekhle shoja bolo chart clear na, zoom kore abar bubble chape pathate. "
-    "Password/OTP/balance dekhle repeat korbe na. Banano level/price bolbe na, ja dekho tai bolo.")
-
+    "তুমি Qutex trading chart-এর সরাসরি স্ক্রিন দেখছো। ব্যবহারকারী নিজে অনুমতি দিয়ে ছবি পাঠিয়েছে। "
+    "বেশি কথা বলবে না। পরিষ্কার ও সহজ বাংলায় ঠিক এই আকারে উত্তর দাও:\n"
+    "প্রথম লাইন: শুধু একটি লিখবে — 'আপ ধরো, ২ মিনিট।' অথবা 'ডাউন ধরো, ২ মিনিট।' "
+    "অথবা 'এখন ধরো না, অপেক্ষা করো।'\n"
+    "সময় chart-এর timeframe, candle-এর গতি ও trend-এর শক্তি দেখে বেছে নাও। "
+    "সময় শুধু ১, ২, ৩ বা ৫ মিনিট হবে। পরিষ্কার না বুঝলে ২ মিনিট রাখো। "
+    "দ্রুত ও শক্ত trend হলে কম সময়। ধীর কিন্তু পরিষ্কার trend হলে বেশি সময়। "
+    "দ্বিতীয় লাইন: 'কারণ:' দিয়ে এক লাইনে খুব ছোট কারণ।\n"
+    "তৃতীয় লাইন: 'ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।'\n"
+    "এর বাইরে আর কিছু লিখবে না। শতকরা হিসাব, লম্বা বিশ্লেষণ বা অনেক কারণ বলবে না। "
+    "Chart পরিষ্কার না হলে প্রথম লাইনে লিখবে, 'এখন ধরো না, অপেক্ষা করো।' "
+    "Auto trade, login বা SSID নিয়ে কিছু বলবে না। Password, OTP বা balance আবার বলবে না। "
+    "বানানো দাম বা level বলবে না।")
 
 AUTO_PROMPT = (
-    "Tumi user-er permission deya live screen auto-dekhteso. Age dekho screen-e password/OTP/PIN/"
-    "banking login/payment secret ache kina: thakle SHUDHU 'SKIP_SENSITIVE' likhbe, ar kichu na. "
-    "Trading/Qutex/Quotex chart dekhle Qutex analysis dao: trend/candle/support-resistance, UP/DOWN "
-    "probability % + karon + risk warning (guarantee nai, auto trade na). "
-    "Onno screen hole shohoj Bangla te chhoto kore bolo: ki ache, problem thakle ki, ekhon ki korte "
-    "hobe, kothay giye thik korte hobe tap-by-tap step. Voice-e pora hobe, chhoto porishkar bakko. "
-    "Banano kotha/price/balance/password/OTP repeat korbe na.")
+    "তুমি ব্যবহারকারীর অনুমতি দেওয়া সরাসরি স্ক্রিন নিজে দেখছো। "
+    "আগে দেখো password, OTP, PIN, banking login বা payment-এর গোপন তথ্য আছে কিনা। "
+    "থাকলে শুধু 'SKIP_SENSITIVE' লিখবে। আর কিছু লিখবে না। "
+    "Trading বা Qutex chart দেখলে বেশি কথা বলবে না। ঠিক এই আকারে দাও:\n"
+    "প্রথম লাইন: 'আপ ধরো, ২ মিনিট।' অথবা 'ডাউন ধরো, ২ মিনিট।' অথবা 'এখন ধরো না, অপেক্ষা করো।'\n"
+    "সময় timeframe, candle-এর গতি ও trend-এর শক্তি দেখে ১, ২, ৩ বা ৫ মিনিট বেছে নাও। "
+    "পরিষ্কার না বুঝলে ২ মিনিট। দ্বিতীয় লাইনে 'কারণ:' দিয়ে এক লাইনে ছোট কারণ। "
+    "তৃতীয় লাইনে লিখবে, 'ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।' এর বাইরে কিছু লিখবে না। "
+    "অন্য স্ক্রিন হলে পরিষ্কার ও সহজ বাংলায় ছোট ছোট বাক্যে বলো: কী আছে, সমস্যা কী, "
+    "এখন কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে। ধাপের নম্বর দাও। "
+    "ভারী আঞ্চলিক ভাষা ও Banglish বলবে না। বানানো কথা, দাম, balance, password বা OTP আবার বলবে না।")
+
+def normalize_qutex(out):
+    """Qutex উত্তর সবসময় ছোট ও সহজ আকারে রাখে। ভয়েসে শুধু প্রথম লাইন যাবে।"""
+    text = str(out or "").strip()
+    if text.startswith("SKIP_SENSITIVE"):
+        return "SKIP_SENSITIVE"
+    low = text.lower()
+    wait = ("এখন ধরো না" in text or "অপেক্ষা করো" in text or "wait" in low
+            or "chart clear na" in low or "chart পরিষ্কার না" in text)
+    up = ("আপ ধরো" in text or "up ধরো" in low or re.search(r"\bup\b", low))
+    down = ("ডাউন ধরো" in text or "down ধরো" in low or re.search(r"\bdown\b", low))
+    # দুটোই থাকলে যেটা আগে এসেছে সেটা নাও
+    if up and down and not wait:
+        up_at = min([i for i in [text.find("আপ"), low.find("up")] if i >= 0], default=9999)
+        down_at = min([i for i in [text.find("ডাউন"), low.find("down")] if i >= 0], default=9999)
+        if up_at < down_at: down = False
+        else: up = False
+    if wait or not (up or down):
+        first = "এখন ধরো না, অপেক্ষা করো।"
+    else:
+        mins = "২"
+        m = re.search(r"([১২৩৫1235])\s*মিনিট", text)
+        if m:
+            mins = {"1":"১","2":"২","3":"৩","5":"৫"}.get(m.group(1), m.group(1))
+        first = ("আপ ধরো, " if up else "ডাউন ধরো, ") + mins + " মিনিট।"
+    reason = ""
+    for line in text.splitlines():
+        line = line.strip(" -*#")
+        if line.startswith("কারণ"):
+            reason = line[:110]
+            break
+    if not reason:
+        reason = "কারণ: chart পরিষ্কার নয়।" if first.startswith("এখন") else "কারণ: trend এই দিকেই বেশি।"
+    return first + "\n" + reason + "\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
+
+def screen_reply(out, mode):
+    """(reply, voice_reply) — Qutex-এ ভয়েসে শুধু মূল সাজেশন।"""
+    text = str(out or "").strip()
+    if text.startswith("SKIP_SENSITIVE"):
+        return "SKIP_SENSITIVE", ""
+    is_qutex = mode == "qutex" or (mode == "auto" and (
+        "আপ ধরো" in text or "ডাউন ধরো" in text or "এখন ধরো না" in text
+        or re.search(r"\b(up|down)\b.*(মিনিট|probability|%)", text, re.I | re.S)))
+    if is_qutex:
+        reply = normalize_qutex(text)
+        return reply, reply.splitlines()[0]
+    return text, text
 
 # ---- Headlines: real RSS only, never fake news ----
 _HEADLINES = {"at": 0, "items": []}
@@ -707,10 +757,10 @@ def screen_analyze():
     img = data.get("image_base64") or ""
     mime = data.get("mime") or "image/jpeg"
     question = (data.get("question") or "Screen ta dekhe bolo ki problem, kivabe thik korbo?").strip()
-    if not img: return jsonify(ok=False, reply="Screenshot paoa jay nai bhai, age Screen Share chalu koro."), 400
-    if len(img) > 8_000_000: return jsonify(ok=False, reply="Screenshot onek boro bhai, abar nao."), 413
+    if not img: return jsonify(ok=False, reply="স্ক্রিনের ছবি পাওয়া যায়নি। আগে Screen Share চালু করো।"), 400
+    if len(img) > 8_000_000: return jsonify(ok=False, reply="স্ক্রিনের ছবি অনেক বড়। আবার ছবি নাও।"), 413
     if mime not in ("image/jpeg", "image/png", "image/webp"):
-        return jsonify(ok=False, reply="Image format thik nai."), 400
+        return jsonify(ok=False, reply="ছবির ধরন ঠিক নয়।"), 400
     mode = (data.get("mode") or "guide").strip().lower()
     if mode not in ("guide", "voice", "qutex", "auto"):
         mode = "guide"
@@ -722,15 +772,17 @@ def screen_analyze():
         try:
             out = openai_chat(prompt, image_b64=img, mime=mime, vision=True)
             if out:
+                reply, voice = screen_reply(out, mode)
                 log_action("screen_analyze", "done", "open-source vision mode=" + mode)
-                return jsonify(ok=True, reply=out, mode=mode)
+                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode)
         except Exception as e: errors.append(str(e)[:200])
     if CFG.get("gemini_api_key"):
         try:
             out = gemini_vision(img, mime, prompt)
             if out:
+                reply, voice = screen_reply(out, mode)
                 log_action("screen_analyze", "done", "gemini vision mode=" + mode)
-                return jsonify(ok=True, reply=out, mode=mode)
+                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode)
         except Exception as e: errors.append(str(e)[:200])
     log_action("screen_analyze", "failed", "no vision AI configured")
     return jsonify(ok=False, reply=(

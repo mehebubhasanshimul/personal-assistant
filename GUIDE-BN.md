@@ -201,3 +201,10 @@
 4. Bubble চাপলে Pause/Resume, Saver, Stop। Password/OTP স্ক্রিনে AI চুপ থাকবে। একই স্ক্রিন বারবার বলবে না।
 5. HyperOS: Battery → No restrictions, Autostart ON রাখো।
 6. সেটিংসে Auto Screen, Saver, Auto Update Download toggle আছে। Update এলে popup জিজ্ঞেস করবে; Auto Download চালু থাকলে নিজে download করে Install confirm চাইবে।
+
+
+## v3.2.7 পরিষ্কার বাংলা + সহজ Qutex
+- সব ভয়েস ও লেখা পরিষ্কার, সহজ বাংলায়। ভয়েস ধীরে ও পরিষ্কার করে বলবে।
+- Qutex-এ বেশি কথা নয়। শুধু বলবে: "আপ ধরো, ২ মিনিট।" বা "ডাউন ধরো, ২ মিনিট।"
+- সময় chart দেখে ১, ২, ৩ বা ৫ মিনিট হতে পারে। পরিষ্কার না হলে বলবে: "এখন ধরো না, অপেক্ষা করো।"
+- ভয়েসে শুধু মূল সাজেশন শোনাবে। ছোট কারণ ও ঝুঁকির কথা লেখায় থাকবে।

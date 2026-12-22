@@ -97,8 +97,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
                 tts?.language = Locale("bn", "IN")
             }
-            tts?.setPitch(1.15f)
-            tts?.setSpeechRate(0.98f)
+            tts?.setPitch(1.05f)
+            tts?.setSpeechRate(0.92f)
             ttsReady = true
         }
     }
@@ -359,6 +359,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     private fun sendToBackend(b64: String, mode: String, auto: Boolean = false) {
         thread {
             var reply: String? = null
+            var voiceReply: String? = null
             var lastErr = ""
             // Render free may sleep: retry wake-up up to ~70s total.
             for (attempt in 1..3) {
@@ -370,10 +371,10 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                     conn.doOutput = true
                     conn.setRequestProperty("Content-Type", "application/json")
                     val question = when (mode) {
-                        "auto" -> "Auto live screen: trading chart hole UP/DOWN analysis, na hole problem/solution voice guide Bangla te dao. Password/OTP screen hole SKIP_SENSITIVE."
-                        "qutex" -> "Qutex trading chart analyze koro: UP na DOWN probability, karon shoho Bangla te bolo. Risk warning dao."
-                        "voice" -> "Live screen dekhe voice guide dao: ki korte hobe, problem ki, kothay giye thik korte hobe step by step Bangla te bolo."
-                        else -> "Live screen dekhe bolo: ki problem hoyeche, ki korte hobe, kothay giye thik korte hobe step by step Bangla te bolo."
+                        "auto" -> "স্ক্রিন দেখো। Trading chart হলে শুধু বলো আপ ধরো না ডাউন ধরো, কত মিনিট। বেশি কথা বলবে না। অন্য স্ক্রিন হলে পরিষ্কার বাংলায় ছোট ধাপে গাইড দাও। Password বা OTP থাকলে SKIP_SENSITIVE।"
+                        "qutex" -> "শুধু বলো: আপ ধরো না ডাউন ধরো, কত মিনিট। বেশি কথা বলবে না।"
+                        "voice" -> "স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: কী করতে হবে, সমস্যা কী, কোথায় গিয়ে ঠিক করতে হবে। ছোট ধাপে বলো।"
+                        else -> "স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: সমস্যা কী, কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে। ছোট ধাপে বলো।"
                     }
                     val body = JSONObject()
                         .put("image_base64", b64).put("mime", "image/jpeg")
@@ -383,6 +384,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                     val text = stream?.bufferedReader()?.readText() ?: ""
                     val json = JSONObject(text)
                     reply = json.optString("reply")
+                    voiceReply = json.optString("voice_reply")
                     if (!reply.isNullOrBlank()) break
                     lastErr = "empty reply"
                 } catch (e: Exception) {
@@ -401,7 +403,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             }
             lastReply = finalText
             showPanel(finalText)
-            speak(finalText)
+            speak(if (!voiceReply.isNullOrBlank()) voiceReply!! else finalText)
             if (auto) scheduleAuto(if (saver) 45000L else 25000L)
         }
     }

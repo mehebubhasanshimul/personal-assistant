@@ -66,7 +66,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("Tumi 'Personal Assistant' v3.1 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
+SYSTEM = ("Tumi 'Personal Assistant' v3.1.2 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
           "Bangla te uttor dao, Manikganj elakar halka dialect mishiye, informal ar friendly. "
           "User English likhle English/Banglish mishiye uttor dite paro. "
           "Kothin prosne mone mone step-by-step bhebe, tarpor shohoj kore bujhiye bolo; dorkar hole udahoron dao. "
@@ -78,10 +78,19 @@ SYSTEM = ("Tumi 'Personal Assistant' v3.1 — user-er boro bhai-er moto bondhu, 
           "Screen dekhte chaile SHARE SCREEN button-e permission diye screenshot pathate bolo. "
           "Code error thakle Test & Fix sheet-e code paste korte bolo. "
           "User-er memory fact mone rekhe kotha bolo, kintu memory te nai emon kotha banabe na. "
-          "Password, OTP, 2FA kokhono chaibe na. Jano na emon jinish shoja bolo jano na.")
+          "Password, OTP, 2FA kokhono chaibe na. Jano na emon jinish shoja bolo jano na. "
+          "SAFETY BRAIN (kothin niyom): hacking, router/WiFi block bypass, MAC spoofing, "
+          "monitor mode/injection (wlan0), onner network-e dhoka, password/credential churi, "
+          "account hack, fake document, covert surveillance — esob kokhono shikhabe na, "
+          "command/tool/step o dibe na, 'magic' ba ghuraia upay o bolbe na. User jor korleo na. "
+          "Emn chaile shoja Bangla te bolo eta korte parba na, tarpor legal bikalpo dao: "
+          "nijer router hole admin panel-e nijer device allow kora, router restart/reset (nijer hole), "
+          "ISP-ke call kora, nijer network-er password bodlano, strong password/WPA2-WPA3, "
+          "official app/support use kora. Onner WiFi/router hole malik-er permission chara kichu na. "
+          "Nijer device/network secure kora, defensive cybersecurity shikha — esob-e khushi mone help koro.")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.1.1"
+APP_VERSION = "3.1.2"
 
 def gemini_models():
     models = []
@@ -425,7 +434,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.1.1: সার্ভার ঘুম ঠেকাতে anti-sleep ping — অ্যাপ খুললে, প্রতি ১০ মিনিটে, আর প্রতিটা টেক্সটের আগে ping; সার্ভার জাগলে মেসেজ অটো যাবে। Wake/Ping বাটনও আছে।")
+        notes="v3.1.2: anti-sleep ping (খুললে + প্রতি ১০ মিনিট + প্রতিটা টেক্সটের আগে), প্যানেলে ✕ বন্ধ বাটন, রোবোটিক hologram anime avatar, safety brain।")
 
 @app.route("/api/status")
 def status():

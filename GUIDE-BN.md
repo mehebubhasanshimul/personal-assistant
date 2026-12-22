@@ -144,3 +144,13 @@
 - সৎ সীমা: অ্যাপ অনেকক্ষণ বন্ধ থাকলে Render free সার্ভার আবার ঘুমাবে, তাই প্রথম
   খোলায় ৩০-৬০ সেকেন্ড লাগতে পারে। বাইরের ২৪/৭ ping সার্ভিস বসানো হয়নি;
   অ্যাপ খোলা থাকলেই ping সার্ভারকে জাগা রাখবে।
+
+## v3.1.2 প্যানেল বন্ধ + রোবোটিক hologram + safety brain
+- প্রতিটা প্যানেলে (MEMORY/Facebook/YouTube/GitHub/Screen/Test & Fix) উপরে **✕ বন্ধ বাটন**;
+  একই বাটন আবার চাপলেও প্যানেল বন্ধ হবে (toggle)। প্যানেল খোলা থাকলে নিচে
+  **✕ সব প্যানেল বন্ধ** বাটন আসবে। প্যানেল চ্যাট লেখার জায়গা আটকাবে না।
+- ছেলে/মেয়ে avatar এখন রোবোটিক anime hologram লুক: জ্বলজ্বলে circuit line,
+  hologram ring, scanline, ear-pod, বুকের AI core, header-এ live animated icon।
+- Safety brain: hacking/router block bypass/MAC spoofing/wlan0 injection জাতীয়
+  কাজ শেখাবে না — legal নিজের-network সাহায্য দেবে।
+- Registration আগের মতোই নাই।

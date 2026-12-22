@@ -228,7 +228,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.1</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.2</p><div class="loadbar"><i></i></div></div>
 <div id="app">
 <div id="scroll">
   <header class="top">
@@ -313,7 +313,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.1</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.2</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -514,8 +514,23 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.2.1';
-// ===== v3.2.1 anti-sleep ping =====
+const APP_VERSION='3.2.2';
+// Render is ONLY backend. APK bundles this frontend in assets/ and loads it
+// locally (fast startup, offline UI); every API call goes to Render backend.
+const BACKEND_URL='https://personal-assistant-g8s7.onrender.com';
+const API_BASE=(location.protocol==='file:'||location.hostname==='appassets.androidplatform.net')
+  ? BACKEND_URL : '';
+const IS_ANDROID_APP=/PersonalAssistantAndroid/.test(navigator.userAgent)||!!window.PersonalAssistant;
+function nativeBridge(){return window.PersonalAssistant||null}
+async function waitBridge(ms){
+  const t0=Date.now();
+  while(Date.now()-t0<(ms||3000)){
+    if(window.PersonalAssistant)return window.PersonalAssistant;
+    await new Promise(r=>setTimeout(r,150));
+  }
+  return window.PersonalAssistant||null;
+}
+// ===== v3.2.2 anti-sleep ping =====
 // Render free tier sleeps when the app stays closed long. While the app is
 // open/foreground we ping on open + every 10 minutes, and before every chat
 // text. Hidden/background: interval skips (battery). First open after a long
@@ -545,7 +560,7 @@ async function pingOnce(timeoutMs){
     try{
       const ctl=new AbortController();
       const killer=setTimeout(()=>ctl.abort(),timeoutMs||12000);
-      const r=await fetch('/ping?ts='+Date.now(),{cache:'no-store',signal:ctl.signal});
+      const r=await fetch(API_BASE+'/ping?ts='+Date.now(),{cache:'no-store',signal:ctl.signal});
       clearTimeout(killer);
       if(!r.ok)throw new Error('ping '+r.status);
       const d=await r.json().catch(()=>({}));
@@ -627,7 +642,7 @@ history.forEach(h=>bubble(h.text,h.role==='user'));
 if(!history.length){const w='আসসালামু আলাইকুম ভাই! আমি তোমার Personal Assistant। বাংলা/English-এ চ্যাট করো, কোড, কবিতা, কৃষি পরামর্শ — সব হবে। Facebook পোস্ট, YouTube আপলোড, GitHub কাজও করতে পারি, কিন্তু প্রত্যেক কাজের আগে permission চাইবো: Haa / Na?';history.push({role:'assistant',text:w});save();bubble(w,false);setTranscript(w,false)}else{const lastA=[...history].reverse().find(h=>h.role==='assistant');const lastU=[...history].reverse().find(h=>h.role==='user');if(lastA)setTranscript(lastA.text,false);if(lastU)setTranscript(lastU.text,true)}
 
 async function postJSON(url,body){
-  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const r=await fetch(url.startsWith('/')?API_BASE+url:url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   return r.json();
 }
 async function doSendChat(text){
@@ -761,7 +776,7 @@ async function prepareYouTube(){
   document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');refreshCloseBtn();
   add('Video pathacchi preview-r jonno…',true);
   try{
-    const r=await fetch('/api/youtube/prepare',{method:'POST',body:fd});
+    const r=await fetch(API_BASE+'/api/youtube/prepare',{method:'POST',body:fd});
     const d=await r.json();add(d.reply||'Problem hoise',false,d.action);
   }catch(e){add('Upload preview hoilo na bhai, server check koro.',false)}
 }
@@ -777,7 +792,7 @@ async function pollProgress(id){
   const wrap=document.getElementById('progressWrap');wrap.style.display='block';
   const timer=setInterval(async()=>{
     try{
-      const d=await (await fetch('/api/action/'+id)).json();
+      const d=await (await fetch(API_BASE+'/api/action/'+id)).json();
       const a=d.action;if(!a)return;
       document.getElementById('barFill').style.width=(a.progress||0)+'%';
       document.getElementById('pct').textContent=(a.progress||0)+'%';
@@ -862,7 +877,7 @@ async function runAnalyze(){
     add('Test & Fix result ready bhai, sheet-e dekho. '+(d.ask||''),false);
   }catch(e){showFix('Server-e connect hoilo na')}
 }
-function downloadFix(){if(lastFixId)window.open('/api/testfix/download/'+lastFixId,'_blank')}
+function downloadFix(){if(lastFixId)window.open(API_BASE+'/api/testfix/download/'+lastFixId,'_blank')}
 async function applyFixGithub(){
   if(!lastFixId){add('Age AI Analyze kore fix banao bhai.',false);return}
   if(!v('fixRepo')||!v('fixPath')){add('GitHub repo ar file path dao bhai.',false);return}
@@ -877,7 +892,7 @@ renderServerStatus();
 wakePing(false).then(async ok=>{
   if(!ok){document.getElementById('notice').textContent='সার্ভার ঘুমন্ত ভাই — Wake/Ping চাপো, অথবা মেসেজ পাঠাও, জাগলেই অটো যাবে। প্রথমবার ৩০-৬০ সেকেন্ড লাগতে পারে।';return}
   try{
-    const s=await (await fetch('/api/status')).json();
+    const s=await (await fetch(API_BASE+'/api/status')).json();
     aiReady=!!(s.gemini||s.open_source_ai);
     if(s.version)serverVersion=s.version;
     renderServerStatus();
@@ -1049,7 +1064,7 @@ function closeUpdate(){document.getElementById('updateModal').style.display='non
   localStorage.setItem('pa_update_later',Date.now())}
 async function checkUpdate(manual){
   try{
-    const d=await (await fetch('/api/version')).json();
+    const d=await (await fetch(API_BASE+'/api/version')).json();
     if(d.version&&verCmp(d.version,APP_VERSION)>0){
       document.getElementById('updateInfo').textContent=
         'তোমার version v'+APP_VERSION+' → নতুন v'+d.version+'\n'+(d.notes||'');
@@ -1066,7 +1081,7 @@ setTimeout(()=>{const later=+localStorage.getItem('pa_update_later')||0;
 async function loadHeadlines(manual){
   const el=document.getElementById('headlines');
   try{
-    const d=await (await fetch('/api/headlines')).json();
+    const d=await (await fetch(API_BASE+'/api/headlines')).json();
     if(d.ok&&d.items&&d.items.length){
       el.innerHTML='';
       d.items.slice(0,8).forEach(it=>{
@@ -1117,11 +1132,15 @@ function setLang(l){paLang=l;localStorage.setItem('pa_lang',l);renderLang();
 function renderLang(){const b=document.getElementById('langBn'),e=document.getElementById('langEn');
   if(b)b.classList.toggle('on',paLang==='bn');if(e)e.classList.toggle('on',paLang==='en')}
 renderLang();
-function bridgeCall(fn){if(window.PersonalAssistant&&PersonalAssistant[fn]){PersonalAssistant[fn]();return true}
-  add('এই ফিচারটা Android অ্যাপে কাজ করবে ভাই, browser-এ না।',false);return false}
+async function bridgeCall(fn){
+  const b=await waitBridge(3000);
+  if(b&&typeof b[fn]==='function'){b[fn]();return true}
+  if(IS_ANDROID_APP||b)add('ভাই, তুমি অ্যাপেই আছো কিন্তু এই APK-টা পুরনো — নতুন আপডেট Download করে লাগাও, তাহলেই এই ফিচার চলবে। সেটিংস → Check Update চাপো।',false);
+  else add('এই ফিচারটা Android অ্যাপে কাজ করবে ভাই, browser-এ না।',false);
+  return false}
 function toggleBackground(){
   if(!window.PersonalAssistant||!PersonalAssistant.startBackground){
-    add('ব্যাকগ্রাউন্ড সার্ভিস Android অ্যাপে কাজ করবে ভাই।',false);return}
+    add(IS_ANDROID_APP?'ভাই, APK পুরনো — Check Update দিয়ে নতুন APK লাগাও।':'ব্যাকগ্রাউন্ড সার্ভিস Android অ্যাপে কাজ করবে ভাই।',false);return}
   try{
     if(PersonalAssistant.isBackgroundRunning()){
       PersonalAssistant.stopBackground();localStorage.setItem('pa_bg','off');
@@ -1140,7 +1159,7 @@ function openRemote(){toggleSheet('remoteSheet');refreshRemoteStatus()}
 function refreshRemoteStatus(){
   const el=document.getElementById('remoteStatus');if(!el)return;
   if(!window.PersonalAssistant||!PersonalAssistant.accessibilityEnabled){
-    el.textContent='🕹️ রিমোট Android অ্যাপে কাজ করবে ভাই (browser-এ না)।';return}
+    el.textContent=IS_ANDROID_APP?'🕹️ APK পুরনো ভাই — Check Update দিয়ে নতুন APK লাগালে রিমোট আসবে।':'🕹️ রিমোট Android অ্যাপে কাজ করবে ভাই (browser-এ না)।';return}
   try{
     const on=PersonalAssistant.accessibilityEnabled();
     const st=PersonalAssistant.remoteStatus?PersonalAssistant.remoteStatus():'';
@@ -1150,7 +1169,7 @@ function refreshRemoteStatus(){
 }
 function remoteConfirm(action){
   if(!window.PersonalAssistant||!PersonalAssistant.accessibilityEnabled){
-    add('রিমোট Android অ্যাপে কাজ করবে ভাই।',false);return}
+    add(IS_ANDROID_APP?'ভাই, APK পুরনো — Check Update দিয়ে নতুন APK লাগাও।':'রিমোট Android অ্যাপে কাজ করবে ভাই।',false);return}
   if(!PersonalAssistant.accessibilityEnabled()){
     add('আগে Accessibility সেটিংস থেকে Personal Assistant Remote চালু করো ভাই।',false);
     refreshRemoteStatus();return}
@@ -1209,7 +1228,7 @@ async function videoCreate(){
 function pollVideo(){
   const timer=setInterval(async()=>{
     try{
-      const d=await (await fetch('/api/video/job/'+vidJobId)).json();
+      const d=await (await fetch(API_BASE+'/api/video/job/'+vidJobId)).json();
       if(!d.ok){clearInterval(timer);return}
       const j=d.job;
       document.getElementById('vidBarFill').style.width=(j.progress||0)+'%';
@@ -1217,7 +1236,7 @@ function pollVideo(){
       if(j.status==='done'){
         clearInterval(timer);
         const pv=document.getElementById('videoPreview');
-        pv.src=d.preview_url;pv.style.display='block';
+        pv.src=(d.preview_url&&d.preview_url.startsWith('/')?API_BASE+d.preview_url:d.preview_url);pv.style.display='block';
         document.getElementById('vidActions').style.display='block';
         document.getElementById('vidStatus').textContent='✅ ভিডিও ready! ছবি: '+(j.image_source==='ai-image'?'AI image':'gradient scene')+', voice: '+(j.voice==='gTTS'?'voiceover আছে':'silent (TTS পাওয়া যায়নি)')+', size: '+Math.round((j.size||0)/1024)+' KB';
         add('🎬 ভিডিও ready ভাই! Video Studio-তে preview দেখো, Download বা YouTube আপলোড (permission-এ) করতে পারো।',false);
@@ -1228,7 +1247,7 @@ function pollVideo(){
     }catch(e){clearInterval(timer)}
   },3000);
 }
-function videoDownload(){if(vidJobId)window.open('/api/video/file/'+vidJobId+'?dl=1','_blank')}
+function videoDownload(){if(vidJobId)window.open(API_BASE+'/api/video/file/'+vidJobId+'?dl=1','_blank')}
 async function videoYouTube(){
   if(!vidJobId){add('আগে ভিডিও বানাও ভাই।',false);return}
   try{
@@ -1239,7 +1258,7 @@ async function videoYouTube(){
   }catch(e){add('Server-e connect হলো না ভাই।',false)}
 }
 
-// ===== v3.2.1 tasks sheet / camera AI / overlay bubble =====
+// ===== v3.2.2 tasks sheet / camera AI / overlay bubble =====
 function addTask2(){const i=document.getElementById('taskInput2');const t=i.value.trim();if(!t)return;
   tasks.push({text:t,done:false});i.value='';saveTasks()}
 const _renderTasksOrig=renderTasks;
@@ -1276,7 +1295,7 @@ async function analyzeCamera(){
 }
 function startOverlayBubble(){
   if(!window.PersonalAssistant||!PersonalAssistant.startOverlay){
-    add('Floating bubble Android অ্যাপে কাজ করবে ভাই।',false);return}
+    add(IS_ANDROID_APP?'ভাই, APK পুরনো — Check Update দিয়ে নতুন APK লাগাও।':'Floating bubble Android অ্যাপে কাজ করবে ভাই।',false);return}
   try{
     if(PersonalAssistant.overlayGranted&&!PersonalAssistant.overlayGranted()){
       add('আগে Overlay permission Allow দাও ভাই — সেটিংস খুলে দিচ্ছি। Allow দিয়ে ফিরে আবার bubble চালু করো।',false);

@@ -36,6 +36,10 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);          // localStorage chat history
         s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowContentAccess(true);
+        // Marker so bundled frontend knows it is inside the Android app
+        // (bridge detection never falsely says "browser-e na").
+        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.2");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest request) {
@@ -78,7 +82,9 @@ public class MainActivity extends Activity {
                     "window.onScreenCaptureError && onScreenCaptureError('" + safe + "')", null));
             }
         };
-        web.loadUrl(getString(R.string.backend_url));
+        // Render is ONLY backend. Frontend is bundled in APK assets/ for
+        // fast startup + offline UI; API calls go to backend_url (Render).
+        web.loadUrl("file:///android_asset/index.html");
     }
 
     /** JS bridge: screen capture starts ONLY via system consent dialog. */

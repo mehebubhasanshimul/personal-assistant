@@ -219,7 +219,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
 .step b{color:#a5f3fc}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 
-/* ===== v3.2.3 GIF background + avatar ===== */
+/* ===== v3.2.4 GIF background + avatar ===== */
 #chatbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #chatbg img{width:100%;height:100%;object-fit:cover;opacity:.34;filter:saturate(1.15)}
 #chatbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,20,.72),rgba(5,9,20,.88))}
@@ -240,7 +240,7 @@ animation:floaty 4s ease-in-out infinite}
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.3</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.4</p><div class="loadbar"><i></i></div></div>
 <div id="chatbg" aria-hidden="true"><img id="chatbgImg" alt=""></div>
 <div id="app">
 <div id="scroll">
@@ -326,7 +326,7 @@ animation:floaty 4s ease-in-out infinite}
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.3</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.4</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -449,8 +449,12 @@ animation:floaty 4s ease-in-out infinite}
       <button data-gifbg="49oMQAv3O0bjw8j0Rf" onclick="setGifBg('49oMQAv3O0bjw8j0Rf')">🕺 Background 2</button>
       <button data-gifbg="QeNxoqSouDOe4QPkIu" onclick="setGifBg('QeNxoqSouDOe4QPkIu')">🚶 Walking</button>
       <button data-gifbg="M0VROQjCW70o0r1zMH" onclick="setGifBg('M0VROQjCW70o0r1zMH')">🤖 AI Boy</button>
+      <button data-gifbg="cPF3kXQokgOE6mfaxj" onclick="setGifBg('cPF3kXQokgOE6mfaxj')">🏃 Sprint Boy</button>
+      <button data-gifbg="JLpuTTRSTXJ92lvO52" onclick="setGifBg('JLpuTTRSTXJ92lvO52')">👟 Runner Boy</button>
+      <button data-gifbg="2jKfkNcA56pBYOyQnm" onclick="setGifBg('2jKfkNcA56pBYOyQnm')">✨ Anime Fantasy</button>
+      <button data-gifbg="HjkTqR0arGGpfLqvSt" onclick="setGifBg('HjkTqR0arGGpfLqvSt')">🌸 Anime Girl</button>
       <button data-gifbg="off" onclick="setGifBg('off')">⏸ GIF বন্ধ</button>
-      <button id="gifAvatarBtn" onclick="toggleGifAvatar()">👦 Boy GIF চালু/বন্ধ</button>
+      <button id="gifAvatarBtn" onclick="toggleGifAvatar()">🎞️ Avatar GIF চালু/বন্ধ</button>
     </div>
     <p class="note">GIF Giphy থেকে লোড হয় (downsized, হালকা)। Offline হলে gradient background আর
     original SVG avatar দেখাবে। লেখা পড়ার সুবিধায় background dim করা আছে।</p>
@@ -538,7 +542,7 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.2.3';
+const APP_VERSION='3.2.4';
 // Render is ONLY backend. APK bundles this frontend in assets/ and loads it
 // locally (fast startup, offline UI); every API call goes to Render backend.
 const BACKEND_URL='https://personal-assistant-g8s7.onrender.com';
@@ -554,7 +558,7 @@ async function waitBridge(ms){
   }
   return window.PersonalAssistant||null;
 }
-// ===== v3.2.3 anti-sleep ping =====
+// ===== v3.2.4 anti-sleep ping =====
 // Render free tier sleeps when the app stays closed long. While the app is
 // open/foreground we ping on open + every 10 minutes, and before every chat
 // text. Hidden/background: interval skips (battery). First open after a long
@@ -997,11 +1001,13 @@ function avatarSVG(g){
   </svg>`;
 }
 const BOY_GIF='https://media.giphy.com/media/M0VROQjCW70o0r1zMH/giphy-downsized.gif';
+const GIRL_GIF='https://media.giphy.com/media/HjkTqR0arGGpfLqvSt/giphy-downsized.gif';
 let gifAvatarOn=localStorage.getItem('pa_gif_avatar')!=='off';
 function renderAvatar(){
   const big=document.getElementById('bigAvatar');
-  if(gender==='boy'&&gifAvatarOn){
-    big.innerHTML='<img class="gifavatar" alt="Boy GIF avatar" src="'+BOY_GIF+'" onerror="this.outerHTML=avatarSVG(\'boy\')">';
+  if(gifAvatarOn){
+    const src=gender==='boy'?BOY_GIF:GIRL_GIF;
+    big.innerHTML='<img class="gifavatar" loading="lazy" alt="'+gender+' GIF avatar" src="'+src+'" onerror="this.outerHTML=avatarSVG(\''+gender+'\')">';
   }else big.innerHTML=avatarSVG(gender);
   document.getElementById('miniAvatar').innerHTML=avatarSVG(gender);
   document.getElementById('boyBtn').classList.toggle('on',gender==='boy');
@@ -1287,7 +1293,7 @@ async function videoYouTube(){
   }catch(e){add('Server-e connect হলো না ভাই।',false)}
 }
 
-// ===== v3.2.3 tasks sheet / camera AI / overlay bubble =====
+// ===== v3.2.4 tasks sheet / camera AI / overlay bubble =====
 function addTask2(){const i=document.getElementById('taskInput2');const t=i.value.trim();if(!t)return;
   tasks.push({text:t,done:false});i.value='';saveTasks()}
 const _renderTasksOrig=renderTasks;
@@ -1335,7 +1341,7 @@ function startOverlayBubble(){
   }catch(e){add('Bubble চালু হলো না ভাই: '+e,false)}
 }
 
-// ===== v3.2.3 GIF background picker =====
+// ===== v3.2.4 GIF background picker =====
 const GIF_BG_DEFAULT='Q5bXc4eLEjHYCkxPKD';
 function setGifBg(id){
   localStorage.setItem('pa_gif_bg',id);applyGifBg();
@@ -1356,7 +1362,7 @@ function toggleGifAvatar(){
   gifAvatarOn=!gifAvatarOn;
   localStorage.setItem('pa_gif_avatar',gifAvatarOn?'on':'off');
   renderAvatar();
-  add(gifAvatarOn?'👦 Boy GIF avatar চালু ভাই।':'Boy GIF বন্ধ, original SVG avatar দেখাবে।',false);
+  add(gifAvatarOn?'🎞️ GIF avatar চালু ভাই (ছেলে/মেয়ে দুটোই)।':'GIF avatar বন্ধ, original SVG avatar দেখাবে।',false);
 }
 applyGifBg();
 </script>

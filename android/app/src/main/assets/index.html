@@ -218,6 +218,18 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
 .step{font-size:13.5px;line-height:1.65;color:var(--txt);margin:6px 0}
 .step b{color:#a5f3fc}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+
+/* ===== v3.2.3 GIF background + avatar ===== */
+#chatbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#chatbg img{width:100%;height:100%;object-fit:cover;opacity:.34;filter:saturate(1.15)}
+#chatbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,20,.72),rgba(5,9,20,.88))}
+#app{position:relative;z-index:1}
+#bigAvatar img.gifavatar{width:min(300px,70vw);aspect-ratio:1;object-fit:cover;border-radius:50%;
+border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0 0 60px rgba(232,121,249,.4);
+animation:floaty 4s ease-in-out infinite}
+.gifgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gifgrid button{padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:800;cursor:pointer}
+.gifgrid button.on{border-color:var(--cyan);color:#a5f3fc;box-shadow:0 0 14px rgba(34,211,238,.45)}
 </style>
 </head>
 <body>
@@ -228,7 +240,8 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.2</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.3</p><div class="loadbar"><i></i></div></div>
+<div id="chatbg" aria-hidden="true"><img id="chatbgImg" alt=""></div>
 <div id="app">
 <div id="scroll">
   <header class="top">
@@ -313,7 +326,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.2</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.3</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -430,6 +443,17 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
     <button class="go" style="background:#3b4a54;color:#fff" onclick="bridgeCall('openBatterySettings')">🔋 Battery restriction খোলো</button>
     <button class="go" style="background:#3b4a54;color:#fff" onclick="bridgeCall('openAutostartSettings')">🚀 Autostart সেটিংস খোলো</button>
     <button class="go" style="background:#3b4a54;color:#fff" onclick="bridgeCall('openOverlaySettings')">🪟 Overlay (SYSTEM_ALERT_WINDOW) সেটিংস</button>
+    <h4 style="color:#a5f3fc;margin:14px 0 8px">🎞️ GIF Background / Avatar</h4>
+    <div class="gifgrid">
+      <button data-gifbg="Q5bXc4eLEjHYCkxPKD" onclick="setGifBg('Q5bXc4eLEjHYCkxPKD')">🌌 Background 1</button>
+      <button data-gifbg="49oMQAv3O0bjw8j0Rf" onclick="setGifBg('49oMQAv3O0bjw8j0Rf')">🕺 Background 2</button>
+      <button data-gifbg="QeNxoqSouDOe4QPkIu" onclick="setGifBg('QeNxoqSouDOe4QPkIu')">🚶 Walking</button>
+      <button data-gifbg="M0VROQjCW70o0r1zMH" onclick="setGifBg('M0VROQjCW70o0r1zMH')">🤖 AI Boy</button>
+      <button data-gifbg="off" onclick="setGifBg('off')">⏸ GIF বন্ধ</button>
+      <button id="gifAvatarBtn" onclick="toggleGifAvatar()">👦 Boy GIF চালু/বন্ধ</button>
+    </div>
+    <p class="note">GIF Giphy থেকে লোড হয় (downsized, হালকা)। Offline হলে gradient background আর
+    original SVG avatar দেখাবে। লেখা পড়ার সুবিধায় background dim করা আছে।</p>
     <p class="note">Registration নাই। অ্যাপ খোলা থাকলে প্রতি ১০ মিনিটে অটো ping, প্রতিটা টেক্সটের আগেও ping যাবে।</p></div>
 
 
@@ -514,7 +538,7 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.2.2';
+const APP_VERSION='3.2.3';
 // Render is ONLY backend. APK bundles this frontend in assets/ and loads it
 // locally (fast startup, offline UI); every API call goes to Render backend.
 const BACKEND_URL='https://personal-assistant-g8s7.onrender.com';
@@ -530,7 +554,7 @@ async function waitBridge(ms){
   }
   return window.PersonalAssistant||null;
 }
-// ===== v3.2.2 anti-sleep ping =====
+// ===== v3.2.3 anti-sleep ping =====
 // Render free tier sleeps when the app stays closed long. While the app is
 // open/foreground we ping on open + every 10 minutes, and before every chat
 // text. Hidden/background: interval skips (battery). First open after a long
@@ -972,8 +996,13 @@ function avatarSVG(g){
   <path d="M88 62 Q120 48 152 62" stroke="#fff" stroke-width="2" fill="none" opacity=".35" stroke-linecap="round"/>
   </svg>`;
 }
+const BOY_GIF='https://media.giphy.com/media/M0VROQjCW70o0r1zMH/giphy-downsized.gif';
+let gifAvatarOn=localStorage.getItem('pa_gif_avatar')!=='off';
 function renderAvatar(){
-  document.getElementById('bigAvatar').innerHTML=avatarSVG(gender);
+  const big=document.getElementById('bigAvatar');
+  if(gender==='boy'&&gifAvatarOn){
+    big.innerHTML='<img class="gifavatar" alt="Boy GIF avatar" src="'+BOY_GIF+'" onerror="this.outerHTML=avatarSVG(\'boy\')">';
+  }else big.innerHTML=avatarSVG(gender);
   document.getElementById('miniAvatar').innerHTML=avatarSVG(gender);
   document.getElementById('boyBtn').classList.toggle('on',gender==='boy');
   document.getElementById('girlBtn').classList.toggle('on',gender==='girl');
@@ -1258,7 +1287,7 @@ async function videoYouTube(){
   }catch(e){add('Server-e connect হলো না ভাই।',false)}
 }
 
-// ===== v3.2.2 tasks sheet / camera AI / overlay bubble =====
+// ===== v3.2.3 tasks sheet / camera AI / overlay bubble =====
 function addTask2(){const i=document.getElementById('taskInput2');const t=i.value.trim();if(!t)return;
   tasks.push({text:t,done:false});i.value='';saveTasks()}
 const _renderTasksOrig=renderTasks;
@@ -1305,6 +1334,31 @@ function startOverlayBubble(){
     add('🫧 Floating bubble চালু ভাই। Screen share চালু করে অন্য অ্যাপে যাও, 🧠 AI bubble চাপলেই screenshot নিয়ে অ্যাপে ফিরবে। ✕ চাপলে বন্ধ।',false);
   }catch(e){add('Bubble চালু হলো না ভাই: '+e,false)}
 }
+
+// ===== v3.2.3 GIF background picker =====
+const GIF_BG_DEFAULT='Q5bXc4eLEjHYCkxPKD';
+function setGifBg(id){
+  localStorage.setItem('pa_gif_bg',id);applyGifBg();
+  if(id!=='off')add('🎞️ GIF background বদলে দিলাম ভাই।',false);
+}
+function applyGifBg(){
+  const id=localStorage.getItem('pa_gif_bg')||GIF_BG_DEFAULT;
+  const wrap=document.getElementById('chatbg'),img=document.getElementById('chatbgImg');
+  document.querySelectorAll('[data-gifbg]').forEach(b=>b.classList.toggle('on',b.dataset.gifbg===id));
+  if(id==='off'||window.matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorage.getItem('pa_gif_bg')){
+    wrap.style.display='none';img.removeAttribute('src');return;
+  }
+  wrap.style.display='block';
+  img.onerror=()=>{wrap.style.display='none'}; // offline -> gradient fallback
+  img.src='https://media.giphy.com/media/'+id+'/giphy-downsized.gif';
+}
+function toggleGifAvatar(){
+  gifAvatarOn=!gifAvatarOn;
+  localStorage.setItem('pa_gif_avatar',gifAvatarOn?'on':'off');
+  renderAvatar();
+  add(gifAvatarOn?'👦 Boy GIF avatar চালু ভাই।':'Boy GIF বন্ধ, original SVG avatar দেখাবে।',false);
+}
+applyGifBg();
 </script>
 </body>
 </html>

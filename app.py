@@ -80,7 +80,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("Tumi 'Personal Assistant' v3.2.2 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
+SYSTEM = ("Tumi 'Personal Assistant' v3.2.3 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
           "Bangla te uttor dao, Manikganj elakar halka dialect mishiye, informal ar friendly. "
           "User English likhle English/Banglish mishiye uttor dite paro. "
           "Kothin prosne mone mone step-by-step bhebe, tarpor shohoj kore bujhiye bolo; dorkar hole udahoron dao. "
@@ -104,7 +104,7 @@ SYSTEM = ("Tumi 'Personal Assistant' v3.2.2 — user-er boro bhai-er moto bondhu
           "Nijer device/network secure kora, defensive cybersecurity shikha — esob-e khushi mone help koro.")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.2.2"
+APP_VERSION = "3.2.3"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -458,7 +458,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.2.2: নিচে bottom navigation (হোম/চ্যাট, ভয়েস, টুলস, মেমোরি, সেটিংস), anti-sleep ping, প্যানেলে ✕ বন্ধ, রোবোটিক hologram avatar, safety brain।")
+        notes="v3.2.3: নিচে bottom navigation (হোম/চ্যাট, ভয়েস, টুলস, মেমোরি, সেটিংস), anti-sleep ping, প্যানেলে ✕ বন্ধ, রোবোটিক hologram avatar, safety brain।")
 
 @app.route("/api/status")
 def status():

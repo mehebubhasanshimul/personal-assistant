@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         // Marker so bundled frontend knows it is inside the Android app
         // (bridge detection never falsely says "browser-e na").
-        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.2");
+        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.3");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest request) {

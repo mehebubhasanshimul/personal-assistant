@@ -113,7 +113,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
     private fun btn(text: String, color: Int, onClick: () -> Unit): Button =
         Button(this).apply {
-            this.text = text; textSize = 14f; setTextColor(Color.WHITE)
+            this.text = text; textSize = 13f; setTextColor(Color.WHITE)
             background = bg(color, 14f, Color.parseColor("#22d3ee"))
             setPadding(dp(10), dp(6), dp(10), dp(6))
             layoutParams = LinearLayout.LayoutParams(
@@ -145,16 +145,16 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         wm = getSystemService(WindowManager::class.java)
 
         val bubble = Button(this).apply {
-            text = "🧠 AI"; textSize = 16f; setTextColor(Color.WHITE)
+            text = "🧠 AI"; textSize = 14f; setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             background = bg(Color.parseColor("#0e3a5c"), 28f, Color.parseColor("#22d3ee"))
-            setPadding(dp(16), dp(10), dp(16), dp(10))
+            setPadding(dp(12), dp(7), dp(12), dp(7))
         }
         menu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; visibility = View.GONE
             background = bg(Color.parseColor("#E60b1e3f"), 18f, Color.parseColor("#22d3ee"))
             setPadding(dp(10), dp(8), dp(10), dp(8))
-            layoutParams = LinearLayout.LayoutParams(dp(240), LinearLayout.LayoutParams.WRAP_CONTENT)
+            layoutParams = LinearLayout.LayoutParams(dp(218), LinearLayout.LayoutParams.WRAP_CONTENT)
             addView(btn("🔍 স্ক্রিন দেখো (Analyze)", Color.parseColor("#155e75")) { analyze("guide") })
             addView(btn("🎙️ ভয়েস গাইড", Color.parseColor("#4c1d95")) { analyze("voice") })
             addView(btn("📈 Qutex Analyze (UP/DOWN)", Color.parseColor("#14532d")) { analyze("qutex") })
@@ -177,29 +177,58 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             addView(btn("⏹ Stop / বন্ধ", Color.parseColor("#7f1d1d")) { stopAll() })
         }
         panelText = TextView(this).apply {
-            setTextColor(Color.WHITE); textSize = 15f
-            setPadding(dp(6), dp(6), dp(6), dp(6))
+            setTextColor(Color.WHITE); textSize = 13f
+            setPadding(dp(6), dp(4), dp(6), dp(4))
         }
+        // Compact card: short scroll area so chart/BUY-SELL buttons stay visible.
         val scroll = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(300))
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(132))
             addView(panelText)
         }
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; visibility = View.GONE
             background = bg(Color.parseColor("#F20b1e3f"), 18f, Color.parseColor("#f472b6"))
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-            layoutParams = LinearLayout.LayoutParams(dp(300), LinearLayout.LayoutParams.WRAP_CONTENT)
-            addView(TextView(this@OverlayService).apply {
-                text = "🧠 Personal Assistant"; setTextColor(Color.parseColor("#a5f3fc"))
-                textSize = 16f; typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            layoutParams = LinearLayout.LayoutParams(dp(248), LinearLayout.LayoutParams.WRAP_CONTENT)
+            val header = LinearLayout(this@OverlayService).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            }
+            header.addView(TextView(this@OverlayService).apply {
+                text = "🧠 AI"; setTextColor(Color.parseColor("#a5f3fc"))
+                textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
+            header.addView(Button(this@OverlayService).apply {
+                text = "—"; textSize = 14f; setTextColor(Color.WHITE)
+                background = bg(Color.parseColor("#334155"), 10f)
+                setPadding(dp(10), dp(2), dp(10), dp(2))
+                setOnClickListener {
+                    val show = scroll.visibility != View.VISIBLE
+                    scroll.visibility = if (show) View.VISIBLE else View.GONE
+                    updateLayout()
+                }
+            })
+            header.addView(Button(this@OverlayService).apply {
+                text = "✕"; textSize = 14f; setTextColor(Color.WHITE)
+                background = bg(Color.parseColor("#7f1d1d"), 10f)
+                setPadding(dp(10), dp(2), dp(10), dp(2))
+                setOnClickListener { panel?.visibility = View.GONE; updateLayout() }
+            })
+            addView(header)
             addView(scroll)
-            addView(btn("🔊 আবার শোনো", Color.parseColor("#155e75")) { speak(lastReply) })
-            addView(btn("🔁 আবার স্ক্রিন দেখো", Color.parseColor("#4c1d95")) { analyze(lastMode) })
-            addView(btn("✕ প্যানেল বন্ধ", Color.parseColor("#334155")) {
-                panel?.visibility = View.GONE; updateLayout()
-            })
+            val row = LinearLayout(this@OverlayService).apply { orientation = LinearLayout.HORIZONTAL }
+            fun smallBtn(t: String, c: String, fn: () -> Unit) = Button(this@OverlayService).apply {
+                text = t; textSize = 12f; setTextColor(Color.WHITE)
+                background = bg(Color.parseColor(c), 10f, Color.parseColor("#22d3ee"))
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    .apply { setMargins(dp(2), dp(3), dp(2), dp(2)) }
+                setOnClickListener { fn() }
+            }
+            row.addView(smallBtn("🔊 শোনো", "#155e75") { speak(lastReply) })
+            row.addView(smallBtn("🔁 আবার দেখো", "#4c1d95") { analyze(lastMode) })
+            addView(row)
         }
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

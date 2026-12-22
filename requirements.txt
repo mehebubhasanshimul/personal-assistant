@@ -5,3 +5,4 @@ PyYAML==6.0.2
 Pillow>=10.0
 gTTS>=2.5
 imageio-ffmpeg>=0.5
+numpy>=1.26

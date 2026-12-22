@@ -224,3 +224,10 @@
 - Qutex-এ শেষ ১০-২০ ক্যান্ডেল গুনে সবুজ/লাল, trend, momentum, support/resistance, reversal ও timeframe হিসাব টেক্সট প্যানেলে দেখাবে।
 - ভয়েসে শুধু সহজ সাজেশন: "আপ ধরো, ২ মিনিট।" / "ডাউন ধরো, ২ মিনিট।" / "এখন ধরো না, অপেক্ষা করো।" সময় ১/২/৩/৫ মিনিট অ্যানালাইসিস অনুযায়ী।
 - লাইভ ফ্রেম না পেলে বা পুরনো হলে সিগনাল দেবে না, অপেক্ষা করতে বলবে। পরের auto check ক্যান্ডেল শেষ হওয়ার সময়ের সাথে মিলিয়ে হবে।
+
+## v3.3.1 ছোট overlay panel + Python candle library
+- Overlay panel এখন ছোট কার্ড (248dp, লেখা scroll) — chart আর BUY/SELL বোতাম ঢাকবে না। উপরে — চাপলে ছোট হবে, ✕ চাপলে বন্ধ, bubble টেনে সরানো যায়।
+- Line chart হলেও আপ/ডাউন সাজেশন দেবে (slope, গতি, support/resistance দেখে)। ক্যান্ডেল চার্ট চালু করলে হিসাব আরও ভালো হবে — ছোট করে লেখা থাকবে।
+- Backend-এ Python candle library: numpy দিয়ে EMA, RSI, MACD, Stochastic, ATR, Bollinger + সবুজ/লাল ক্যান্ডেল হিসাব। Chart-এর pair (যেমন EUR/USD) বুঝে live market-এর ১ মিনিটের candle এনে হিসাব করে, স্ক্রিনের ছবির সাথে মিলিয়ে সিগনাল দেয়। ভয়েসে শুধু "আপ ধরো, ২ মিনিট।" / "ডাউন ধরো, ২ মিনিট।"
+- Update popup শুধু পুরনো version-এ আসবে। Latest version থাকলে popup আসবে না।
+- এটা analysis সাজেশন, guarantee নয়। Auto trade/login নাই।

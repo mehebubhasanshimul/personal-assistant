@@ -80,7 +80,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("তুমি 'Personal Assistant' v3.3.0। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
+SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
           "সব উত্তর পরিষ্কার, সহজ ও প্রমিত বাংলায় দাও। বাংলা হরফ ব্যবহার করো। "
           "ছোট ছোট বাক্যে বলো। কঠিন শব্দ, ভারী আঞ্চলিক ভাষা ও Banglish মেশানো কথা বলবে না। "
           "ব্যবহারকারী ইংরেজিতে লিখলেও সহজ বাংলায় উত্তর দাও, তবে কোড, নাম ও কারিগরি শব্দ ঠিক রাখো। "
@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.3.0। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.3.0"
+APP_VERSION = "3.3.1"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -457,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.3.0: আগের স্ক্রিন নয়, প্রতিবার লাইভ ফ্রেশ স্ক্রিন। শেষ ক্যান্ডেল গুনে হিসাব করে আপ/ডাউন ও মিনিট বলবে।")
+        notes="v3.3.1: ছোট overlay panel (chart ঢাকবে না), line chart-এও আপ/ডাউন সিগনাল, Python candle library (numpy EMA/RSI/MACD/Stochastic/ATR/Bollinger) + live market candle হিসাব।")
 
 @app.route("/api/status")
 def status():
@@ -667,6 +667,11 @@ QUTEX_PROMPT = (
     "সময় timeframe, candle-এর গতি, body-এর আকার ও trend-এর শক্তি দেখে বেছে নাও। "
     "সময় শুধু ১, ২, ৩ বা ৫ মিনিট হবে। পরিষ্কার না বুঝলে ২ মিনিট রাখো। "
     "দ্রুত ও শক্ত trend হলে কম সময়। ধীর কিন্তু পরিষ্কার trend হলে বেশি সময়। "
+    "Chart-এ pair-এর নাম দেখা গেলে শেষে এক লাইনে লিখবে 'Pair: EUR/USD' (যে pair দেখা যায়)। "
+    "Line chart হলে ক্যান্ডেল গোনা যাবে না বলে অপেক্ষা বলবে না: line-এর slope, গতি, "
+    "support/resistance ও দামের অবস্থান দেখে আপ বা ডাউন সাজেশন দেবে, হিসাবের লাইনে লিখবে "
+    "'হিসাব: লাইন চার্ট, slope উপরে/নিচে।' আর কারণের লাইনে ছোট করে লিখবে, "
+    "'ক্যান্ডেল চার্ট চালু করলে হিসাব আরও ভালো হবে।' "
     "শেষ ক্যান্ডেল এখনো তৈরি হচ্ছে বা chart পরিষ্কার না হলে প্রথম লাইনে লিখবে, "
     "'এখন ধরো না, অপেক্ষা করো।' এর বাইরে আর কিছু লিখবে না। "
     "Auto trade, login বা SSID নিয়ে কিছু বলবে না। Password, OTP বা balance আবার বলবে না। "
@@ -687,7 +692,10 @@ AUTO_PROMPT = (
     "পঞ্চম লাইন: 'Timeframe: ১ মিনিট।' না দেখা গেলে 'Timeframe: জানা নাই।'\n"
     "ষষ্ঠ লাইনে 'কারণ:' দিয়ে ছোট কারণ। সপ্তম লাইনে 'ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।' "
     "সময় timeframe, candle-এর গতি ও trend-এর শক্তি দেখে ১, ২, ৩ বা ৫ মিনিট বেছে নাও। "
-    "পরিষ্কার না বুঝলে ২ মিনিট। শেষ ক্যান্ডেল তৈরি হচ্ছে বা chart পরিষ্কার না হলে অপেক্ষা করতে বলো। "
+    "পরিষ্কার না বুঝলে ২ মিনিট। Pair দেখা গেলে শেষে 'Pair: EUR/USD' লিখবে। "
+    "Line chart হলে অপেক্ষা বলবে না: slope, গতি, support/resistance দেখে আপ/ডাউন বলবে, "
+    "হিসাবে লিখবে 'হিসাব: লাইন চার্ট, slope উপরে/নিচে।' কারণে ছোট করে ক্যান্ডেল চার্ট চালুর পরামর্শ দেবে। "
+    "শেষ ক্যান্ডেল তৈরি হচ্ছে বা chart একদম পরিষ্কার না হলে অপেক্ষা করতে বলো। "
     "অন্য স্ক্রিন হলে পরিষ্কার ও সহজ বাংলায় ছোট ছোট বাক্যে বলো: কী আছে, সমস্যা কী, "
     "এখন কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে। ধাপের নম্বর দাও। "
     "ভারী আঞ্চলিক ভাষা ও Banglish বলবে না। বানানো কথা, দাম, সংখ্যা, balance, password বা OTP আবার বলবে না।")
@@ -749,12 +757,31 @@ def normalize_qutex(out):
     for line in text.splitlines():
         line = line.strip(" -*#")
         if any(line.startswith(p) for p in prefixes) and line not in keep:
-            keep.append(line[:140])
+            keep.append(line[:110])
     if not any(k.startswith("হিসাব") for k in keep):
         keep.insert(0, "হিসাব: ক্যান্ডেল পরিষ্কার গোনা যায়নি।")
     if not any(k.startswith("কারণ") for k in keep):
         keep.append("কারণ: chart পরিষ্কার নয়।" if first.startswith("এখন") else "কারণ: trend এই দিকেই বেশি।")
     return first + "\n" + "\n".join(keep[:6]) + "\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
+
+
+def enrich_qutex(reply, voice, meta, raw_text):
+    """Combine vision signal with live market candles + numpy indicators.
+    Pair detected from vision text; if live data fails, vision reply stands."""
+    try:
+        from candle_engine import detect_pair, analyze_pair, format_signal
+        pair = detect_pair(raw_text) or detect_pair(reply)
+        if not pair: return reply, voice, meta
+        a = analyze_pair(pair)
+        if not a: return reply, voice, meta
+        vision_signal = meta.get("signal") if meta else None
+        r2, v2, m2 = format_signal(a, vision_signal)
+        # keep vision line-chart note small if present
+        if "লাইন চার্ট" in str(raw_text) or "Line Chart" in str(raw_text):
+            r2 = r2.replace("ঝুঁকি আছে", "ক্যান্ডেল চার্ট চালু করলে হিসাব আরও ভালো হবে।\nঝুঁকি আছে")
+        return r2, v2, m2
+    except Exception:
+        return reply, voice, meta
 
 def screen_reply(out, mode):
     """(reply, voice_reply, meta) — Qutex-এ ভয়েসে শুধু মূল সাজেশন।"""
@@ -767,7 +794,7 @@ def screen_reply(out, mode):
     if is_qutex:
         reply = normalize_qutex(text)
         first = reply.splitlines()[0]
-        return reply, first, candle_meta(reply, first)
+        return enrich_qutex(reply, first, candle_meta(reply, first), text)
     return text, text, {}
 
 

@@ -44,6 +44,19 @@ public class ScreenCaptureService extends Service {
     }
 
     public static Listener listener;
+
+    /** One-shot callback for OverlayService bubble capture (v3.2.5). */
+    public interface CaptureCallback {
+        void onResult(String base64Jpeg);
+        void onFail(String message);
+    }
+    private static CaptureCallback oneShot;
+
+    public static void captureForOverlay(CaptureCallback cb) {
+        if (instance == null) { if (cb != null) cb.onFail("Screen share chalu nai"); return; }
+        oneShot = cb;
+        instance.requestCapture();
+    }
     private static ScreenCaptureService instance;
 
     private MediaProjection projection;
@@ -132,7 +145,8 @@ public class ScreenCaptureService extends Service {
 
     private void requestCapture() {
         if (imageReader == null) {
-            if (listener != null) listener.onError("Screen reader ready nai");
+            if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail("Screen reader ready nai"); }
+            else if (listener != null) listener.onError("Screen reader ready nai");
             return;
         }
         capturePending = true;
@@ -147,15 +161,18 @@ public class ScreenCaptureService extends Service {
                     capturePending = false;
                     try {
                         String b64 = imageToBase64Jpeg(image);
-                        if (listener != null) listener.onCapture(b64);
+                        if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onResult(b64); }
+                        else if (listener != null) listener.onCapture(b64);
                     } catch (Exception e) {
-                        if (listener != null) listener.onError(String.valueOf(e.getMessage()));
+                        if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail(String.valueOf(e.getMessage())); }
+                        else if (listener != null) listener.onError(String.valueOf(e.getMessage()));
                     } finally { image.close(); }
                 } else if (++tries < 20) {
                     handler.postDelayed(this, 150);
                 } else {
                     capturePending = false;
-                    if (listener != null) listener.onError("Screenshot neya gelo na, abar try koro");
+                    if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail("Screenshot neya gelo na, abar try koro"); }
+                    else if (listener != null) listener.onError("Screenshot neya gelo na, abar try koro");
                 }
             }
         }, 100);
@@ -185,6 +202,8 @@ public class ScreenCaptureService extends Service {
 
     @Override public void onDestroy() {
         capturePending = false;
+        if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail("Screen share bondho hoye geche"); }
+        OverlayService.stop(this);
         try { if (virtualDisplay != null) virtualDisplay.release(); } catch (Exception ignored) {}
         try { if (imageReader != null) imageReader.close(); } catch (Exception ignored) {}
         try { if (projection != null) projection.stop(); } catch (Exception ignored) {}

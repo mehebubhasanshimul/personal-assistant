@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
     private static final int FILE_REQ = 1001;
     private static final int SCREEN_REQ = 1002;
     private PermissionRequest pendingPerm;
+    private boolean pendingOverlay = false;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -39,7 +40,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         // Marker so bundled frontend knows it is inside the Android app
         // (bridge detection never falsely says "browser-e na").
-        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.4");
+        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.5");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest request) {
@@ -212,6 +213,26 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void startOverlay() { OverlayService.start(MainActivity.this); }
+        // v3.2.5: overlay permission granted -> screen-share consent -> bubble stays on top.
+        @JavascriptInterface public void startScreenAndOverlay() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:" + getPackageName())));
+                    } catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+                    return;
+                }
+                pendingOverlay = true;
+                if (ScreenCaptureService.isRunning()) {
+                    OverlayService.start(MainActivity.this);
+                    pendingOverlay = false;
+                } else {
+                    startScreenCapture();
+                }
+            });
+        }
+        @JavascriptInterface public boolean isScreenRunning() { return ScreenCaptureService.isRunning(); }
         @JavascriptInterface public void stopOverlay() { OverlayService.stop(MainActivity.this); }
         @JavascriptInterface public boolean isOverlayRunning() { return OverlayService.running; }
         @JavascriptInterface public void captureNow() { ScreenCaptureService.captureNow(); }
@@ -228,6 +249,10 @@ public class MainActivity extends Activity {
                 svc.putExtra("data", data);
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
                 else startService(svc);
+                if (pendingOverlay) {
+                    pendingOverlay = false;
+                    web.postDelayed(() -> OverlayService.start(MainActivity.this), 700);
+                }
             } else {
                 web.evaluateJavascript(
                     "window.onScreenCaptureError && onScreenCaptureError('Permission deya hoy nai')", null);

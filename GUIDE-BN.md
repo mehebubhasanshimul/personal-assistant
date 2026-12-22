@@ -182,3 +182,14 @@
 - **ভাষা:** সেটিংসে 🇧🇩 বাংলা / 🇬🇧 English টগল।
 - Overlay (SYSTEM_ALERT_WINDOW) দরকার হলে সেটিংসের বাটনে system settings খুলবে —
   তুমি নিজে Allow না দিলে কিছু হবে না।
+
+## v3.2.5 — Overlay Bubble + Live Screen Voice Guide + Qutex Analyze
+
+1. অ্যাপে 📱 Screen Dekho → **🫧 Overlay Bubble চালু** চাপো।
+2. প্রথমে **Overlay permission** (অন্য অ্যাপের উপরে দেখানো) Allow দাও, তারপর **Screen Share permission** Allow দাও।
+3. অন্য অ্যাপে (যেমন Qutex) যাও — উপরে **🧠 AI bubble** থাকবে। Bubble টেনে সরানো যায়।
+4. Bubble চাপলে মেনু: **🔍 স্ক্রিন দেখো** / **🎙️ ভয়েস গাইড** / **📈 Qutex Analyze** / **🏠 অ্যাপ খোলো** / **⏹ Stop**।
+5. AI লাইভ স্ক্রিন দেখে ওই অ্যাপের উপরেই টেক্সট প্যানেল + ভয়েসে বলবে: কি সমস্যা, কি করতে হবে, কোথায় গিয়ে ঠিক করতে হবে (ধাপে ধাপে)।
+6. Qutex chart-এ **📈 Qutex Analyze** চাপলে trend/candle/support-resistance দেখে UP/DOWN probability + কারণ + risk warning বলবে। **Guarantee নাই, auto trade/login হবে না** — নিজের risk-এ সিদ্ধান্ত নাও।
+7. বন্ধ করতে bubble মেনুতে **⏹ Stop** চাপো (screen share + bubble দুটোই বন্ধ হবে)।
+8. GIF background picker ঠিক করা হয়েছে; ছেলে/মেয়ে avatar এখন normal সুন্দর anime ছবি (অ্যাপের ভিতরে, offline-ও চলবে)।

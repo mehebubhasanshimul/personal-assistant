@@ -104,7 +104,7 @@ SYSTEM = ("Tumi 'Personal Assistant' v3.2.4 — user-er boro bhai-er moto bondhu
           "Nijer device/network secure kora, defensive cybersecurity shikha — esob-e khushi mone help koro.")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.2.4"
+APP_VERSION = "3.2.5"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -458,7 +458,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.2.4: নিচে bottom navigation (হোম/চ্যাট, ভয়েস, টুলস, মেমোরি, সেটিংস), anti-sleep ping, প্যানেলে ✕ বন্ধ, রোবোটিক hologram avatar, safety brain।")
+        notes="v3.2.5: Overlay bubble অন্য অ্যাপের উপরে — স্ক্রিন দেখে ভয়েস+টেক্সট গাইড, Qutex chart UP/DOWN analyze (risk warning সহ), GIF background ঠিক, ছেলে/মেয়ে normal anime ছবি avatar।")
 
 @app.route("/api/status")
 def status():
@@ -466,7 +466,7 @@ def status():
         ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or CFG.get("_gemini_model_used") or (gemini_models()[0] if CFG.get("gemini_api_key") else ""),
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
-        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, version=APP_VERSION,
+        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -640,11 +640,25 @@ def _gemini_text(system, message):
                            system=system, timeout=120)
 
 SCREEN_PROMPT = (
-    "Tumi phone screen dekhteso (user nije permission diye screenshot pathaise). "
-    "Bangla te bolo: 1) Screen-e ki ache, 2) Problem thakle ki problem, "
-    "3) Thik korar tap-by-tap step number diye (kothay tap korbe, ki likhbe), "
-    "4) Sheshe bolo step gula kore abar screenshot pathate, tumi check kore dibe. "
+    "Tumi phone-er live screen dekhteso (user nije overlay bubble diye permission shoho screenshot pathaise). "
+    "Shohoj Bangla te bolo: 1) Screen-e ki ache, 2) Problem thakle ki problem hoyeche, "
+    "3) Ekhon ki korte hobe, 4) Kothay giye thik korte hobe — tap-by-tap step number diye "
+    "(kon button/menu te tap korbe, ki likhbe, kon setting-e jabe), "
+    "5) Sheshe bolo step gula kore abar bubble chape screen dekhate, tumi check kore dibe. "
+    "Voice-e pora hobe tai chhoto porishkar bakko, beshi lomba na. "
     "Password/OTP dekhle seta kokhono repeat korbe na. Banano kotha bolbe na, ja dekho tai bolo.")
+
+QUTEX_PROMPT = (
+    "Tumi Qutex/Quotex style trading chart-er live screen dekhteso (user nije permission diye pathaise). "
+    "Bangla te analyze koro: 1) Market/pair ar timeframe screen-e ja dekha jay, "
+    "2) Trend (uptrend/downtrend/sideways), recent candle pattern, support/resistance level ja dekha jay, "
+    "3) Sheshe shoja bolo: UP probability beshi na DOWN probability beshi, shotkora hishabe anumanik "
+    "probability (jemon UP 60% / DOWN 40%) ar 2-3 ta karon, "
+    "4) Kokhon entry neya risk hobe / wait kora bhalo setao bolo. "
+    "OBOSSHOI risk warning dao: eta shudhu chart analysis, guarantee nai, market ulta jete pare, "
+    "nijer risk-e trade, boro amount na. Auto trade/login/SSID niye kichu bolbe na, korteo bolbe na. "
+    "Chart clear na dekhle shoja bolo chart clear na, zoom kore abar bubble chape pathate. "
+    "Password/OTP/balance dekhle repeat korbe na. Banano level/price bolbe na, ja dekho tai bolo.")
 
 
 # ---- Headlines: real RSS only, never fake news ----
@@ -686,22 +700,26 @@ def screen_analyze():
     if len(img) > 8_000_000: return jsonify(ok=False, reply="Screenshot onek boro bhai, abar nao."), 413
     if mime not in ("image/jpeg", "image/png", "image/webp"):
         return jsonify(ok=False, reply="Image format thik nai."), 400
-    prompt = SCREEN_PROMPT + "\n\nUser-er prosno: " + question
+    mode = (data.get("mode") or "guide").strip().lower()
+    if mode not in ("guide", "voice", "qutex"):
+        mode = "guide"
+    base_prompt = QUTEX_PROMPT if mode == "qutex" else SCREEN_PROMPT
+    prompt = base_prompt + "\n\nUser-er prosno: " + question
     errors = []
     # Open-source vision first if configured, then Gemini
     if CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model")):
         try:
             out = openai_chat(prompt, image_b64=img, mime=mime, vision=True)
             if out:
-                log_action("screen_analyze", "done", "open-source vision")
-                return jsonify(ok=True, reply=out)
+                log_action("screen_analyze", "done", "open-source vision mode=" + mode)
+                return jsonify(ok=True, reply=out, mode=mode)
         except Exception as e: errors.append(str(e)[:200])
     if CFG.get("gemini_api_key"):
         try:
             out = gemini_vision(img, mime, prompt)
             if out:
-                log_action("screen_analyze", "done", "gemini vision")
-                return jsonify(ok=True, reply=out)
+                log_action("screen_analyze", "done", "gemini vision mode=" + mode)
+                return jsonify(ok=True, reply=out, mode=mode)
         except Exception as e: errors.append(str(e)[:200])
     log_action("screen_analyze", "failed", "no vision AI configured")
     return jsonify(ok=False, reply=(

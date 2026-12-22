@@ -24,8 +24,13 @@ background:var(--panel2);color:var(--cyan);font-size:18px;cursor:pointer}
 .logo{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
 font-weight:900;color:#04121f;background:radial-gradient(circle at 35% 30%,#a5f3fc,var(--cyan) 55%,#0369a1);
 box-shadow:0 0 16px rgba(34,211,238,.65)}
-h1{font-size:21px;margin:0;letter-spacing:.4px}
-#status{font-size:11.5px;color:var(--mut);margin-top:2px;word-break:break-word}
+h1{font-size:19px;margin:0;letter-spacing:.2px;white-space:nowrap}
+#status{font-size:11.5px;color:var(--mut);margin-top:2px;word-break:break-word;display:flex;align-items:center;gap:6px}
+#pingDot{width:10px;height:10px;border-radius:50%;flex:none;background:#facc15;box-shadow:0 0 10px #facc15}
+#pingDot.online{background:#22c55e;box-shadow:0 0 12px #22c55e}
+#pingDot.waking{background:#f59e0b;box-shadow:0 0 12px #f59e0b;animation:pingPulse .8s ease-in-out infinite}
+#pingDot.sleeping{background:#ef4444;box-shadow:0 0 12px #ef4444}
+@keyframes pingPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
 .pro{margin-left:auto;background:linear-gradient(90deg,#f59e0b,#facc15);color:#231a00;font-weight:900;
 border-radius:999px;padding:8px 14px;font-size:13px;box-shadow:0 0 14px rgba(250,204,21,.45)}
 .clockbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--cyan);
@@ -167,7 +172,7 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.1.0</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.1.1</p><div class="loadbar"><i></i></div></div>
 <div id="app">
 <div id="scroll">
   <header class="top">
@@ -180,7 +185,7 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
 <circle cx="54" cy="52" r="5" fill="#fff"/></svg></div>
-    <div style="min-width:0"><h1>PERSONAL ASSISTANT</h1><div id="status">checking…</div></div>
+    <div style="min-width:0"><h1>PERSONAL ASSISTANT</h1><div id="status"><span id="pingDot" class="waking"></span><span id="statusText">সার্ভার জাগতেছে… ping দিচ্ছি</span></div></div>
     <div class="pro">⭐ PRO</div>
     <button class="iconbtn" onclick="pillMemory()" aria-label="Memory">🔔</button>
   </header>
@@ -246,7 +251,8 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
     <button class="chip" onclick="quick('Amar repo list dekhao')">📂<br>Repo List</button>
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.1.0</span></button>
+    <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.1.1</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -355,6 +361,79 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
 const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
+
+const APP_VERSION='3.1.1';
+// ===== v3.1.1 anti-sleep ping =====
+// Render free tier sleeps when the app stays closed long. While the app is
+// open/foreground we ping on open + every 10 minutes, and before every chat
+// text. Hidden/background: interval skips (battery). First open after a long
+// sleep can still take 30-60s — the queued message sends itself once awake.
+const PING_EVERY_MS=10*60*1000;
+let serverState='waking', lastPingAt=0, lastPingMs=null, aiReady=null, serverVersion='';
+let pingInFlight=null, sendQueue=Promise.resolve(), unsentQueue=[], flushingUnsent=false;
+function pingTimeText(){return lastPingAt?new Date(lastPingAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—'}
+function renderServerStatus(){
+  const dot=document.getElementById('pingDot'), txt=document.getElementById('statusText');
+  if(!dot||!txt)return;
+  dot.className=serverState;
+  const ai=aiReady===null?'':(aiReady?' • AI ready':' • AI বসানো নাই');
+  if(serverState==='online')
+    txt.textContent='online • v'+(serverVersion||APP_VERSION)+ai+' • ping '+pingTimeText()+(lastPingMs!==null?' ('+lastPingMs+'ms)':'');
+  else if(serverState==='waking')
+    txt.textContent='সার্ভার জাগতেছে… ping দিচ্ছি • শেষ ping '+pingTimeText();
+  else
+    txt.textContent='সার্ভার ঘুমন্ত • Wake/Ping চাপো • শেষ ping '+pingTimeText();
+}
+function setServerState(st){serverState=st;renderServerStatus()}
+async function pingOnce(timeoutMs){
+  if(pingInFlight)return pingInFlight;
+  const run=(async()=>{
+    const t0=Date.now();
+    const slow=setTimeout(()=>setServerState('waking'),2200);
+    try{
+      const ctl=new AbortController();
+      const killer=setTimeout(()=>ctl.abort(),timeoutMs||12000);
+      const r=await fetch('/ping?ts='+Date.now(),{cache:'no-store',signal:ctl.signal});
+      clearTimeout(killer);
+      if(!r.ok)throw new Error('ping '+r.status);
+      const d=await r.json().catch(()=>({}));
+      lastPingAt=Date.now();lastPingMs=Date.now()-t0;
+      if(d.version)serverVersion=d.version;
+      setServerState('online');
+      return true;
+    }catch(e){
+      if(serverState==='online')setServerState('sleeping');
+      return false;
+    }finally{clearTimeout(slow)}
+  })();
+  pingInFlight=run;
+  try{return await run}finally{if(pingInFlight===run)pingInFlight=null}
+}
+async function wakeServer(maxWaitMs){
+  const deadline=Date.now()+(maxWaitMs||65000);
+  setServerState(serverState==='online'?'online':'waking');
+  while(Date.now()<deadline){
+    const remain=deadline-Date.now();
+    if(await pingOnce(Math.max(4000,Math.min(65000,remain))))return true;
+    setServerState('waking');
+    if(Date.now()+3000>=deadline)break;
+    await new Promise(res=>setTimeout(res,3000));
+  }
+  setServerState('sleeping');
+  return false;
+}
+async function wakePing(manual){
+  if(manual)add('📶 সার্ভারে ping দিচ্ছি ভাই…',false);
+  const ok=await wakeServer(65000);
+  if(manual)add(ok?'✅ সার্ভার জাগা আছে ভাই। শেষ ping '+pingTimeText()+(lastPingMs!==null?' ('+lastPingMs+'ms)':'')+'। অ্যাপ খোলা থাকলে প্রতি ১০ মিনিটে অটো ping যাবে।'
+                  :'🔴 সার্ভার এখনো জাগলো না ভাই। Internet দেখে আবার Wake/Ping চাপো।',false);
+  if(ok)flushUnsent();
+  return ok;
+}
+setInterval(()=>{if(!document.hidden)pingOnce(15000).then(ok=>{if(ok)flushUnsent()})},PING_EVERY_MS);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)pingOnce(20000).then(ok=>{if(ok)flushUnsent()});
+});
 function save(){localStorage.setItem('pa_history',JSON.stringify(history.slice(-200)))}
 let memoryFacts=JSON.parse(localStorage.getItem('pa_memory')||'[]');
 function saveMemory(){localStorage.setItem('pa_memory',JSON.stringify(memoryFacts.slice(-30)));renderMemory()}
@@ -389,7 +468,7 @@ function bubble(text,me,action){
     n.onclick=()=>{p.remove();confirmAction(action.id,'Na')};
     p.append(y,n);b.appendChild(p);
   }
-  row.appendChild(b);chatEl.appendChild(row);chatEl.scrollTop=chatEl.scrollHeight;
+  row.appendChild(b);chatEl.appendChild(row);chatEl.scrollTop=chatEl.scrollHeight;return row;
 }
 function add(text,me,action){history.push({role:me?'user':'assistant',text});save();bubble(text,me,action);setTranscript(text,me);if(!me&&window.speakerOn)speakText(text)}
 history.forEach(h=>bubble(h.text,h.role==='user'));
@@ -399,14 +478,52 @@ async function postJSON(url,body){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   return r.json();
 }
-async function sendMsg(text){
-  extractMemory(text);
-  add(text,true);
+async function doSendChat(text){
   try{
     const d=await postJSON('/api/chat',{message:text,history:history.slice(-30),
       memory:memoryFacts,summary:historySummary(),soul:gender});
     add(d.reply||'Bujhlam na bhai, abar bolo?',false,d.action);
-  }catch(e){add('Server-e connect hoilo na bhai. Backend (Render) chalu ache kina dekho.',false)}
+    return true;
+  }catch(e){setServerState('sleeping');return false}
+}
+async function flushUnsent(){
+  if(flushingUnsent||!unsentQueue.length)return;
+  flushingUnsent=true;
+  try{
+    while(unsentQueue.length){
+      const text=unsentQueue[0];
+      if(!(await pingOnce(15000)))break;
+      if(!(await doSendChat(text)))break;
+      unsentQueue.shift();
+    }
+  }finally{flushingUnsent=false}
+}
+function sendMsg(text){
+  const run=async()=>{
+    extractMemory(text);
+    add(text,true);  // user bubble + history first: message is never lost
+    // Ping before EVERY text. Fast ping -> send now. Slow/fail -> server is
+    // waking (Render cold start): wait/retry up to ~65s, then auto-send.
+    let waitRow=null;
+    const slowTimer=setTimeout(()=>{
+      waitRow=bubble('🟡 সার্ভার জাগতেছে… একটু অপেক্ষা করো ভাই, জাগলেই তোমার মেসেজটা অটো পাঠিয়ে দেবো।',false);
+    },2200);
+    let awake=await pingOnce(12000);
+    if(!awake)awake=await wakeServer(65000);
+    clearTimeout(slowTimer);
+    if(waitRow)waitRow.remove();
+    if(!awake){
+      unsentQueue.push(text);
+      add('🔴 সার্ভার এখনো ঘুমন্ত ভাই, তবে মেসেজটা হারায় নাই — queue-তে রাখলাম। Wake/Ping চাপলেই অটো পাঠিয়ে দেবো।',false);
+      return;
+    }
+    if(!(await doSendChat(text))){
+      unsentQueue.push(text);
+      add('🔴 পাঠাতে গিয়ে server connect হলো না ভাই। মেসেজ queue-তে আছে, Wake/Ping চাপলেই অটো যাবে।',false);
+    }
+  };
+  sendQueue=sendQueue.then(run,run);
+  return sendQueue;
 }
 document.getElementById('composer').addEventListener('submit',e=>{
   e.preventDefault();const m=document.getElementById('msg');
@@ -550,13 +667,19 @@ async function applyFixGithub(){
   }catch(e){add('Server-e connect hoilo na bhai.',false)}
 }
 
-fetch('/api/status').then(r=>r.json()).then(s=>{
-  document.getElementById('status').textContent =
-    'online • registration ছাড়া • v'+(s.version||'3.0.0')+(s.gemini||s.open_source_ai?' • AI ready':' • AI bosano nai');
-  document.getElementById('notice').textContent = (s.gemini||s.open_source_ai)
-    ? 'স্বাগতম ভাই! AI চালু আছে — কথা বলো অথবা টাইপ করো।'
-    : 'AI key বসানো নাই — GUIDE-BN.md দেখে Render-এ GEMINI_API_KEY বসাও।';
-}).catch(()=>document.getElementById('status').textContent='backend offline');
+renderServerStatus();
+wakePing(false).then(async ok=>{
+  if(!ok){document.getElementById('notice').textContent='সার্ভার ঘুমন্ত ভাই — Wake/Ping চাপো, অথবা মেসেজ পাঠাও, জাগলেই অটো যাবে। প্রথমবার ৩০-৬০ সেকেন্ড লাগতে পারে।';return}
+  try{
+    const s=await (await fetch('/api/status')).json();
+    aiReady=!!(s.gemini||s.open_source_ai);
+    if(s.version)serverVersion=s.version;
+    renderServerStatus();
+    document.getElementById('notice').textContent = aiReady
+      ? 'স্বাগতম ভাই! AI চালু আছে — কথা বলো অথবা টাইপ করো। অ্যাপ খোলা থাকলে প্রতি ১০ মিনিটে অটো ping যাবে।'
+      : 'AI key বসানো নাই — GUIDE-BN.md দেখে Render-এ GEMINI_API_KEY বসাও।';
+  }catch(e){setServerState('sleeping')}
+});
 
 // ===== v3: avatar / voice / clock / camera / headlines / tasks =====
 let gender=new URLSearchParams(location.search).get('gender')||localStorage.getItem('pa_gender')||'boy';
@@ -702,8 +825,7 @@ function pillChat(){document.getElementById('msg').focus();
 function pillSoul(){add('Soul: আমি তোমার '+(gender==='girl'?'বোনের':'ভাইয়ের')+' মতো বন্ধু। উপরে ছেলে/মেয়ে বদলালে গলার pitch বদলাবে। Password/OTP কখনো চাইবো না, কাজের আগে Haa/Na permission চাইবো।',false)}
 function pillSettings(){document.getElementById('tools').scrollIntoView({behavior:'smooth'});
   add('Settings: নিচের বাটনগুলো থেকে Facebook, Instagram, YouTube, GitHub, Screen, Test & Fix — সব পাবে ভাই।',false)}
-// ===== in-app update =====
-const APP_VERSION='3.1.0';
+// ===== in-app update ===== (APP_VERSION defined with ping system above)
 function verCmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
   for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1}return 0}
 function showVersion(){add('Personal Assistant v'+APP_VERSION+' চলতেছে ভাই। আপডেট দেখতে Check Update চাপো।',false)}

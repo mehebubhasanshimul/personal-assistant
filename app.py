@@ -81,7 +81,7 @@ SYSTEM = ("Tumi 'Personal Assistant' v3.1 — user-er boro bhai-er moto bondhu, 
           "Password, OTP, 2FA kokhono chaibe na. Jano na emon jinish shoja bolo jano na.")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.1.0"
+APP_VERSION = "3.1.1"
 
 def gemini_models():
     models = []
@@ -411,11 +411,21 @@ def home(): return send_from_directory(BASE, "index.html")
 @app.route("/health")
 def health(): return jsonify(ok=True, app="personal-assistant", version=APP_VERSION)
 
+@app.route("/ping")
+@app.route("/api/ping")
+def ping():
+    """Lightweight anti-sleep ping. Fast, no AI/token work.
+    App pings on open, every 10 minutes while open, and before every chat text."""
+    resp = jsonify(ok=True, pong=True, app="personal-assistant", version=APP_VERSION,
+                   server_time=datetime.now(timezone.utc).isoformat())
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
 @app.route("/api/version")
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.1: নতুন প্রিমিয়াম আইকন+স্প্ল্যাশ, বড় রঙিন anime মডেল, MEMORY, শক্তিশালী ব্রেইন।")
+        notes="v3.1.1: সার্ভার ঘুম ঠেকাতে anti-sleep ping — অ্যাপ খুললে, প্রতি ১০ মিনিটে, আর প্রতিটা টেক্সটের আগে ping; সার্ভার জাগলে মেসেজ অটো যাবে। Wake/Ping বাটনও আছে।")
 
 @app.route("/api/status")
 def status():

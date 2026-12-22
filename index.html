@@ -24,15 +24,15 @@ background:var(--panel2);color:var(--cyan);font-size:18px;cursor:pointer}
 .logo{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
 font-weight:900;color:#04121f;background:radial-gradient(circle at 35% 30%,#a5f3fc,var(--cyan) 55%,#0369a1);
 box-shadow:0 0 16px rgba(34,211,238,.65)}
-h1{font-size:16.5px;margin:0;letter-spacing:.2px;white-space:nowrap}
+h1{font-size:15px;margin:0;letter-spacing:.2px;white-space:nowrap}
 #status{font-size:11.5px;color:var(--mut);margin-top:2px;word-break:break-word;display:flex;align-items:center;gap:6px}
 #pingDot{width:10px;height:10px;border-radius:50%;flex:none;background:#facc15;box-shadow:0 0 10px #facc15}
 #pingDot.online{background:#22c55e;box-shadow:0 0 12px #22c55e}
 #pingDot.waking{background:#f59e0b;box-shadow:0 0 12px #f59e0b;animation:pingPulse .8s ease-in-out infinite}
 #pingDot.sleeping{background:#ef4444;box-shadow:0 0 12px #ef4444}
 @keyframes pingPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
-.pro{margin-left:auto;background:linear-gradient(90deg,#f59e0b,#facc15);color:#231a00;font-weight:900;
-border-radius:999px;padding:8px 14px;font-size:13px;box-shadow:0 0 14px rgba(250,204,21,.45)}
+.pro{margin-left:auto;font-size:11px;background:linear-gradient(90deg,#f59e0b,#facc15);color:#231a00;font-weight:900;
+border-radius:999px;padding:7px 10px;box-shadow:0 0 14px rgba(250,204,21,.45)}
 .clockbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--cyan);
 font-weight:700;font-size:14px;padding:10px 14px}
 .notice{color:#a5f3fc;font-size:14.5px;line-height:1.55;padding:12px 14px;border-color:#155e75}
@@ -123,7 +123,7 @@ border:1px solid var(--cyan);border-radius:16px;padding:14px;margin:10px 0}
 background:linear-gradient(160deg,#7f1d2d,#450a14);color:#ffe4e6;font-size:18px;font-weight:900;cursor:pointer;z-index:5;
 box-shadow:0 0 14px rgba(244,63,94,.55)}
 .sheetclose:active{transform:scale(.92)}
-#closePanelsBtn{display:none;position:fixed;right:14px;bottom:86px;z-index:120;border:1.5px solid #f43f5e;
+#closePanelsBtn{display:none;position:fixed;right:14px;bottom:156px;z-index:120;border:1.5px solid #f43f5e;
 background:linear-gradient(160deg,#7f1d2d,#450a14);color:#ffe4e6;border-radius:999px;padding:11px 18px;
 font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.55),0 0 16px rgba(244,63,94,.5)}
 .logo{animation:logoPulse 2.2s ease-in-out infinite}
@@ -146,6 +146,16 @@ border:1px solid var(--line);border-radius:9px;padding:10px;margin:5px 0;font-si
 .sheet .go{width:100%;padding:12px;border:0;border-radius:9px;background:var(--acc);
 color:#04241e;font-weight:800;cursor:pointer;margin-top:6px}
 .note{font-size:12.5px;color:var(--mut);line-height:1.55}
+#bottomnav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+background:linear-gradient(180deg,rgba(10,22,52,.97),rgba(5,9,20,.99));border-top:1.5px solid rgba(103,232,249,.45);
+box-shadow:0 -8px 28px rgba(0,0,0,.55),0 -2px 18px rgba(34,211,238,.22);z-index:110}
+.navbtn{background:transparent;border:1.5px solid transparent;color:var(--mut);border-radius:15px;padding:7px 2px 6px;
+font-size:11.5px;font-weight:800;cursor:pointer;line-height:1.25;transition:all .18s}
+.navbtn .navico{display:block;font-size:21px;line-height:1.15;filter:grayscale(.55);opacity:.75}
+.navbtn:active{transform:scale(.94)}
+.navbtn.on{color:#a5f3fc;border-color:rgba(103,232,249,.75);background:linear-gradient(160deg,rgba(14,80,120,.75),rgba(76,29,149,.65));
+box-shadow:0 0 16px rgba(34,211,238,.45),inset 0 1px 0 rgba(255,255,255,.15)}
+.navbtn.on .navico{filter:none;opacity:1;transform:translateY(-1px) scale(1.12)}
 form#composer{display:flex;gap:8px;padding:10px;background:rgba(6,12,28,.97);
 border-top:1px solid var(--line);align-items:flex-end}
 #msg{flex:1;min-width:0;overflow:hidden;height:48px;background:#0b1530;color:var(--txt);border:1px solid var(--line);border-radius:22px;
@@ -195,7 +205,7 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.1.2</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.1.3</p><div class="loadbar"><i></i></div></div>
 <div id="app">
 <div id="scroll">
   <header class="top">
@@ -275,7 +285,7 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.1.2</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.1.3</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -366,6 +376,27 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
   </div>
 
 
+  <div class="sheet" id="toolsSheet"><h3>🧰 টুলস — কাজের ফিচার</h3>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0">
+      <button class="chip" onclick="toggleSheet('fbSheet')">📘<br>Facebook</button>
+      <button class="chip" onclick="toggleSheet('igSheet')">📸<br>Instagram</button>
+      <button class="chip" onclick="toggleSheet('ytSheet')">▶️<br>YouTube</button>
+      <button class="chip" onclick="toggleSheet('ghSheet')">🐙<br>GitHub</button>
+      <button class="chip" onclick="toggleSheet('screenSheet')">📱<br>Screen Dekho</button>
+      <button class="chip" onclick="toggleSheet('fixSheet')">🛠️<br>Test &amp; Fix</button>
+      <button class="chip" onclick="closeAllPanels();quick('Amar repo list dekhao')">📂<br>Repo List</button>
+      <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
+    </div>
+    <p class="note">প্রতিটা কাজের আগে preview দেখিয়ে Haa/Na permission চাইবো। প্যানেল বন্ধ করতে উপরে ✕ চাপো।</p></div>
+
+  <div class="sheet" id="settingsSheet"><h3>⚙️ সেটিংস / আপডেট</h3>
+    <button class="go" onclick="checkUpdate(true)">⬇️ Check Update (নতুন version আছে কিনা)</button>
+    <button class="go" style="background:#155e75;color:#e0f7ff" onclick="wakePing(true)">📶 Wake / Ping (সার্ভার জাগাও)</button>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="toggleSpeaker();add('Speaker '+(window.speakerOn?'চালু':'বন্ধ')+' করলাম ভাই।',false)">🔊 Speaker চালু/বন্ধ</button>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="showVersion()">ℹ️ Version দেখো</button>
+    <button class="go" style="background:#7a2e2e;color:#fff" onclick="clearHistory()">🗑️ Chat Clear</button>
+    <p class="note">Registration নাই। অ্যাপ খোলা থাকলে প্রতি ১০ মিনিটে অটো ping, প্রতিটা টেক্সটের আগেও ping যাবে।</p></div>
+
   <div class="sheet" id="memorySheet"><h3>⬢ MEMORY — যা মনে রেখেছি</h3>
     <p class="note">এই fact গুলো শুধু তোমার ফোনেই (localStorage) থাকে, চ্যাটের সময় ব্রেইনকে দেওয়া হয় যাতে মনে রেখে কথা বলতে পারি। যেকোনো সময় মুছতে পারো।</p>
     <div id="memoryList"></div>
@@ -379,6 +410,13 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
     <textarea id="msg" rows="1" placeholder="Message লেখো ভাই… (Bangla / English)"></textarea>
     <button id="send" type="submit" aria-label="Send">➤</button>
   </form>
+  <nav id="bottomnav" aria-label="Bottom navigation">
+    <button class="navbtn on" id="nav-home" onclick="navGo('home')"><span class="navico">🏠</span>হোম/চ্যাট</button>
+    <button class="navbtn" id="nav-voice" onclick="navGo('voice')"><span class="navico">🎤</span>ভয়েস</button>
+    <button class="navbtn" id="nav-tools" onclick="navGo('tools')"><span class="navico">🧰</span>টুলস</button>
+    <button class="navbtn" id="nav-memory" onclick="navGo('memory')"><span class="navico">🧠</span>মেমোরি</button>
+    <button class="navbtn" id="nav-settings" onclick="navGo('settings')"><span class="navico">⚙️</span>সেটিংস</button>
+  </nav>
 </div>
 <script>
 
@@ -386,8 +424,8 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.1.2';
-// ===== v3.1.2 anti-sleep ping =====
+const APP_VERSION='3.1.3';
+// ===== v3.1.3 anti-sleep ping =====
 // Render free tier sleeps when the app stays closed long. While the app is
 // open/foreground we ping on open + every 10 minutes, and before every chat
 // text. Hidden/background: interval skips (battery). First open after a long
@@ -569,10 +607,12 @@ function refreshCloseBtn(){
 }
 function closeSheet(id){
   const s=document.getElementById(id);if(s)s.style.display='none';refreshCloseBtn();
+  if(typeof setNavActive==='function')setNavActive('home');
   document.getElementById('msg').focus();
 }
 function closeAllPanels(){
-  document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');refreshCloseBtn();refreshCloseBtn();
+  document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');refreshCloseBtn();
+  if(typeof setNavActive==='function')setNavActive('home');refreshCloseBtn();
   document.getElementById('msg').focus();
 }
 function toggleSheet(id){
@@ -589,6 +629,27 @@ document.querySelectorAll('.sheet').forEach(sh=>{
   sh.prepend(x);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllPanels()});
+function setNavActive(name){
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('on',b.id==='nav-'+name));
+}
+function navGo(name){
+  if(name==='home'){
+    closeAllPanels();setNavActive('home');
+    document.getElementById('scroll').scrollTo({top:0,behavior:'smooth'});
+  }else if(name==='voice'){
+    setNavActive('voice');toggleVoice();
+    setTimeout(()=>{if(!document.querySelector('.sheet[style*="block"]'))setNavActive('home')},1200);
+  }else if(name==='tools'){
+    const was=document.getElementById('toolsSheet').style.display==='block';
+    toggleSheet('toolsSheet');setNavActive(was?'home':'tools');
+  }else if(name==='memory'){
+    const was=document.getElementById('memorySheet').style.display==='block';
+    renderMemory();toggleSheet('memorySheet');setNavActive(was?'home':'memory');
+  }else if(name==='settings'){
+    const was=document.getElementById('settingsSheet').style.display==='block';
+    toggleSheet('settingsSheet');setNavActive(was?'home':'settings');
+  }
+}
 async function prepareAction(type,payload){
   document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');refreshCloseBtn();
   try{
@@ -884,8 +945,7 @@ function pillMemory(){renderMemory();toggleSheet('memorySheet')}
 function pillChat(){document.getElementById('msg').focus();
   document.getElementById('composer').scrollIntoView({behavior:'smooth'})}
 function pillSoul(){add('Soul: আমি তোমার '+(gender==='girl'?'বোনের':'ভাইয়ের')+' মতো বন্ধু। উপরে ছেলে/মেয়ে বদলালে গলার pitch বদলাবে। Password/OTP কখনো চাইবো না, কাজের আগে Haa/Na permission চাইবো।',false)}
-function pillSettings(){document.getElementById('tools').scrollIntoView({behavior:'smooth'});
-  add('Settings: নিচের বাটনগুলো থেকে Facebook, Instagram, YouTube, GitHub, Screen, Test & Fix — সব পাবে ভাই।',false)}
+function pillSettings(){navGo('settings')}
 // ===== in-app update ===== (APP_VERSION defined with ping system above)
 function verCmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
   for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1}return 0}

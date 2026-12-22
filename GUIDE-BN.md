@@ -154,3 +154,10 @@
 - Safety brain: hacking/router block bypass/MAC spoofing/wlan0 injection জাতীয়
   কাজ শেখাবে না — legal নিজের-network সাহায্য দেবে।
 - Registration আগের মতোই নাই।
+
+## v3.1.3 bottom navigation
+- নিচে fixed navigation bar: **🏠 হোম/চ্যাট · 🎤 ভয়েস · 🧰 টুলস · 🧠 মেমোরি · ⚙️ সেটিংস**।
+  যেটা খোলা সেটা জ্বলজ্বলে highlight হবে, একই বাটন আবার চাপলে প্যানেল বন্ধ।
+- টুলস-এ Facebook/Instagram/YouTube/GitHub/Screen/Test & Fix/Repo List/Wake-Ping,
+  সেটিংস-এ Check Update/Wake-Ping/Speaker/Version/Chat Clear।
+- চ্যাট লেখার জায়গা navigation-এর উপরে থাকে, আটকায় না।

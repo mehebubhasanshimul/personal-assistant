@@ -83,7 +83,9 @@ border-radius:999px;padding:13px 34px;font-weight:900;font-size:15px;cursor:poin
 box-shadow:0 0 16px rgba(244,63,94,.4)}
 .roundbtn{width:54px;height:54px;border-radius:50%;border:1.5px solid var(--cyan);background:var(--panel2);
 color:#fff;font-size:21px;cursor:pointer;box-shadow:0 0 14px rgba(34,211,238,.35)}
-.bottomgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bottomgrid{display:grid;grid-template-columns:1fr;gap:10px}
+#headlines{max-height:190px;overflow-y:auto;padding-right:4px}
+#headlines a{font-size:14.5px;padding:6px 2px;border-bottom:1px dashed rgba(103,232,249,.18)}
 .bottomgrid .card{margin:0}
 .bottomgrid h4{margin:0 0 8px;font-size:12px;letter-spacing:1.5px;color:var(--mut)}
 #headlines a{display:block;color:var(--txt);text-decoration:none;font-size:13.5px;line-height:1.45;margin:7px 0}
@@ -146,11 +148,11 @@ border:1px solid var(--line);border-radius:9px;padding:10px;margin:5px 0;font-si
 .sheet .go{width:100%;padding:12px;border:0;border-radius:9px;background:var(--acc);
 color:#04241e;font-weight:800;cursor:pointer;margin-top:6px}
 .note{font-size:12.5px;color:var(--mut);line-height:1.55}
-#bottomnav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+#bottomnav{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
 background:linear-gradient(180deg,rgba(10,22,52,.97),rgba(5,9,20,.99));border-top:1.5px solid rgba(103,232,249,.45);
 box-shadow:0 -8px 28px rgba(0,0,0,.55),0 -2px 18px rgba(34,211,238,.22);z-index:110}
-.navbtn{background:transparent;border:1.5px solid transparent;color:var(--mut);border-radius:15px;padding:7px 2px 6px;
-font-size:11.5px;font-weight:800;cursor:pointer;line-height:1.25;transition:all .18s}
+.navbtn{background:transparent;border:1.5px solid transparent;color:var(--mut);border-radius:15px;padding:7px 1px 6px;
+font-size:10.5px;font-weight:800;cursor:pointer;line-height:1.25;transition:all .18s}
 .navbtn .navico{display:block;font-size:21px;line-height:1.15;filter:grayscale(.55);opacity:.75}
 .navbtn:active{transform:scale(.94)}
 .navbtn.on{color:#a5f3fc;border-color:rgba(103,232,249,.75);background:linear-gradient(160deg,rgba(14,80,120,.75),rgba(76,29,149,.65));
@@ -226,7 +228,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.0</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.1</p><div class="loadbar"><i></i></div></div>
 <div id="app">
 <div id="scroll">
   <header class="top">
@@ -253,6 +255,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
     <button class="cambtn" onclick="toggleSheet('screenSheet')">🖥️ SHARE SCREEN</button>
   </div>
   <div class="card" id="camPanel"><video id="camVideo" autoplay playsinline muted></video>
+    <button class="cambtn" style="width:100%;margin-top:8px" onclick="analyzeCamera()">🔍 AI দিয়ে ক্যামেরা দেখো (Analyze)</button>
     <button class="cambtn" style="width:100%;margin-top:8px" onclick="stopCamera()">Camera বন্ধ করো</button></div>
 
   <div class="card transcript"><h3>TRANSCRIPT</h3>
@@ -287,7 +290,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
   </div>
 
   <div class="bottomgrid">
-    <div class="card"><h4>TODAY HEADLINES</h4><div id="headlines">লোড হচ্ছে…</div></div>
+    <div class="card"><h4>📰 TODAY HEADLINES <span id="headlineTime" style="float:right;letter-spacing:0"></span></h4><div id="headlines">লোড হচ্ছে…</div><button class="cambtn" style="width:100%;margin-top:8px" onclick="loadHeadlines(true)">🔄 খবর আপডেট করো</button></div>
     <div class="card"><h4>TODAY TASKS <span id="taskCount"></span></h4>
       <div id="taskList"></div>
       <div class="taskadd"><input id="taskInput" placeholder="নতুন কাজ লেখো"
@@ -310,7 +313,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.0</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.1</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -476,6 +479,13 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
     <button class="go" style="background:#7a2e2e;color:#fff" onclick="bridgeCall('openAccessibilitySettings')">⏹ STOP — সেটিংস থেকে বন্ধ করো</button>
   </div>
 
+
+  <div class="sheet" id="tasksSheet"><h3>✅ TODAY TASKS — আজকের কাজ</h3>
+    <div id="taskList2"></div>
+    <div class="taskadd"><input id="taskInput2" placeholder="নতুন কাজ লেখো"
+      onkeydown="if(event.key==='Enter')addTask2()"><button onclick="addTask2()">+</button></div>
+    <p class="note">কাজ ফোনেই সেভ থাকে (localStorage), registration লাগে না।</p>
+  </div>
   <div class="sheet" id="memorySheet"><h3>⬢ MEMORY — যা মনে রেখেছি</h3>
     <p class="note">এই fact গুলো শুধু তোমার ফোনেই (localStorage) থাকে, চ্যাটের সময় ব্রেইনকে দেওয়া হয় যাতে মনে রেখে কথা বলতে পারি। যেকোনো সময় মুছতে পারো।</p>
     <div id="memoryList"></div>
@@ -493,6 +503,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
     <button class="navbtn on" id="nav-home" onclick="navGo('home')"><span class="navico">🏠</span>হোম/চ্যাট</button>
     <button class="navbtn" id="nav-voice" onclick="navGo('voice')"><span class="navico">🎤</span>ভয়েস</button>
     <button class="navbtn" id="nav-tools" onclick="navGo('tools')"><span class="navico">🧰</span>টুলস</button>
+    <button class="navbtn" id="nav-tasks" onclick="navGo('tasks')"><span class="navico">✅</span>টাস্ক</button>
     <button class="navbtn" id="nav-memory" onclick="navGo('memory')"><span class="navico">🧠</span>মেমোরি</button>
     <button class="navbtn" id="nav-settings" onclick="navGo('settings')"><span class="navico">⚙️</span>সেটিংস</button>
   </nav>
@@ -503,8 +514,8 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.2.0';
-// ===== v3.2.0 anti-sleep ping =====
+const APP_VERSION='3.2.1';
+// ===== v3.2.1 anti-sleep ping =====
 // Render free tier sleeps when the app stays closed long. While the app is
 // open/foreground we ping on open + every 10 minutes, and before every chat
 // text. Hidden/background: interval skips (battery). First open after a long
@@ -723,6 +734,9 @@ function navGo(name){
   }else if(name==='tools'){
     const was=document.getElementById('toolsSheet').style.display==='block';
     toggleSheet('toolsSheet');setNavActive(was?'home':'tools');
+  }else if(name==='tasks'){
+    const was=document.getElementById('tasksSheet').style.display==='block';
+    renderTasks();toggleSheet('tasksSheet');setNavActive(was?'home':'tasks');
   }else if(name==='memory'){
     const was=document.getElementById('memorySheet').style.display==='block';
     renderMemory();toggleSheet('memorySheet');setNavActive(was?'home':'memory');
@@ -809,7 +823,7 @@ async function analyzeScreen(){
   add('Screen analyze korte pathacchi…',true);
   try{
     const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,question:v('screenQ')});
-    add(d.reply||'Problem hoise',false);
+    add(d.reply||'Problem hoise',false);if(d.reply)speakText(d.reply);
   }catch(e){add('Server-e connect hoilo na bhai.',false)}
 }
 // ---- v2 Test & Fix ----
@@ -1048,19 +1062,27 @@ async function checkUpdate(manual){
 }
 setTimeout(()=>{const later=+localStorage.getItem('pa_update_later')||0;
   if(Date.now()-later>6*3600*1000)checkUpdate(false)},2500);
-// headlines (real RSS from backend)
-fetch('/api/headlines').then(r=>r.json()).then(d=>{
+// headlines (real RSS from backend, auto-refresh every 10 min + timestamp)
+async function loadHeadlines(manual){
   const el=document.getElementById('headlines');
-  if(d.ok&&d.items&&d.items.length){
-    el.innerHTML='';
-    d.items.slice(0,5).forEach(it=>{
-      const a=document.createElement('a');a.href=it.link||'#';a.target='_blank';a.rel='noopener';
-      a.textContent='• '+it.title;el.appendChild(a);
-    });
-    const s=document.createElement('div');s.className='src';s.textContent='সূত্র: '+(d.source||'RSS');
-    el.appendChild(s);
-  }else el.textContent=d.note||'Headline এখন পাওয়া যাচ্ছে না।';
-}).catch(()=>document.getElementById('headlines').textContent='Headline load হলো না।');
+  try{
+    const d=await (await fetch('/api/headlines')).json();
+    if(d.ok&&d.items&&d.items.length){
+      el.innerHTML='';
+      d.items.slice(0,8).forEach(it=>{
+        const a=document.createElement('a');a.href=it.link||'#';a.target='_blank';a.rel='noopener';
+        a.textContent='• '+it.title;el.appendChild(a);
+      });
+      const src=document.createElement('div');src.className='src';
+      src.textContent='সূত্র: '+(d.source||'RSS');el.appendChild(src);
+      const t=document.getElementById('headlineTime');
+      if(t)t.textContent='🕐 '+new Date().toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'});
+      if(manual)add('খবর আপডেট করলাম ভাই, উপরে TODAY HEADLINES-এ দেখো।',false);
+    }else el.textContent=d.note||'Headline এখন পাওয়া যাচ্ছে না।';
+  }catch(e){el.textContent='Headline load হলো না।'}
+}
+loadHeadlines(false);
+setInterval(()=>{if(!document.hidden)loadHeadlines(false)},10*60*1000);
 // tasks (localStorage, real)
 let tasks=JSON.parse(localStorage.getItem('pa_tasks')||'[]');
 function renderTasks(){
@@ -1215,6 +1237,54 @@ async function videoYouTube(){
     document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');refreshCloseBtn();
     add(d.reply||'Problem hoise',false,d.action);
   }catch(e){add('Server-e connect হলো না ভাই।',false)}
+}
+
+// ===== v3.2.1 tasks sheet / camera AI / overlay bubble =====
+function addTask2(){const i=document.getElementById('taskInput2');const t=i.value.trim();if(!t)return;
+  tasks.push({text:t,done:false});i.value='';saveTasks()}
+const _renderTasksOrig=renderTasks;
+renderTasks=function(){
+  _renderTasksOrig();
+  const el=document.getElementById('taskList2');if(!el)return;el.innerHTML='';
+  if(!tasks.length){el.innerHTML='<div class="src">কাজ নাই — নিচে লিখে যোগ করো।</div>';return}
+  tasks.forEach((t,i)=>{
+    const row=document.createElement('div');row.className='task';
+    const c=document.createElement('input');c.type='checkbox';c.checked=!!t.done;
+    c.onchange=()=>{tasks[i].done=c.checked;saveTasks()};
+    const sp=document.createElement('span');sp.textContent=t.text;if(t.done)sp.style.textDecoration='line-through';
+    const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{tasks.splice(i,1);saveTasks()};
+    row.append(c,sp,x);el.appendChild(row);
+  });
+};
+renderTasks();
+async function analyzeCamera(){
+  const vid=document.getElementById('camVideo');
+  if(!camStream||!vid.videoWidth){add('আগে LIVE CAMERA চালু করে permission Allow দাও ভাই, তারপর Analyze চাপো।',false);return}
+  const cv=document.createElement('canvas');
+  const scale=Math.min(1,960/vid.videoWidth);
+  cv.width=Math.round(vid.videoWidth*scale);cv.height=Math.round(vid.videoHeight*scale);
+  cv.getContext('2d').drawImage(vid,0,0,cv.width,cv.height);
+  screenImage=cv.toDataURL('image/jpeg',0.82).split(',')[1];screenMime='image/jpeg';
+  showScreenPreview();
+  add('📸 ক্যামেরার ছবি নিলাম ভাই, AI দেখতেছে…',true);
+  try{
+    const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,
+      question:'Camera te ki dekha jacche? Bangla te bolo, problem thakle step bolo.'});
+    add(d.reply||'Problem hoise',false);
+    if(d.reply)speakText(d.reply);
+  }catch(e){add('Server-e connect হলো না ভাই।',false)}
+}
+function startOverlayBubble(){
+  if(!window.PersonalAssistant||!PersonalAssistant.startOverlay){
+    add('Floating bubble Android অ্যাপে কাজ করবে ভাই।',false);return}
+  try{
+    if(PersonalAssistant.overlayGranted&&!PersonalAssistant.overlayGranted()){
+      add('আগে Overlay permission Allow দাও ভাই — সেটিংস খুলে দিচ্ছি। Allow দিয়ে ফিরে আবার bubble চালু করো।',false);
+      PersonalAssistant.openOverlaySettings();return;
+    }
+    PersonalAssistant.startOverlay();
+    add('🫧 Floating bubble চালু ভাই। Screen share চালু করে অন্য অ্যাপে যাও, 🧠 AI bubble চাপলেই screenshot নিয়ে অ্যাপে ফিরবে। ✕ চাপলে বন্ধ।',false);
+  }catch(e){add('Bubble চালু হলো না ভাই: '+e,false)}
 }
 </script>
 </body>

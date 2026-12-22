@@ -67,7 +67,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("Tumi 'Personal Assistant' v3.2.0 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
+SYSTEM = ("Tumi 'Personal Assistant' v3.2.1 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
           "Bangla te uttor dao, Manikganj elakar halka dialect mishiye, informal ar friendly. "
           "User English likhle English/Banglish mishiye uttor dite paro. "
           "Kothin prosne mone mone step-by-step bhebe, tarpor shohoj kore bujhiye bolo; dorkar hole udahoron dao. "
@@ -91,7 +91,7 @@ SYSTEM = ("Tumi 'Personal Assistant' v3.2.0 — user-er boro bhai-er moto bondhu
           "Nijer device/network secure kora, defensive cybersecurity shikha — esob-e khushi mone help koro.")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.2.0"
+APP_VERSION = "3.2.1"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -445,7 +445,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.2.0: নিচে bottom navigation (হোম/চ্যাট, ভয়েস, টুলস, মেমোরি, সেটিংস), anti-sleep ping, প্যানেলে ✕ বন্ধ, রোবোটিক hologram avatar, safety brain।")
+        notes="v3.2.1: নিচে bottom navigation (হোম/চ্যাট, ভয়েস, টুলস, মেমোরি, সেটিংস), anti-sleep ping, প্যানেলে ✕ বন্ধ, রোবোটিক hologram avatar, safety brain।")
 
 @app.route("/api/status")
 def status():
@@ -640,8 +640,8 @@ _HEADLINES = {"at": 0, "items": []}
 def headlines():
     import xml.etree.ElementTree as ET
     now = time.time()
-    if _HEADLINES["items"] and now - _HEADLINES["at"] < 1800:
-        return jsonify(ok=True, source="BBC Bangla RSS", items=_HEADLINES["items"])
+    if _HEADLINES["items"] and now - _HEADLINES["at"] < 600:
+        return jsonify(ok=True, source="BBC Bangla RSS", items=_HEADLINES["items"], fetched_at=_HEADLINES["at"])
     try:
         r = requests.get("https://feeds.bbci.co.uk/bengali/rss.xml", timeout=15,
                          headers={"User-Agent": "PersonalAssistant/3.0"})
@@ -655,7 +655,7 @@ def headlines():
             if len(items) >= 8: break
         if items:
             _HEADLINES.update(at=now, items=items)
-            return jsonify(ok=True, source="BBC Bangla RSS", items=items)
+            return jsonify(ok=True, source="BBC Bangla RSS", items=items, fetched_at=now)
         return jsonify(ok=False, items=[], note="Headline ekhon paoa jay nai bhai.")
     except Exception as e:
         return jsonify(ok=False, items=_HEADLINES["items"],

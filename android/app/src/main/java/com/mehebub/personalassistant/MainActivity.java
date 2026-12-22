@@ -205,6 +205,9 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        @JavascriptInterface public void startOverlay() { OverlayService.start(MainActivity.this); }
+        @JavascriptInterface public void stopOverlay() { OverlayService.stop(MainActivity.this); }
+        @JavascriptInterface public boolean isOverlayRunning() { return OverlayService.getRunning(); }
         @JavascriptInterface public void captureNow() { ScreenCaptureService.captureNow(); }
         @JavascriptInterface public void stopScreenCapture() {
             ScreenCaptureService.stopSession(MainActivity.this);

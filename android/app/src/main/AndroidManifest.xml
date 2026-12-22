@@ -24,6 +24,7 @@
         </activity>
         <service android:name=".ScreenCaptureService" android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+        <service android:name=".OverlayService" android:exported="false" />
         <service android:name=".BackgroundService" android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service android:name=".RemoteAccessibilityService" android:exported="true"

@@ -80,7 +80,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("তুমি 'Personal Assistant' v3.2.9। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
+SYSTEM = ("তুমি 'Personal Assistant' v3.3.0। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
           "সব উত্তর পরিষ্কার, সহজ ও প্রমিত বাংলায় দাও। বাংলা হরফ ব্যবহার করো। "
           "ছোট ছোট বাক্যে বলো। কঠিন শব্দ, ভারী আঞ্চলিক ভাষা ও Banglish মেশানো কথা বলবে না। "
           "ব্যবহারকারী ইংরেজিতে লিখলেও সহজ বাংলায় উত্তর দাও, তবে কোড, নাম ও কারিগরি শব্দ ঠিক রাখো। "
@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.2.9। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.2.9"
+APP_VERSION = "3.3.0"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -457,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.2.9: হোম পেজের উপরে বড় Floating Bubble চালু-বন্ধ বাটন। একবার চাপ দিলেই বাবল, তারপর স্ক্রিন শেয়ার অনুমতি। পরিষ্কার বাংলা ও সহজ Qutex সাজেশন।")
+        notes="v3.3.0: আগের স্ক্রিন নয়, প্রতিবার লাইভ ফ্রেশ স্ক্রিন। শেষ ক্যান্ডেল গুনে হিসাব করে আপ/ডাউন ও মিনিট বলবে।")
 
 @app.route("/api/status")
 def status():
@@ -648,35 +648,81 @@ SCREEN_PROMPT = (
     "যা দেখছো শুধু তাই বলো। বানানো কথা বলবে না।")
 
 QUTEX_PROMPT = (
-    "তুমি Qutex trading chart-এর সরাসরি স্ক্রিন দেখছো। ব্যবহারকারী নিজে অনুমতি দিয়ে ছবি পাঠিয়েছে। "
-    "বেশি কথা বলবে না। পরিষ্কার ও সহজ বাংলায় ঠিক এই আকারে উত্তর দাও:\n"
-    "প্রথম লাইন: শুধু একটি লিখবে — 'আপ ধরো, ২ মিনিট।' অথবা 'ডাউন ধরো, ২ মিনিট।' "
+    "তুমি Qutex trading chart-এর এই মুহূর্তের লাইভ স্ক্রিন দেখছো। আগের স্ক্রিন মনে রাখবে না। "
+    "শুধু এই ছবির শেষ ক্যান্ডেলগুলো হিসাব করো। ব্যবহারকারী নিজে অনুমতি দিয়ে ছবি পাঠিয়েছে। "
+    "প্রথমে মনে মনে হিসাব করো: শেষ ১০ থেকে ২০টি ক্যান্ডেলের মধ্যে সবুজ কয়টি ও লাল কয়টি, "
+    "শেষ ৩ থেকে ৫টি ক্যান্ডেলের body বড় না ছোট, উপরে ও নিচে wick কেমন, "
+    "trend উপরে না নিচে না পাশে, momentum বাড়ছে না কমছে, কাছের support ও resistance কোথায়, "
+    "reversal-এর লক্ষণ আছে কিনা, আর chart-এর timeframe কত মিনিট। "
+    "তারপর পরিষ্কার ও সহজ বাংলায় ঠিক এই আকারে উত্তর দাও:\n"
+    "প্রথম লাইন: শুধু একটি — 'আপ ধরো, ২ মিনিট।' অথবা 'ডাউন ধরো, ২ মিনিট।' "
     "অথবা 'এখন ধরো না, অপেক্ষা করো।'\n"
-    "সময় chart-এর timeframe, candle-এর গতি ও trend-এর শক্তি দেখে বেছে নাও। "
+    "দ্বিতীয় লাইন: 'হিসাব: শেষ ১৫ ক্যান্ডেলে সবুজ X, লাল Y।' X ও Y-এর জায়গায় আসল গোনা সংখ্যা দাও। "
+    "গোনা না গেলে লিখবে, 'হিসাব: ক্যান্ডেল পরিষ্কার গোনা যায়নি।'\n"
+    "তৃতীয় লাইন: 'Trend: উপরে/নিচে/পাশে। Momentum: শক্ত/দুর্বল।'\n"
+    "চতুর্থ লাইন: 'Support/Resistance: ছোট করে অবস্থা। Reversal: আছে/নাই।'\n"
+    "পঞ্চম লাইন: 'Timeframe: ১ মিনিট।' chart-এ যা দেখা যায় তাই লিখবে। না দেখা গেলে 'Timeframe: জানা নাই।'\n"
+    "ষষ্ঠ লাইন: 'কারণ:' দিয়ে এক লাইনে খুব ছোট কারণ।\n"
+    "সপ্তম লাইন: 'ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।'\n"
+    "সময় timeframe, candle-এর গতি, body-এর আকার ও trend-এর শক্তি দেখে বেছে নাও। "
     "সময় শুধু ১, ২, ৩ বা ৫ মিনিট হবে। পরিষ্কার না বুঝলে ২ মিনিট রাখো। "
     "দ্রুত ও শক্ত trend হলে কম সময়। ধীর কিন্তু পরিষ্কার trend হলে বেশি সময়। "
-    "দ্বিতীয় লাইন: 'কারণ:' দিয়ে এক লাইনে খুব ছোট কারণ।\n"
-    "তৃতীয় লাইন: 'ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।'\n"
-    "এর বাইরে আর কিছু লিখবে না। শতকরা হিসাব, লম্বা বিশ্লেষণ বা অনেক কারণ বলবে না। "
-    "Chart পরিষ্কার না হলে প্রথম লাইনে লিখবে, 'এখন ধরো না, অপেক্ষা করো।' "
+    "শেষ ক্যান্ডেল এখনো তৈরি হচ্ছে বা chart পরিষ্কার না হলে প্রথম লাইনে লিখবে, "
+    "'এখন ধরো না, অপেক্ষা করো।' এর বাইরে আর কিছু লিখবে না। "
     "Auto trade, login বা SSID নিয়ে কিছু বলবে না। Password, OTP বা balance আবার বলবে না। "
-    "বানানো দাম বা level বলবে না।")
+    "বানানো দাম, সংখ্যা বা level বলবে না।")
 
 AUTO_PROMPT = (
-    "তুমি ব্যবহারকারীর অনুমতি দেওয়া সরাসরি স্ক্রিন নিজে দেখছো। "
+    "তুমি ব্যবহারকারীর অনুমতি দেওয়া এই মুহূর্তের লাইভ স্ক্রিন নিজে দেখছো। আগের স্ক্রিন মনে রাখবে না। "
     "আগে দেখো password, OTP, PIN, banking login বা payment-এর গোপন তথ্য আছে কিনা। "
     "থাকলে শুধু 'SKIP_SENSITIVE' লিখবে। আর কিছু লিখবে না। "
-    "Trading বা Qutex chart দেখলে বেশি কথা বলবে না। ঠিক এই আকারে দাও:\n"
+    "Trading বা Qutex chart দেখলে শেষ ১০ থেকে ২০টি ক্যান্ডেল গুনে হিসাব করো: সবুজ ও লাল কয়টি, "
+    "শেষ ৩ থেকে ৫টির body ও wick, trend, momentum, support, resistance, reversal ও timeframe। "
+    "তারপর ঠিক এই আকারে দাও:\n"
     "প্রথম লাইন: 'আপ ধরো, ২ মিনিট।' অথবা 'ডাউন ধরো, ২ মিনিট।' অথবা 'এখন ধরো না, অপেক্ষা করো।'\n"
+    "দ্বিতীয় লাইন: 'হিসাব: শেষ ১৫ ক্যান্ডেলে সবুজ X, লাল Y।' আসল গোনা সংখ্যা দাও। "
+    "গোনা না গেলে লিখবে, 'হিসাব: ক্যান্ডেল পরিষ্কার গোনা যায়নি।'\n"
+    "তৃতীয় লাইন: 'Trend: উপরে/নিচে/পাশে। Momentum: শক্ত/দুর্বল।'\n"
+    "চতুর্থ লাইন: 'Support/Resistance: ছোট করে অবস্থা। Reversal: আছে/নাই।'\n"
+    "পঞ্চম লাইন: 'Timeframe: ১ মিনিট।' না দেখা গেলে 'Timeframe: জানা নাই।'\n"
+    "ষষ্ঠ লাইনে 'কারণ:' দিয়ে ছোট কারণ। সপ্তম লাইনে 'ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।' "
     "সময় timeframe, candle-এর গতি ও trend-এর শক্তি দেখে ১, ২, ৩ বা ৫ মিনিট বেছে নাও। "
-    "পরিষ্কার না বুঝলে ২ মিনিট। দ্বিতীয় লাইনে 'কারণ:' দিয়ে এক লাইনে ছোট কারণ। "
-    "তৃতীয় লাইনে লিখবে, 'ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।' এর বাইরে কিছু লিখবে না। "
+    "পরিষ্কার না বুঝলে ২ মিনিট। শেষ ক্যান্ডেল তৈরি হচ্ছে বা chart পরিষ্কার না হলে অপেক্ষা করতে বলো। "
     "অন্য স্ক্রিন হলে পরিষ্কার ও সহজ বাংলায় ছোট ছোট বাক্যে বলো: কী আছে, সমস্যা কী, "
     "এখন কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে। ধাপের নম্বর দাও। "
-    "ভারী আঞ্চলিক ভাষা ও Banglish বলবে না। বানানো কথা, দাম, balance, password বা OTP আবার বলবে না।")
+    "ভারী আঞ্চলিক ভাষা ও Banglish বলবে না। বানানো কথা, দাম, সংখ্যা, balance, password বা OTP আবার বলবে না।")
+
+_BN_DIGITS = {"০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9"}
+def _bn_num(text):
+    return "".join(_BN_DIGITS.get(c, c) for c in str(text or ""))
+
+def candle_meta(text, first):
+    """Structured candle summary parsed from model output (text panel only)."""
+    t = str(text or "")
+    meta = {"signal": "wait" if first.startswith("এখন") else ("up" if first.startswith("আপ") else "down"),
+            "minutes": None, "timeframe_minutes": None, "green": None, "red": None,
+            "next_check_seconds": 25}
+    m = re.search(r"([১২৩৫1235])\s*মিনিট", first)
+    if m: meta["minutes"] = int(_bn_num(m.group(1)))
+    g = re.search(r"সবুজ\s*([০-৯0-9]+)", t)
+    r = re.search(r"লাল\s*([০-৯0-9]+)", t)
+    if g: meta["green"] = int(_bn_num(g.group(1)))
+    if r: meta["red"] = int(_bn_num(r.group(1)))
+    tf = None
+    for line in t.splitlines():
+        if "timeframe" in line.lower() or "টাইমফ্রেম" in line:
+            m2 = re.search(r"([০-৯0-9]+)\s*(মিনিট|min|m\b)", _bn_num(line), re.I)
+            if m2: tf = int(m2.group(1))
+            break
+    if tf in (1, 2, 3, 5, 15):
+        meta["timeframe_minutes"] = tf
+        span = tf * 60
+        nxt = span - (int(time.time()) % span) + 3
+        meta["next_check_seconds"] = max(8, min(nxt, span + 3))
+    return meta
 
 def normalize_qutex(out):
-    """Qutex উত্তর সবসময় ছোট ও সহজ আকারে রাখে। ভয়েসে শুধু প্রথম লাইন যাবে।"""
+    """Qutex উত্তর: প্রথম লাইন সহজ সাজেশন, নিচে ছোট ক্যান্ডেল হিসাব। ভয়েসে শুধু প্রথম লাইন।"""
     text = str(out or "").strip()
     if text.startswith("SKIP_SENSITIVE"):
         return "SKIP_SENSITIVE"
@@ -685,7 +731,6 @@ def normalize_qutex(out):
             or "chart clear na" in low or "chart পরিষ্কার না" in text)
     up = ("আপ ধরো" in text or "up ধরো" in low or re.search(r"\bup\b", low))
     down = ("ডাউন ধরো" in text or "down ধরো" in low or re.search(r"\bdown\b", low))
-    # দুটোই থাকলে যেটা আগে এসেছে সেটা নাও
     if up and down and not wait:
         up_at = min([i for i in [text.find("আপ"), low.find("up")] if i >= 0], default=9999)
         down_at = min([i for i in [text.find("ডাউন"), low.find("down")] if i >= 0], default=9999)
@@ -699,28 +744,32 @@ def normalize_qutex(out):
         if m:
             mins = {"1":"১","2":"২","3":"৩","5":"৫"}.get(m.group(1), m.group(1))
         first = ("আপ ধরো, " if up else "ডাউন ধরো, ") + mins + " মিনিট।"
-    reason = ""
+    keep = []
+    prefixes = ("হিসাব", "Trend", "trend", "Momentum", "Support", "support", "Reversal", "Timeframe", "timeframe", "কারণ")
     for line in text.splitlines():
         line = line.strip(" -*#")
-        if line.startswith("কারণ"):
-            reason = line[:110]
-            break
-    if not reason:
-        reason = "কারণ: chart পরিষ্কার নয়।" if first.startswith("এখন") else "কারণ: trend এই দিকেই বেশি।"
-    return first + "\n" + reason + "\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
+        if any(line.startswith(p) for p in prefixes) and line not in keep:
+            keep.append(line[:140])
+    if not any(k.startswith("হিসাব") for k in keep):
+        keep.insert(0, "হিসাব: ক্যান্ডেল পরিষ্কার গোনা যায়নি।")
+    if not any(k.startswith("কারণ") for k in keep):
+        keep.append("কারণ: chart পরিষ্কার নয়।" if first.startswith("এখন") else "কারণ: trend এই দিকেই বেশি।")
+    return first + "\n" + "\n".join(keep[:6]) + "\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
 
 def screen_reply(out, mode):
-    """(reply, voice_reply) — Qutex-এ ভয়েসে শুধু মূল সাজেশন।"""
+    """(reply, voice_reply, meta) — Qutex-এ ভয়েসে শুধু মূল সাজেশন।"""
     text = str(out or "").strip()
     if text.startswith("SKIP_SENSITIVE"):
-        return "SKIP_SENSITIVE", ""
+        return "SKIP_SENSITIVE", "", {}
     is_qutex = mode == "qutex" or (mode == "auto" and (
         "আপ ধরো" in text or "ডাউন ধরো" in text or "এখন ধরো না" in text
         or re.search(r"\b(up|down)\b.*(মিনিট|probability|%)", text, re.I | re.S)))
     if is_qutex:
         reply = normalize_qutex(text)
-        return reply, reply.splitlines()[0]
-    return text, text
+        first = reply.splitlines()[0]
+        return reply, first, candle_meta(reply, first)
+    return text, text, {}
+
 
 # ---- Headlines: real RSS only, never fake news ----
 _HEADLINES = {"at": 0, "items": []}
@@ -762,6 +811,17 @@ def screen_analyze():
     if mime not in ("image/jpeg", "image/png", "image/webp"):
         return jsonify(ok=False, reply="ছবির ধরন ঠিক নয়।"), 400
     mode = (data.get("mode") or "guide").strip().lower()
+    # Live-frame guard: client sends frame age measured on device.
+    # Old/previous screenshot must never produce a signal.
+    live = bool(data.get("live"))
+    try: frame_age_ms = int(data.get("frame_age_ms") or 0)
+    except Exception: frame_age_ms = 0
+    captured_at_ms = data.get("captured_at_ms")
+    if live and frame_age_ms > 15000:
+        reply = "এখন ধরো না, অপেক্ষা করো।\nহিসাব: লাইভ স্ক্রিন পাওয়া যায়নি, আগের ছবি ব্যবহার করা হয়নি। নতুন ক্যান্ডেল এলে আবার দেখবো।\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
+        return jsonify(ok=True, reply=reply, voice_reply="এখন ধরো না, অপেক্ষা করো।",
+                       mode=mode, stale=True, frame_age_ms=frame_age_ms,
+                       candle={"signal": "wait", "next_check_seconds": 5})
     if mode not in ("guide", "voice", "qutex", "auto"):
         mode = "guide"
     base_prompt = QUTEX_PROMPT if mode == "qutex" else AUTO_PROMPT if mode == "auto" else SCREEN_PROMPT
@@ -772,17 +832,17 @@ def screen_analyze():
         try:
             out = openai_chat(prompt, image_b64=img, mime=mime, vision=True)
             if out:
-                reply, voice = screen_reply(out, mode)
+                reply, voice, meta = screen_reply(out, mode)
                 log_action("screen_analyze", "done", "open-source vision mode=" + mode)
-                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode)
+                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta)
         except Exception as e: errors.append(str(e)[:200])
     if CFG.get("gemini_api_key"):
         try:
             out = gemini_vision(img, mime, prompt)
             if out:
-                reply, voice = screen_reply(out, mode)
+                reply, voice, meta = screen_reply(out, mode)
                 log_action("screen_analyze", "done", "gemini vision mode=" + mode)
-                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode)
+                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta)
         except Exception as e: errors.append(str(e)[:200])
     log_action("screen_analyze", "failed", "no vision AI configured")
     return jsonify(ok=False, reply=(

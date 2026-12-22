@@ -333,7 +333,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         updateLayout()
         handler.postDelayed({
             ScreenCaptureService.captureForOverlay(object : ScreenCaptureService.CaptureCallback {
-                override fun onResult(b64: String) {
+                override fun onResult(b64: String, capturedAtMs: Long, frameAgeMs: Long) {
                     root?.visibility = View.VISIBLE
                     if (auto) {
                         val h = try {
@@ -351,7 +351,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                         "voice" -> "🎙️ স্ক্রিন দেখতেছি ভাই… একটু পর ভয়েসে গাইড দেবো।"
                         else -> "🔍 স্ক্রিন দেখতেছি ভাই… সমস্যা আর সমাধানের ধাপ বলতেছি।"
                     })
-                    sendToBackend(b64, mode, auto)
+                    sendToBackend(b64, mode, auto, capturedAtMs, frameAgeMs)
                 }
                 override fun onFail(message: String) {
                     root?.visibility = View.VISIBLE
@@ -363,10 +363,11 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         }, 380)
     }
 
-    private fun sendToBackend(b64: String, mode: String, auto: Boolean = false) {
+    private fun sendToBackend(b64: String, mode: String, auto: Boolean = false, capturedAtMs: Long = 0L, frameAgeMs: Long = 0L) {
         thread {
             var reply: String? = null
             var voiceReply: String? = null
+            var nextCheckSec = 0
             var lastErr = ""
             // Render free may sleep: retry wake-up up to ~70s total.
             for (attempt in 1..3) {
@@ -378,19 +379,22 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                     conn.doOutput = true
                     conn.setRequestProperty("Content-Type", "application/json")
                     val question = when (mode) {
-                        "auto" -> "স্ক্রিন দেখো। Trading chart হলে শুধু বলো আপ ধরো না ডাউন ধরো, কত মিনিট। বেশি কথা বলবে না। অন্য স্ক্রিন হলে পরিষ্কার বাংলায় ছোট ধাপে গাইড দাও। Password বা OTP থাকলে SKIP_SENSITIVE।"
-                        "qutex" -> "শুধু বলো: আপ ধরো না ডাউন ধরো, কত মিনিট। বেশি কথা বলবে না।"
+                        "auto" -> "এই মুহূর্তের লাইভ স্ক্রিন দেখো, আগের স্ক্রিন নয়। Trading chart হলে শেষ ক্যান্ডেল গুনে হিসাব করে বলো আপ ধরো না ডাউন ধরো, কত মিনিট। অন্য স্ক্রিন হলে পরিষ্কার বাংলায় ছোট ধাপে গাইড দাও। Password বা OTP থাকলে SKIP_SENSITIVE।"
+                        "qutex" -> "লাইভ chart-এর শেষ ক্যান্ডেল গুনে হিসাব করে বলো: আপ ধরো না ডাউন ধরো, কত মিনিট।"
                         "voice" -> "স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: কী করতে হবে, সমস্যা কী, কোথায় গিয়ে ঠিক করতে হবে। ছোট ধাপে বলো।"
                         else -> "স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: সমস্যা কী, কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে। ছোট ধাপে বলো।"
                     }
                     val body = JSONObject()
                         .put("image_base64", b64).put("mime", "image/jpeg")
-                        .put("mode", mode).put("question", question).toString()
+                        .put("mode", mode).put("question", question)
+                        .put("live", true).put("captured_at_ms", capturedAtMs)
+                        .put("frame_age_ms", frameAgeMs).toString()
                     OutputStreamWriter(conn.outputStream, "UTF-8").use { it.write(body) }
                     val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
                     val text = stream?.bufferedReader()?.readText() ?: ""
                     val json = JSONObject(text)
                     reply = json.optString("reply")
+                    nextCheckSec = json.optJSONObject("candle")?.optInt("next_check_seconds", 0) ?: 0
                     voiceReply = json.optString("voice_reply")
                     if (!reply.isNullOrBlank()) break
                     lastErr = "empty reply"
@@ -411,7 +415,14 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             lastReply = finalText
             showPanel(finalText)
             speak(if (!voiceReply.isNullOrBlank()) voiceReply!! else finalText)
-            if (auto) scheduleAuto(if (saver) 45000L else 25000L)
+            if (auto) {
+                // Align to just after next candle close when backend knows
+                // timeframe; saver waits at least ~45s (next boundary after).
+                var delay = if (nextCheckSec > 0) nextCheckSec * 1000L
+                    else if (saver) 45000L else 25000L
+                if (saver && delay < 45000L) delay += 60000L
+                scheduleAuto(delay)
+            }
         }
     }
 

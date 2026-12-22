@@ -20,6 +20,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.view.WindowManager;
@@ -38,7 +39,7 @@ import java.nio.ByteBuffer;
  */
 public class ScreenCaptureService extends Service {
     public interface Listener {
-        void onCapture(String base64Jpeg);
+        void onCapture(String base64Jpeg, long capturedAtMs, long frameAgeMs);
         void onStopped();
         void onError(String message);
     }
@@ -47,7 +48,7 @@ public class ScreenCaptureService extends Service {
 
     /** One-shot callback for OverlayService bubble capture (v3.2.5). */
     public interface CaptureCallback {
-        void onResult(String base64Jpeg);
+        void onResult(String base64Jpeg, long capturedAtMs, long frameAgeMs);
         void onFail(String message);
     }
     private static CaptureCallback oneShot;
@@ -150,32 +151,71 @@ public class ScreenCaptureService extends Service {
             return;
         }
         capturePending = true;
-        // Poll briefly for the next frame.
+        // v3.3.0 LIVE frame only: drain every buffered/previous frame first,
+        // then wait for a frame produced after this request. The newest
+        // drained frame is kept only as a fallback with its real age, so the
+        // backend can refuse it as stale instead of signalling on old screen.
+        String fallbackB64 = null;
+        long fallbackAgeMs = Long.MAX_VALUE;
+        try {
+            Image old;
+            while ((old = imageReader.acquireLatestImage()) != null) {
+                try {
+                    fallbackAgeMs = frameAgeMs(old);
+                    fallbackB64 = imageToBase64Jpeg(old);
+                } catch (Exception ignored) {}
+                old.close();
+            }
+        } catch (Exception ignored) {}
+        final String fbB64 = fallbackB64;
+        final long fbAge = fallbackAgeMs;
+        final long requestAtMs = System.currentTimeMillis();
         handler.postDelayed(new Runnable() {
             int tries = 0;
             @Override public void run() {
                 if (!capturePending) return;
                 Image image = null;
-                try { image = imageReader.acquireLatestImage(); } catch (Exception ignored) {}
+                try { image = imageReader.acquireNextImage(); } catch (Exception ignored) {}
                 if (image != null) {
                     capturePending = false;
                     try {
+                        long age = frameAgeMs(image);
                         String b64 = imageToBase64Jpeg(image);
-                        if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onResult(b64); }
-                        else if (listener != null) listener.onCapture(b64);
+                        deliver(b64, System.currentTimeMillis(), age);
                     } catch (Exception e) {
-                        if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail(String.valueOf(e.getMessage())); }
-                        else if (listener != null) listener.onError(String.valueOf(e.getMessage()));
+                        fail(String.valueOf(e.getMessage()));
                     } finally { image.close(); }
-                } else if (++tries < 20) {
-                    handler.postDelayed(this, 150);
+                } else if (++tries < 30) {
+                    handler.postDelayed(this, 100);
                 } else {
                     capturePending = false;
-                    if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail("Screenshot neya gelo na, abar try koro"); }
-                    else if (listener != null) listener.onError("Screenshot neya gelo na, abar try koro");
+                    // No new frame in 3s: screen is static. Use drained frame
+                    // ONLY with its true age; backend stale-guard decides.
+                    if (fbB64 != null) deliver(fbB64, requestAtMs, fbAge);
+                    else fail("লাইভ স্ক্রিন ফ্রেম আসেনি, আবার চেষ্টা করো");
                 }
             }
-        }, 100);
+        }, 60);
+    }
+
+    private long frameAgeMs(Image image) {
+        try {
+            long ageNs = SystemClock.elapsedRealtimeNanos() - image.getTimestamp();
+            if (ageNs < 0 || ageNs > 86400_000_000_000L) return 0;
+            return ageNs / 1_000_000L;
+        } catch (Exception e) { return 0; }
+    }
+
+    private void deliver(String b64, long capturedAtMs, long frameAgeMs) {
+        if (oneShot != null) {
+            CaptureCallback cb = oneShot; oneShot = null;
+            cb.onResult(b64, capturedAtMs, frameAgeMs);
+        } else if (listener != null) listener.onCapture(b64, capturedAtMs, frameAgeMs);
+    }
+
+    private void fail(String message) {
+        if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail(message); }
+        else if (listener != null) listener.onError(message);
     }
 
     private String imageToBase64Jpeg(Image image) {

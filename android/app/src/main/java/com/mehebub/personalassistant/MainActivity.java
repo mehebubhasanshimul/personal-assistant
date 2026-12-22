@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         // Marker so bundled frontend knows it is inside the Android app
         // (bridge detection never falsely says "browser-e na").
-        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.2.9");
+        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.3.0");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest request) {
@@ -70,9 +70,10 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "PersonalAssistant");
         ScreenCaptureService.listener = new ScreenCaptureService.Listener() {
-            @Override public void onCapture(String b64) {
+            @Override public void onCapture(String b64, long capturedAtMs, long frameAgeMs) {
                 runOnUiThread(() -> web.evaluateJavascript(
-                    "window.onScreenCapture && onScreenCapture('" + b64 + "','image/jpeg')", null));
+                    "window.onScreenCapture && onScreenCapture('" + b64 + "','image/jpeg',"
+                    + capturedAtMs + "," + frameAgeMs + ")", null));
             }
             @Override public void onStopped() {
                 runOnUiThread(() -> web.evaluateJavascript(

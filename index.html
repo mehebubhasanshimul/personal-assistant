@@ -219,7 +219,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
 .step b{color:#a5f3fc}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 
-/* ===== v3.2.9 GIF background + avatar ===== */
+/* ===== v3.3.0 GIF background + avatar ===== */
 #chatbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #chatbg img{width:100%;height:100%;object-fit:cover;opacity:.34;filter:saturate(1.15)}
 #chatbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,20,.72),rgba(5,9,20,.88))}
@@ -249,7 +249,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.9</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.3.0</p><div class="loadbar"><i></i></div></div>
 <div id="chatbg" aria-hidden="true"><img id="chatbgImg" alt=""></div>
 <div id="app">
 <div id="scroll">
@@ -337,7 +337,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.9</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.3.0</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -580,7 +580,7 @@ async function waitBridge(ms){
   }
   return window.PersonalAssistant||null;
 }
-// ===== v3.2.9 anti-sleep ping =====
+// ===== v3.3.0 anti-sleep ping =====
 // Render free tier sleeps when the app stays closed long. While the app is
 // open/foreground we ping on open + every 10 minutes, and before every chat
 // text. Hidden/background: interval skips (battery). First open after a long
@@ -858,13 +858,15 @@ async function pollProgress(id){
 }
 
 // ---- v2 Screen (consent-based) ----
-let screenImage=null, screenMime='image/jpeg', lastFixId=null;
+let screenImage=null, screenMime='image/jpeg', lastFixId=null, screenCapturedAt=0, screenFrameAge=0, pendingAnalyzeMode=null;
 function showScreenPreview(){
   const img=document.getElementById('screenPreview');
   if(screenImage){img.src='data:'+screenMime+';base64,'+screenImage;img.style.display='block'}
 }
-window.onScreenCapture=function(b64,mime){screenImage=b64;screenMime=mime||'image/jpeg';
-  showScreenPreview();toast('Screenshot peyechi bhai. Ekhon Analyze chap dao, dekhe step bole dicchi.')};
+window.onScreenCapture=function(b64,mime,capturedAt,frameAge){screenImage=b64;screenMime=mime||'image/jpeg';
+  screenCapturedAt=capturedAt||Date.now();screenFrameAge=frameAge||0;showScreenPreview();
+  if(pendingAnalyzeMode){const m=pendingAnalyzeMode;pendingAnalyzeMode=null;doAnalyzeScreen(m)}
+  else toast('লাইভ স্ক্রিন পেয়েছি। এখন Analyze চাপ দাও।')};
 window.onScreenCaptureStopped=function(){toast('Screen share bondho kore dilam bhai.')};
 window.onScreenCaptureError=function(m){toast('Screen capture problem: '+m)};
 function startScreen(){
@@ -882,19 +884,34 @@ function stopScreen(){
 function screenFromFile(input){
   const f=input.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=()=>{screenImage=String(r.result).split(',')[1];screenMime=f.type||'image/jpeg';showScreenPreview()};
+  r.onload=()=>{screenImage=String(r.result).split(',')[1];screenMime=f.type||'image/jpeg';screenCapturedAt=0;screenFrameAge=0;showScreenPreview()};
   r.readAsDataURL(f);
 }
 async function analyzeScreen(mode){
   mode=mode||'guide';
-  if(!screenImage){toast('Age screenshot nao bhai — Screen Share চালু করে screenshot নাও, তারপর Analyze চাপো।');return}
-  toast(mode==='qutex'?'📈 Qutex chart analyze korte pathacchi…':'Screen analyze korte pathacchi…');
+  // v3.3.0: আগের স্ক্রিন নয় — screen share চালু থাকলে এই মুহূর্তের
+  // লাইভ ফ্রেশ ফ্রেম নিয়ে তারপর analyze হবে।
+  let running=false;
+  try{running=!!(window.PersonalAssistant&&PersonalAssistant.isScreenRunning&&PersonalAssistant.isScreenRunning())}catch(e){}
+  if(running&&window.PersonalAssistant&&PersonalAssistant.captureNow){
+    pendingAnalyzeMode=mode;screenImage=null;
+    toast('লাইভ স্ক্রিন নিচ্ছি… আগের ছবি ব্যবহার হবে না।');
+    PersonalAssistant.captureNow();return;
+  }
+  if(!screenImage){toast('আগে Screen Share চালু করো, তারপর Analyze চাপো।');return}
+  doAnalyzeScreen(mode);
+}
+async function doAnalyzeScreen(mode){
+  toast(mode==='qutex'?'📈 লাইভ Qutex chart-এর ক্যান্ডেল হিসাব করছি…':'লাইভ স্ক্রিন দেখছি…');
   try{
-    const q=v('screenQ')||(mode==='qutex'?'শুধু বলো: আপ ধরো না ডাউন ধরো, কত মিনিট। বেশি কথা বলবে না।'
-      :'স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: সমস্যা কী, কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে।');
-    const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,mode:mode,question:q});
+    const q=v('screenQ')||(mode==='qutex'?'লাইভ chart-এর শেষ ক্যান্ডেল গুনে হিসাব করে বলো: আপ ধরো না ডাউন ধরো, কত মিনিট।'
+      :'লাইভ স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: সমস্যা কী, কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে।');
+    const age=screenCapturedAt?screenFrameAge+(Date.now()-screenCapturedAt):0;
+    const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,mode:mode,question:q,
+      live:!!screenCapturedAt,captured_at_ms:screenCapturedAt||null,frame_age_ms:age});
     add(d.reply||'সমস্যা হয়েছে। আবার চেষ্টা করো।',false);if(d.voice_reply||d.reply)speakText(d.voice_reply||d.reply);
-  }catch(e){toast('Server-e connect hoilo na bhai.')}
+    screenImage=null;screenCapturedAt=0; // ব্যবহারের পর ফেলে দাও, পুরনো ছবি আবার নয়
+  }catch(e){toast('Server-e connect হলো না।')}
 }
 // ---- v2 Test & Fix ----
 function showFix(text){const el=document.getElementById('fixResult');
@@ -1321,7 +1338,7 @@ async function videoYouTube(){
   }catch(e){toast('Server-e connect হলো না ভাই।')}
 }
 
-// ===== v3.2.9 tasks sheet / camera AI / overlay bubble / qutex =====
+// ===== v3.3.0 tasks sheet / camera AI / overlay bubble / qutex =====
 function addTask2(){const i=document.getElementById('taskInput2');const t=i.value.trim();if(!t)return;
   tasks.push({text:t,done:false});i.value='';saveTasks()}
 const _renderTasksOrig=renderTasks;
@@ -1346,11 +1363,12 @@ async function analyzeCamera(){
   const scale=Math.min(1,960/vid.videoWidth);
   cv.width=Math.round(vid.videoWidth*scale);cv.height=Math.round(vid.videoHeight*scale);
   cv.getContext('2d').drawImage(vid,0,0,cv.width,cv.height);
-  screenImage=cv.toDataURL('image/jpeg',0.82).split(',')[1];screenMime='image/jpeg';
+  screenImage=cv.toDataURL('image/jpeg',0.82).split(',')[1];screenMime='image/jpeg';screenCapturedAt=Date.now();screenFrameAge=0;
   showScreenPreview();
   toast('📸 ক্যামেরার ছবি নিলাম ভাই, AI দেখতেছে…');
   try{
-    const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,
+    const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,live:true,
+      captured_at_ms:screenCapturedAt,frame_age_ms:0,
       question:'Camera te ki dekha jacche? Bangla te bolo, problem thakle step bolo.'});
     add(d.reply||'সমস্যা হয়েছে। আবার চেষ্টা করো।',false);
     if(d.voice_reply||d.reply)speakText(d.voice_reply||d.reply);
@@ -1399,7 +1417,7 @@ function startOverlayBubble(){
   }catch(e){toast('Bubble চালু হলো না ভাই: '+e)}
 }
 
-// ===== v3.2.9 GIF background picker (200w fix, avatar normal anime image) =====
+// ===== v3.3.0 GIF background picker (200w fix, avatar normal anime image) =====
 const GIF_BG_DEFAULT='Q5bXc4eLEjHYCkxPKD';
 function setGifBg(id){
   localStorage.setItem('pa_gif_bg',id);window.onOverlayPermissionMissing=function(){toast('Overlay permission এখনো Allow হয় নাই ভাই। সেটিংসে Personal Assistant → Display over other apps → Allow দাও, তারপর আবার 🫧 Bubble চালু চাপো। HyperOS-এ Battery No restrictions + Autostart ON রাখো।')};

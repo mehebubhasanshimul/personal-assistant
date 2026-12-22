@@ -39,6 +39,7 @@ def load_config():
 
 CFG = load_config()
 PENDING = {}          # id -> action dict (in-memory; Render disk is ephemeral)
+_CHAT_CACHE = {}
 LOCK = threading.Lock()
 
 def log_action(action_type, status, detail=""):
@@ -66,7 +67,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("Tumi 'Personal Assistant' v3.1.3 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
+SYSTEM = ("Tumi 'Personal Assistant' v3.2.0 — user-er boro bhai-er moto bondhu, kintu brain khub shoktishali. "
           "Bangla te uttor dao, Manikganj elakar halka dialect mishiye, informal ar friendly. "
           "User English likhle English/Banglish mishiye uttor dite paro. "
           "Kothin prosne mone mone step-by-step bhebe, tarpor shohoj kore bujhiye bolo; dorkar hole udahoron dao. "
@@ -90,14 +91,16 @@ SYSTEM = ("Tumi 'Personal Assistant' v3.1.3 — user-er boro bhai-er moto bondhu
           "Nijer device/network secure kora, defensive cybersecurity shikha — esob-e khushi mone help koro.")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.1.3"
+APP_VERSION = "3.2.0"
 
-def gemini_models():
+FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
+def gemini_models(fast=False):
     models = []
     configured = (CFG.get("gemini_model") or "").strip()
-    if configured: models.append(configured)
-    for m in GEMINI_MODELS:
+    if configured and not fast: models.append(configured)
+    for m in (FAST_MODELS if fast else GEMINI_MODELS):
         if m not in models: models.append(m)
+    if configured and configured not in models: models.append(configured)
     return models
 
 def _sanitize(msg):
@@ -107,17 +110,17 @@ def _sanitize(msg):
     msg = re.sub(r"AIza[0-9A-Za-z_-]{10,}", "***", msg)
     return msg[:300]
 
-def gemini_generate(contents, system=None, timeout=60):
+def gemini_generate(contents, system=None, timeout=60, fast=False, max_tokens=4096):
     """Try configured model, then fallback chain. Header auth (key never in URL).
     Returns text or raises RuntimeError with sanitized provider message."""
     key = CFG.get("gemini_api_key")
     if not key: return None
     body = {"contents": contents,
-            "generationConfig": {"temperature": 0.75, "topP": 0.95, "maxOutputTokens": 4096}}
+            "generationConfig": {"temperature": 0.75, "topP": 0.95, "maxOutputTokens": max_tokens}}
     if system: body["systemInstruction"] = {"parts": [{"text": system}]}
     errors = []
     last = "unknown error"
-    for model in gemini_models():
+    for model in gemini_models(fast=fast):
         try:
             r = requests.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -146,8 +149,12 @@ def gemini_generate(contents, system=None, timeout=60):
     raise RuntimeError(" | ".join(errors) or last)
 
 
-def build_system(memory=None, summary="", soul=""):
+def build_system(memory=None, summary="", soul="", lang="bn"):
     sys = SYSTEM
+    if lang == "en":
+        sys += " Reply in beautiful simple English (user chose English). Keep friendly brother tone."
+    else:
+        sys += " Reply in beautiful Bengali script (user chose Bengali), easy and clear."
     if soul == "girl":
         sys += " Tumi ekhon bon-er moto kore kotha bolcho, meyeli norom tone-e."
     facts = [str(x)[:200] for x in (memory or []) if str(x).strip()][:30]
@@ -180,8 +187,10 @@ def gemini_chat(message, history=None, system=None):
         role = "user" if h.get("role") == "user" else "model"
         if h.get("text"): contents.append({"role": role, "parts": [{"text": h["text"][:2500]}]})
     contents.append({"role": "user", "parts": [{"text": message}]})
+    fast = len(message) < 220 and not style_hint(message)
     try:
-        return gemini_generate(contents, system=system or SYSTEM, timeout=90)
+        return gemini_generate(contents, system=system or SYSTEM, timeout=45 if fast else 90,
+                               fast=fast, max_tokens=1200 if fast else 4096)
     except Exception as e:
         return (f"Bhai, Gemini ekhon uttor dite parlo na. {_sanitize(e)} "
                 "Render-e GEMINI_API_KEY thik ache kina, ar chaile GEMINI_MODEL env diye "
@@ -398,6 +407,8 @@ def detect_intent(msg):
         return ("screen_hint", {})
     if any(w in low for w in ("test fix", "error thik", "এরর ঠিক", "code thik")):
         return ("testfix_hint", {})
+    if any(w in low for w in ("video banao", "ভিডিও বানাও", "video studio", "ভিডিও তৈরি")):
+        return ("video_hint", {})
     if "youtube" in low and any(w in low for w in ("upload", "আপলোড")):
         return ("youtube_hint", {})
     if any(w in low for w in ("delete", "মুছে", "muche")) and "github" in low:
@@ -434,7 +445,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.1.3: নিচে bottom navigation (হোম/চ্যাট, ভয়েস, টুলস, মেমোরি, সেটিংস), anti-sleep ping, প্যানেলে ✕ বন্ধ, রোবোটিক hologram avatar, safety brain।")
+        notes="v3.2.0: নিচে bottom navigation (হোম/চ্যাট, ভয়েস, টুলস, মেমোরি, সেটিংস), anti-sleep ping, প্যানেলে ✕ বন্ধ, রোবোটিক hologram avatar, safety brain।")
 
 @app.route("/api/status")
 def status():
@@ -442,7 +453,7 @@ def status():
         ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or CFG.get("_gemini_model_used") or (gemini_models()[0] if CFG.get("gemini_api_key") else ""),
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
-        registration=False, screen=True, testfix=True, version=APP_VERSION,
+        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -475,6 +486,8 @@ def chat():
         return jsonify(reply="Screen dekhte upore SHARE SCREEN button chap dao bhai, Android permission dialog-e Allow dao, screenshot niye Analyze chaplei ami dekhe step bole dibo. Stop notification thakbe.")
     if intent == "testfix_hint":
         return jsonify(reply="Code error thik korte niche Test & Fix button-e code paste koro bhai. Safe check + AI fix + diff pabe, GitHub-e apply korte Haa/Na permission lagbe.")
+    if intent == "video_hint":
+        return jsonify(reply="Video Studio kholo bhai (Tools-e 🎬 Video Studio): topic dile AI script+scene+voice diye MP4 banabe, preview dekhe chaile YouTube-e upload — upload-er age Haa/Na permission lagbe.")
     if intent == "youtube_hint":
         return jsonify(reply="YouTube upload-er jonno niche YouTube button-e video file, title, description dao bhai. Preview dekhiye permission chaibo.")
     if intent == "delete_hint":
@@ -486,8 +499,20 @@ def chat():
             return jsonify(reply="Repo-r naam ki hobe bhai? Evabe bolo: repo banao my-new-repo")
         action = prepare(intent, payload, PREVIEWS[intent](payload))
         return jsonify(reply=f"Draft ready bhai:\n\n{action['preview']}\n\n{ASK}", action=pub(action))
-    return jsonify(reply=ai_chat(msg, data.get("history"), memory=data.get("memory"),
-                                 summary=data.get("summary", ""), soul=data.get("soul", "")))
+    # tiny reply cache for repeated short questions (fast reply)
+    import hashlib
+    ckey = hashlib.sha256((msg.lower() + "|" + str(data.get("lang","bn")) + "|" +
+                           ";".join(map(str, data.get("memory") or []))).encode()).hexdigest()
+    hit = _CHAT_CACHE.get(ckey)
+    if hit and time.time() - hit[0] < 300 and len(msg) < 120:
+        return jsonify(reply=hit[1], cached=True)
+    reply = ai_chat(msg, data.get("history"), memory=data.get("memory"),
+                    summary=data.get("summary", ""), soul=data.get("soul", ""),
+                    lang=data.get("lang", "bn"))
+    if reply and len(msg) < 120 and "error" not in reply.lower()[:60]:
+        _CHAT_CACHE[ckey] = (time.time(), reply)
+        if len(_CHAT_CACHE) > 60: _CHAT_CACHE.pop(next(iter(_CHAT_CACHE)))
+    return jsonify(reply=reply)
 
 @app.route("/api/action/prepare", methods=["POST"])
 def action_prepare():
@@ -579,12 +604,12 @@ NO_AI_MSG = ("Bhai, AI brain ekhono bosano nai. Registration charai open-source 
              "AI_BASE_URL=http://localhost:11434/v1, AI_MODEL=qwen2.5:7b, AI_API_KEY=ollama bosao. "
              "Ba Gemini key bosao. GUIDE-BN.md te step ache.")
 
-def ai_chat(message, history=None, system=None, memory=None, summary="", soul=""):
+def ai_chat(message, history=None, system=None, memory=None, summary="", soul="", lang="bn"):
     prov = ai_provider_name()
     if prov == "none": return NO_AI_MSG
     errors = []
     order = ["openai", "gemini"] if prov.startswith("open") else ["gemini", "openai"]
-    full_system = system or (build_system(memory, summary, soul) + style_hint(message))
+    full_system = system or (build_system(memory, summary, soul, lang) + style_hint(message))
     for which in order:
         try:
             if which == "openai":
@@ -825,6 +850,286 @@ def testfix_github_fetch():
         return jsonify(ok=True, filename=os.path.basename(path), code=content[:200_000])
     except Exception as e:
         return jsonify(ok=False, reply=f"Problem: {e}"), 500
+
+
+# ================= v3.2 Video Studio =================
+# Topic -> AI script/scenes -> scene images (free no-registration image
+# endpoint if reachable, else generated gradient scenes) -> TTS voiceover
+# (gTTS if reachable, else silent) -> MP4 (imageio-ffmpeg binary, 720p,
+# 30-60s) -> preview/download -> YouTube upload ONLY via permission flow.
+VIDEO_JOBS = {}
+VIDEO_DIR = os.path.join(UPLOAD_DIR, "videos")
+os.makedirs(VIDEO_DIR, exist_ok=True)
+
+def _video_script(topic, lang="bn", scenes_n=6):
+    lang_name = "English" if lang == "en" else "Bangla"
+    system = ("Tumi professional YouTube script writer. Shudhu valid JSON dao, onno lekha na. "
+              "Format: {\"title\":\"...\",\"description\":\"...\",\"scenes\":[{\"text\":\"voiceover line\","
+              "\"visual\":\"english image prompt\"}]}")
+    prompt = (f"Topic: {topic}\nLanguage: {lang_name}\n{scenes_n} scenes, prottek scene-er voiceover "
+              f"1-2 line, mot 30-60 second video. Title attractive, description 2-3 line + hashtag.")
+    try:
+        reply = ai_chat(prompt, system=system)
+        m = re.search(r"\{.*\}", reply or "", re.S)
+        if m:
+            data = json.loads(m.group(0))
+            scenes = [s for s in data.get("scenes", []) if s.get("text")][:8]
+            if scenes:
+                return {"title": str(data.get("title") or topic)[:100],
+                        "description": str(data.get("description") or "")[:1000],
+                        "scenes": [{"text": str(s["text"])[:300],
+                                    "visual": str(s.get("visual") or topic)[:200]} for s in scenes],
+                        "source": "ai"}
+    except Exception:
+        pass
+    # Honest fallback template (no AI / parse fail)
+    lines_bn = [f"আসসালামু আলাইকুম! আজকের বিষয়: {topic}",
+                "এই বিষয়ে জানা সবার জন্যই জরুরি।",
+                "প্রথমে মূল কথাটা বুঝে নিই।",
+                "ধাপে ধাপে এগিয়ে গেলেই কাজটা সহজ হয়ে যাবে।",
+                "মনে রাখবেন, ধৈর্য আর নিয়মিত চেষ্টাই সফলতার চাবিকাঠি।",
+                "ভিডিওটা ভালো লাগলে লাইক ও শেয়ার করুন। ধন্যবাদ!"]
+    lines_en = [f"Hello everyone! Today's topic: {topic}",
+                "This is something everyone should know.",
+                "First, let us understand the main idea.",
+                "Step by step, it becomes easy.",
+                "Remember, patience and practice bring success.",
+                "Like and share if you enjoyed. Thank you!"]
+    lines = lines_en if lang == "en" else lines_bn
+    return {"title": topic[:100], "description": topic,
+            "scenes": [{"text": t, "visual": topic} for t in lines[:scenes_n]],
+            "source": "template-fallback"}
+
+@app.route("/api/video/script", methods=["POST"])
+def video_script():
+    data = request.get_json(force=True, silent=True) or {}
+    topic = (data.get("topic") or "").strip()
+    if not topic: return jsonify(ok=False, reply="Video-r topic dao bhai."), 400
+    script = _video_script(topic, data.get("lang", "bn"))
+    log_action("video_script", "done", f"{script['source']}: {topic[:80]}")
+    return jsonify(ok=True, script=script)
+
+def _ffmpeg_exe():
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        import shutil
+        return shutil.which("ffmpeg")
+
+def _bengali_font(size):
+    """Download Noto Sans Bengali once (Render has no Bengali font), cache it."""
+    from PIL import ImageFont
+    cache = os.path.join(VIDEO_DIR, "NotoSansBengali.ttf")
+    candidates = [cache, "/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf",
+                  "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
+                  "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+    if not os.path.exists(cache):
+        try:
+            r = requests.get("https://github.com/google/fonts/raw/main/ofl/notosansbengali/"
+                             "NotoSansBengali%5Bwdth%2Cwght%5D.ttf", timeout=(5,15))
+            if r.status_code == 200 and len(r.content) > 50000:
+                open(cache, "wb").write(r.content)
+        except Exception:
+            pass
+    for c in candidates:
+        if os.path.exists(c):
+            try: return ImageFont.truetype(c, size)
+            except Exception: continue
+    return ImageFont.load_default()
+
+def _scene_image(scene, idx, total, title, out_path):
+    """Try free no-registration AI image endpoint; fallback gradient scene."""
+    from PIL import Image, ImageDraw, ImageFilter
+    W, H = 1280, 720
+    img = None
+    try:
+        from urllib.parse import quote
+        url = ("https://image.pollinations.ai/prompt/" +
+               quote(scene.get("visual") or title) +
+               f"?width={W}&height={H}&seed={idx*7+3}&nologo=true")
+        r = requests.get(url, timeout=(5,12), headers={"User-Agent": "PersonalAssistant/3.2"})
+        if r.status_code == 200 and len(r.content) > 20000:
+            import io
+            img = Image.open(io.BytesIO(r.content)).convert("RGB").resize((W, H))
+    except Exception:
+        img = None
+    source = "ai-image" if img is not None else "gradient-fallback"
+    if img is None:
+        palettes = [((8,20,60),(124,58,237)), ((4,47,46),(14,116,144)),
+                    ((59,7,100),(219,39,119)), ((12,30,70),(37,99,235)),
+                    ((69,10,10),(234,88,12)), ((6,40,30),(5,150,105))]
+        c1, c2 = palettes[idx % len(palettes)]
+        img = Image.new("RGB", (W, H))
+        px = img.load()
+        for y in range(H):
+            t = y / H
+            row = tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3))
+            for x in range(0, W, 4):
+                for dx in range(4): px[x+dx, y] = row
+        d = ImageDraw.Draw(img, "RGBA")
+        for gx in range(0, W, 64): d.line([(gx, 0), (gx, H)], fill=(103,232,249,28))
+        for gy in range(0, H, 64): d.line([(0, gy), (W, gy)], fill=(103,232,249,28))
+        d.ellipse([W//2-190, 60, W//2+190, 440], outline=(103,232,249,160), width=3)
+        d.ellipse([W//2-150, 100, W//2+150, 400], outline=(232,121,249,140), width=2)
+    # dark bottom band + subtitle text (Bengali/English)
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    od.rectangle([0, H-215, W, H], fill=(2, 6, 20, 205))
+    od.rectangle([0, 0, W, 74], fill=(2, 6, 20, 160))
+    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    d = ImageDraw.Draw(img)
+    title_font = _bengali_font(34)
+    d.text((36, 18), (title or "")[:60], font=title_font, fill=(165, 243, 252))
+    d.text((W-150, 18), f"{idx+1}/{total}", font=title_font, fill=(250, 204, 21))
+    font = _bengali_font(46)
+    # wrap by pixel width
+    words, lines, cur = scene["text"].split(), [], ""
+    for w in words:
+        trial = (cur + " " + w).strip()
+        if d.textlength(trial, font=font) > W - 140 and cur:
+            lines.append(cur); cur = w
+        else: cur = trial
+    if cur: lines.append(cur)
+    y = H - 200
+    for line in lines[:3]:
+        tw = d.textlength(line, font=font)
+        d.text(((W-tw)/2, y), line, font=font, fill=(255, 255, 255),
+               stroke_width=2, stroke_fill=(0, 0, 0))
+        y += 60
+    img.save(out_path, quality=90)
+    return source
+
+def _tts_audio(text, lang, out_path):
+    # gTTS can hang on slow networks: hard 25s cap in a daemon thread
+    result = {}
+    def run():
+        try:
+            from gtts import gTTS
+            gTTS(text=text, lang="en" if lang == "en" else "bn").save(out_path)
+            result["ok"] = os.path.exists(out_path) and os.path.getsize(out_path) > 1000
+        except Exception:
+            result["ok"] = False
+    t = threading.Thread(target=run, daemon=True); t.start(); t.join(25)
+    return bool(result.get("ok"))
+
+def _render_video(job):
+    import subprocess as sp
+    ff = _ffmpeg_exe()
+    if not ff:
+        job.update(status="failed", error="Server-e ffmpeg nai bhai (imageio-ffmpeg install lagbe).")
+        return
+    scenes, lang, title = job["scenes"], job["lang"], job["title"]
+    work = os.path.join(VIDEO_DIR, job["id"])
+    os.makedirs(work, exist_ok=True)
+    try:
+        seg_files, sources, voice_ok = [], [], 0
+        for i, scene in enumerate(scenes):
+            job["progress"] = int(i * 80 / max(len(scenes), 1))
+            job["stage"] = f"Scene {i+1}/{len(scenes)} banacche…"
+            png = os.path.join(work, f"scene{i}.jpg")
+            sources.append(_scene_image(scene, i, len(scenes), title, png))
+            mp3 = os.path.join(work, f"scene{i}.mp3")
+            has_voice = _tts_audio(scene["text"], lang, mp3)
+            voice_ok += 1 if has_voice else 0
+            seg = os.path.join(work, f"seg{i}.mp4")
+            if has_voice:
+                cmd = [ff, "-y", "-loop", "1", "-i", png, "-i", mp3,
+                       "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
+                       "-r", "24", "-vf", "scale=1280:720,zoompan=z='min(zoom+0.0006,1.08)':d=1:s=1280x720",
+                       "-c:a", "aac", "-shortest", "-movflags", "+faststart", seg]
+            else:
+                cmd = [ff, "-y", "-loop", "1", "-i", png, "-f", "lavfi",
+                       "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                       "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
+                       "-r", "24", "-t", "5", "-c:a", "aac", "-shortest", seg]
+            r = sp.run(cmd, capture_output=True, text=True, timeout=180)
+            if r.returncode != 0 or not os.path.exists(seg):
+                # retry without zoompan (older ffmpeg)
+                cmd2 = [ff, "-y", "-loop", "1", "-i", png] + \
+                       (["-i", mp3] if has_voice else
+                        ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100", "-t", "5"]) + \
+                       ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "24",
+                        "-vf", "scale=1280:720", "-c:a", "aac", "-shortest", seg]
+                r = sp.run(cmd2, capture_output=True, text=True, timeout=180)
+                if r.returncode != 0:
+                    raise RuntimeError(f"Scene {i+1} render fail: {r.stderr[-300:]}")
+            seg_files.append(seg)
+        job["stage"] = "Sob scene jora dicche…"; job["progress"] = 88
+        listf = os.path.join(work, "list.txt")
+        open(listf, "w").write("\n".join(f"file '{os.path.abspath(f)}'" for f in seg_files))
+        out = os.path.join(VIDEO_DIR, job["id"] + ".mp4")
+        r = sp.run([ff, "-y", "-f", "concat", "-safe", "0", "-i", listf,
+                    "-c", "copy", "-movflags", "+faststart", out],
+                   capture_output=True, text=True, timeout=180)
+        if r.returncode != 0:  # re-encode concat fallback
+            r = sp.run([ff, "-y", "-f", "concat", "-safe", "0", "-i", listf,
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", out],
+                       capture_output=True, text=True, timeout=300)
+            if r.returncode != 0:
+                raise RuntimeError("Concat fail: " + r.stderr[-300:])
+        job.update(status="done", progress=100, stage="Video ready!", file=out,
+                   size=os.path.getsize(out),
+                   image_source=("ai-image" if "ai-image" in sources else "gradient-fallback"),
+                   voice=("gTTS" if voice_ok else "silent-fallback"))
+        log_action("video_create", "done", f"{title[:60]} {job['size']} bytes img={job['image_source']} voice={job['voice']}")
+    except Exception as e:
+        job.update(status="failed", error=str(e)[:400])
+        log_action("video_create", "failed", str(e)[:200])
+
+@app.route("/api/video/create", methods=["POST"])
+def video_create():
+    data = request.get_json(force=True, silent=True) or {}
+    topic = (data.get("topic") or "").strip()
+    script = data.get("script") or {}
+    if not topic and not script.get("scenes"):
+        return jsonify(ok=False, reply="Topic dao bhai, ba age script banao."), 400
+    lang = data.get("lang", "bn")
+    if not script.get("scenes"):
+        script = _video_script(topic, lang)
+    scenes = [{"text": str(s.get("text", ""))[:300], "visual": str(s.get("visual", topic))[:200]}
+              for s in script["scenes"] if s.get("text")][:8]
+    jid = uuid.uuid4().hex[:12]
+    job = {"id": jid, "status": "rendering", "progress": 0, "stage": "Shuru hocche…",
+           "title": (data.get("title") or script.get("title") or topic)[:100],
+           "description": script.get("description", ""), "scenes": scenes, "lang": lang,
+           "script_source": script.get("source", "user")}
+    VIDEO_JOBS[jid] = job
+    threading.Thread(target=_render_video, args=(job,), daemon=True).start()
+    return jsonify(ok=True, job_id=jid, title=job["title"],
+                   reply="Video banano shuru bhai! Progress dekho, ready hole preview + download pabe.")
+
+@app.route("/api/video/job/<jid>")
+def video_job(jid):
+    job = VIDEO_JOBS.get(jid)
+    if not job: return jsonify(ok=False, error="job paoa jay nai"), 404
+    return jsonify(ok=True, job={k: job.get(k) for k in
+        ("id", "status", "progress", "stage", "title", "description", "size",
+         "image_source", "voice", "script_source", "error")},
+        preview_url=f"/api/video/file/{jid}" if job.get("status") == "done" else None)
+
+@app.route("/api/video/file/<jid>")
+def video_file(jid):
+    job = VIDEO_JOBS.get(jid)
+    if not job or job.get("status") != "done" or not os.path.exists(job.get("file", "")):
+        return jsonify(ok=False, error="video ready nai"), 404
+    return send_from_directory(VIDEO_DIR, jid + ".mp4", mimetype="video/mp4",
+                               as_attachment=request.args.get("dl") == "1",
+                               download_name="personal-assistant-video.mp4")
+
+@app.route("/api/video/youtube-prepare", methods=["POST"])
+def video_youtube_prepare():
+    """YouTube upload of a rendered video goes through Haa/Na permission."""
+    data = request.get_json(force=True, silent=True) or {}
+    job = VIDEO_JOBS.get(data.get("job_id", ""))
+    if not job or job.get("status") != "done":
+        return jsonify(ok=False, reply="Age video ready hok bhai."), 400
+    payload = {"file_path": job["file"],
+               "title": (data.get("title") or job["title"])[:100],
+               "description": data.get("description") or job.get("description", ""),
+               "privacy": data.get("privacy", "unlisted")}
+    action = prepare("youtube_upload", payload, PREVIEWS["youtube_upload"](payload))
+    return jsonify(ok=True, reply=f"Preview:\n\n{action['preview']}\n\n{ASK}", action=pub(action))
 
 
 if __name__ == "__main__":

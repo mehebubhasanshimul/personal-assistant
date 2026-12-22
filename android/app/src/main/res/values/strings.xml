@@ -3,4 +3,5 @@
     <string name="app_name">Personal Assistant</string>
     <!-- Render deploy-er por ekhane tomar backend URL bosao -->
     <string name="backend_url">https://personal-assistant-g8s7.onrender.com/</string>
+    <string name="accessibility_desc">Personal Assistant রিমোট কন্ট্রোল: তুমি Settings থেকে নিজে চালু করলে, অ্যাপে প্রতিটা tap/swipe/back/home-এর আগে Haa চাপলেই কেবল কাজ হবে। স্ক্রিনের লেখা/password পড়া বা পাঠানো হয় না। যেকোনো সময় এখান থেকে বন্ধ করা যায়।</string>
 </resources>

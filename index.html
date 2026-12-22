@@ -183,7 +183,7 @@ border-radius:22px;padding:12px 8px;box-shadow:0 0 34px rgba(168,85,247,.22),ins
 .logo svg{width:34px;height:34px}
 #splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
 background:radial-gradient(600px 400px at 50% 32%,rgba(124,58,237,.45),transparent),linear-gradient(170deg,#070d24,#12082e);transition:opacity .5s}
-#splash.hide{opacity:0;pointer-events:none}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 #splash .slogo{width:128px;height:128px;animation:floaty 2.6s ease-in-out infinite;filter:drop-shadow(0 0 34px rgba(34,211,238,.75))}
 #splash h2{margin:0;letter-spacing:3px;font-size:20px;color:#e0f7ff;text-shadow:0 0 18px rgba(34,211,238,.8)}
 #splash p{margin:0;color:#a5b4fc;font-size:13px}
@@ -195,6 +195,27 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
 .memitem span{flex:1;word-break:break-word}.memitem button{background:none;border:0;color:#fda4af;cursor:pointer;font-size:16px}
 .fadein{animation:fadeUp .45s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== v3.2 professional gorgeous / fast ===== */
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Hind Siliguri','Noto Sans Bengali',sans-serif}
+.card,.sheet{border-radius:20px}
+h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:17px}
+.chip,.cambtn,.pill{border-radius:16px}
+.bubble{border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.typing{display:inline-flex;gap:5px;padding:4px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s;background:var(--pink)}
+.typing i:nth-child(3){animation-delay:.3s;background:#facc15}
+@keyframes tp{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
+.langrow{display:flex;gap:8px}.langrow button{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:800;cursor:pointer}
+.langrow button.on{border-color:var(--cyan);color:#a5f3fc;box-shadow:0 0 14px rgba(34,211,238,.45)}
+#videoPreview{width:100%;border-radius:14px;background:#000;display:none;margin:8px 0}
+.vidbar{height:10px;background:#0b1530;border-radius:99px;overflow:hidden;margin:8px 0}
+.vidbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#e879f9,#facc15);transition:width .4s}
+.remotegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.step{font-size:13.5px;line-height:1.65;color:var(--txt);margin:6px 0}
+.step b{color:#a5f3fc}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
 </head>
 <body>
@@ -205,7 +226,7 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.1.3</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.0</p><div class="loadbar"><i></i></div></div>
 <div id="app">
 <div id="scroll">
   <header class="top">
@@ -281,11 +302,15 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
     <button class="chip" onclick="toggleSheet('ghSheet')">🐙<br>GitHub</button>
     <button class="chip" onclick="toggleSheet('screenSheet')">📱<br>Screen Dekho</button>
     <button class="chip" onclick="toggleSheet('fixSheet')">🛠️<br>Test &amp; Fix</button>
+      <button class="chip" onclick="toggleSheet('videoSheet')">🎬<br>Video Studio</button>
+      <button class="chip" onclick="openRemote()">🕹️<br>Remote</button>
+    <button class="chip" onclick="toggleSheet('videoSheet')">🎬<br>Video Studio</button>
+    <button class="chip" onclick="openRemote()">🕹️<br>Remote</button>
     <button class="chip" onclick="quick('Amar repo list dekhao')">📂<br>Repo List</button>
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.1.3</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.0</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -395,7 +420,61 @@ border-radius:11px;padding:9px 11px;margin:7px 0;font-size:14px}
     <button class="go" style="background:#3b4a54;color:#fff" onclick="toggleSpeaker();add('Speaker '+(window.speakerOn?'চালু':'বন্ধ')+' করলাম ভাই।',false)">🔊 Speaker চালু/বন্ধ</button>
     <button class="go" style="background:#3b4a54;color:#fff" onclick="showVersion()">ℹ️ Version দেখো</button>
     <button class="go" style="background:#7a2e2e;color:#fff" onclick="clearHistory()">🗑️ Chat Clear</button>
+    <div class="langrow"><button id="langBn" onclick="setLang('bn')">🇧🇩 বাংলা</button>
+    <button id="langEn" onclick="setLang('en')">🇬🇧 English</button></div>
+    <button class="go" id="bgToggle" style="background:#155e75;color:#e0f7ff" onclick="toggleBackground()">🌙 ব্যাকগ্রাউন্ড সার্ভিস চালু/বন্ধ</button>
+    <p class="note">ব্যাকগ্রাউন্ড চালু করলে উপরে দৃশ্যমান notification থাকবে (⏹ Stop সহ), প্রতি ১০ মিনিটে ping + আপডেট চেক হবে। HyperOS-এ: Settings → Apps → Personal Assistant → Battery → No restrictions, আর Autostart ON করো — না হলে ফোন সার্ভিস মেরে ফেলতে পারে।</p>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="bridgeCall('openBatterySettings')">🔋 Battery restriction খোলো</button>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="bridgeCall('openAutostartSettings')">🚀 Autostart সেটিংস খোলো</button>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="bridgeCall('openOverlaySettings')">🪟 Overlay (SYSTEM_ALERT_WINDOW) সেটিংস</button>
     <p class="note">Registration নাই। অ্যাপ খোলা থাকলে প্রতি ১০ মিনিটে অটো ping, প্রতিটা টেক্সটের আগেও ping যাবে।</p></div>
+
+
+  <!-- Video Studio -->
+  <div class="sheet" id="videoSheet"><h3>🎬 Video Studio — AI ভিডিও বানাও</h3>
+    <p class="note">Topic দিলে AI স্ক্রিপ্ট + scene ছবি (free AI image, না পেলে gradient scene) +
+    বাংলা/English voiceover দিয়ে 720p MP4 বানাবে (৩০-৬০ সেকেন্ড)। Preview দেখে
+    চাইলে YouTube-এ আপলোড — আপলোডের আগে Haa/Na permission লাগবে।</p>
+    <input id="vidTopic" placeholder="ভিডিওর topic, যেমন: বাংলাদেশের নদী">
+    <select id="vidLang"><option value="bn">🇧🇩 বাংলা voiceover</option>
+      <option value="en">🇬🇧 English voiceover</option></select>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="videoScript()">✍️ আগে AI স্ক্রিপ্ট বানাও</button>
+    <textarea id="vidScript" rows="6" placeholder="স্ক্রিপ্ট এখানে আসবে — চাইলে বদলাতে পারো (প্রতি লাইন = এক scene)"></textarea>
+    <input id="vidTitle" placeholder="YouTube title (খালি রাখলে topic)">
+    <button class="go" onclick="videoCreate()">🎬 ভিডিও বানাও (MP4)</button>
+    <div class="vidbar"><i id="vidBarFill"></i></div>
+    <p class="note" id="vidStatus"></p>
+    <video id="videoPreview" controls playsinline></video>
+    <div id="vidActions" style="display:none">
+      <button class="go" style="background:#3b4a54;color:#fff" onclick="videoDownload()">⬇️ MP4 Download</button>
+      <button class="go" onclick="videoYouTube()">▶️ YouTube-এ আপলোড (Preview + Permission)</button>
+    </div>
+  </div>
+
+  <!-- Remote control (Accessibility, Haa-confirmed) -->
+  <div class="sheet" id="remoteSheet"><h3>🕹️ রিমোট কন্ট্রোল — নিজের ফোন</h3>
+    <p class="note" id="remoteStatus">অবস্থা দেখতেছি…</p>
+    <p class="step"><b>চালু করার ধাপ:</b><br>
+    ১) নিচের বাটনে Android Settings খুলবে → <b>Accessibility</b> → <b>Installed apps</b><br>
+    ২) <b>Personal Assistant Remote</b> বাছো → <b>Use service / Allow</b> চাপো<br>
+    ৩) অ্যাপে ফিরে এসো — উপরে অবস্থা <b>চালু</b> দেখাবে<br>
+    ৪) প্রতিটা tap/swipe/back/home-এর আগে এখানে <b>Haa</b> চাপলেই কেবল কাজ হবে</p>
+    <p class="note">🛡️ স্ক্রিনের লেখা/password/OTP পড়া বা পাঠানো হয় না। অন্যের ফোন নিয়ন্ত্রণ নয় —
+    শুধু তোমার নিজের ফোন, তুমি নিজে চালু করলে। বন্ধ করতে Settings → Accessibility থেকে
+    অফ করো, অথবা নিচের STOP চাপো।</p>
+    <button class="go" onclick="bridgeCall('openAccessibilitySettings')">⚙️ Accessibility সেটিংস খোলো</button>
+    <div class="remotegrid">
+      <button class="go" style="background:#3b4a54;color:#fff" onclick="remoteConfirm('back')">◀ Back</button>
+      <button class="go" style="background:#3b4a54;color:#fff" onclick="remoteConfirm('home')">🏠 Home</button>
+      <button class="go" style="background:#3b4a54;color:#fff" onclick="remoteConfirm('recents')">▦ Recents</button>
+      <button class="go" style="background:#3b4a54;color:#fff" onclick="remoteConfirm('swipeUp')">⬆ Swipe Up</button>
+      <button class="go" style="background:#3b4a54;color:#fff" onclick="remoteConfirm('swipeDown')">⬇ Swipe Down</button>
+      <button class="go" style="background:#3b4a54;color:#fff" onclick="remoteConfirm('tapCenter')">👆 মাঝখানে Tap</button>
+    </div>
+    <p class="note">AI স্ক্রিন দেখে step বলতে চাইলে আগে 📱 Screen Dekho দিয়ে screenshot Analyze করো,
+    তারপর এখানে Haa দিয়ে একটা একটা করে action চালাও।</p>
+    <button class="go" style="background:#7a2e2e;color:#fff" onclick="bridgeCall('openAccessibilitySettings')">⏹ STOP — সেটিংস থেকে বন্ধ করো</button>
+  </div>
 
   <div class="sheet" id="memorySheet"><h3>⬢ MEMORY — যা মনে রেখেছি</h3>
     <p class="note">এই fact গুলো শুধু তোমার ফোনেই (localStorage) থাকে, চ্যাটের সময় ব্রেইনকে দেওয়া হয় যাতে মনে রেখে কথা বলতে পারি। যেকোনো সময় মুছতে পারো।</p>
@@ -424,8 +503,8 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.1.3';
-// ===== v3.1.3 anti-sleep ping =====
+const APP_VERSION='3.2.0';
+// ===== v3.2.0 anti-sleep ping =====
 // Render free tier sleeps when the app stays closed long. While the app is
 // open/foreground we ping on open + every 10 minutes, and before every chat
 // text. Hidden/background: interval skips (battery). First open after a long
@@ -541,12 +620,14 @@ async function postJSON(url,body){
   return r.json();
 }
 async function doSendChat(text){
+  const typing=bubble('',false);typing.querySelector('.bubble').innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
   try{
     const d=await postJSON('/api/chat',{message:text,history:history.slice(-30),
-      memory:memoryFacts,summary:historySummary(),soul:gender});
+      memory:memoryFacts,summary:historySummary(),soul:gender,lang:paLang});
+    typing.remove();
     add(d.reply||'Bujhlam na bhai, abar bolo?',false,d.action);
     return true;
-  }catch(e){setServerState('sleeping');return false}
+  }catch(e){typing.remove();setServerState('sleeping');return false}
 }
 async function flushUnsent(){
   if(flushingUnsent||!unsentQueue.length)return;
@@ -1006,6 +1087,135 @@ document.getElementById('speakerBtn').textContent=window.speakerOn?'🔊':'🔇'
 
 document.getElementById('boyMini').innerHTML=avatarSVG('boy');
 document.getElementById('girlMini').innerHTML=avatarSVG('girl');
+
+// ===== v3.2 language / background / remote / video studio =====
+let paLang=localStorage.getItem('pa_lang')||'bn';
+function setLang(l){paLang=l;localStorage.setItem('pa_lang',l);renderLang();
+  add(l==='en'?'Language set to English. Ask me anything!':'ভাষা বাংলা করা হলো ভাই। এবার বলো!',false)}
+function renderLang(){const b=document.getElementById('langBn'),e=document.getElementById('langEn');
+  if(b)b.classList.toggle('on',paLang==='bn');if(e)e.classList.toggle('on',paLang==='en')}
+renderLang();
+function bridgeCall(fn){if(window.PersonalAssistant&&PersonalAssistant[fn]){PersonalAssistant[fn]();return true}
+  add('এই ফিচারটা Android অ্যাপে কাজ করবে ভাই, browser-এ না।',false);return false}
+function toggleBackground(){
+  if(!window.PersonalAssistant||!PersonalAssistant.startBackground){
+    add('ব্যাকগ্রাউন্ড সার্ভিস Android অ্যাপে কাজ করবে ভাই।',false);return}
+  try{
+    if(PersonalAssistant.isBackgroundRunning()){
+      PersonalAssistant.stopBackground();localStorage.setItem('pa_bg','off');
+      add('ব্যাকগ্রাউন্ড সার্ভিস বন্ধ করলাম ভাই।',false);
+    }else{
+      PersonalAssistant.startBackground();localStorage.setItem('pa_bg','on');
+      add('ব্যাকগ্রাউন্ড সার্ভিস চালু ভাই — উপরে notification দেখবে, ⏹ Stop চাপলেই বন্ধ। প্রতি ১০ মিনিটে ping + আপডেট চেক হবে। HyperOS-এ Battery No restrictions + Autostart ON করে রাখো।',false);
+    }
+  }catch(e){add('ব্যাকগ্রাউন্ড চালু হলো না ভাই: '+e,false)}
+}
+// restore background if user had it on (visible notification returns)
+if(localStorage.getItem('pa_bg')==='on'&&window.PersonalAssistant&&PersonalAssistant.startBackground){
+  try{PersonalAssistant.startBackground()}catch(e){}
+}
+function openRemote(){toggleSheet('remoteSheet');refreshRemoteStatus()}
+function refreshRemoteStatus(){
+  const el=document.getElementById('remoteStatus');if(!el)return;
+  if(!window.PersonalAssistant||!PersonalAssistant.accessibilityEnabled){
+    el.textContent='🕹️ রিমোট Android অ্যাপে কাজ করবে ভাই (browser-এ না)।';return}
+  try{
+    const on=PersonalAssistant.accessibilityEnabled();
+    const st=PersonalAssistant.remoteStatus?PersonalAssistant.remoteStatus():'';
+    el.textContent=on?('🟢 রিমোট চালু আছে'+(st&&st.startsWith('on:')&&st.length>3?' • সামনে: '+st.slice(3):'')+' • প্রতিটা action-এ Haa লাগবে')
+                     :'🔴 রিমোট বন্ধ — নিচের ধাপে Settings থেকে চালু করো।';
+  }catch(e){el.textContent='অবস্থা দেখা গেল না ভাই।'}
+}
+function remoteConfirm(action){
+  if(!window.PersonalAssistant||!PersonalAssistant.accessibilityEnabled){
+    add('রিমোট Android অ্যাপে কাজ করবে ভাই।',false);return}
+  if(!PersonalAssistant.accessibilityEnabled()){
+    add('আগে Accessibility সেটিংস থেকে Personal Assistant Remote চালু করো ভাই।',false);
+    refreshRemoteStatus();return}
+  const names={back:'◀ Back',home:'🏠 Home',recents:'▦ Recents',swipeUp:'⬆ Swipe Up',swipeDown:'⬇ Swipe Down',tapCenter:'👆 মাঝখানে Tap'};
+  // Haa/Na permission bubble for THIS action only
+  const row=bubble('রিমোট action: '+(names[action]||action)+'\nEi kaj ta korbo? Haa / Na?',false);
+  const b=row.querySelector('.bubble');const p=document.createElement('div');p.className='perm';
+  const y=document.createElement('button');y.className='yes';y.textContent='✅ Haa, koro';
+  const n=document.createElement('button');n.className='no';n.textContent='❌ Na';
+  y.onclick=()=>{p.remove();add('Haa',true);runRemote(action)};
+  n.onclick=()=>{p.remove();add('Na — রিমোট action cancel করলাম ভাই।',false)};
+  p.append(y,n);b.appendChild(p);
+}
+function runRemote(action){
+  const W=window.innerWidth* (window.devicePixelRatio||1), H=window.innerHeight*(window.devicePixelRatio||1);
+  let ok=false;
+  try{
+    if(action==='back')ok=PersonalAssistant.remoteBack(true);
+    else if(action==='home')ok=PersonalAssistant.remoteHome(true);
+    else if(action==='recents')ok=PersonalAssistant.remoteRecents(true);
+    else if(action==='tapCenter')ok=PersonalAssistant.remoteTap(W/2,H/2,true);
+    else if(action==='swipeUp')ok=PersonalAssistant.remoteSwipe(W/2,H*0.75,W/2,H*0.3,true);
+    else if(action==='swipeDown')ok=PersonalAssistant.remoteSwipe(W/2,H*0.3,W/2,H*0.75,true);
+  }catch(e){}
+  add(ok?'✅ রিমোট action হয়ে গেছে ভাই।':'⚠️ Action হলো না ভাই — Accessibility চালু আছে কিনা দেখো।',false);
+  setTimeout(refreshRemoteStatus,600);
+}
+// ---- Video Studio ----
+let vidJobId=null,vidScriptData=null;
+async function videoScript(){
+  const topic=v('vidTopic');if(!topic){add('আগে ভিডিওর topic লেখো ভাই।',false);return}
+  document.getElementById('vidStatus').textContent='✍️ AI স্ক্রিপ্ট বানাচ্ছে…';
+  try{
+    const d=await postJSON('/api/video/script',{topic,lang:document.getElementById('vidLang').value});
+    if(!d.ok){document.getElementById('vidStatus').textContent=d.reply||'স্ক্রিপ্ট হলো না';return}
+    vidScriptData=d.script;
+    document.getElementById('vidScript').value=d.script.scenes.map(s=>s.text).join('\n');
+    if(!v('vidTitle'))document.getElementById('vidTitle').value=d.script.title||topic;
+    document.getElementById('vidStatus').textContent='✅ স্ক্রিপ্ট ready ('+(d.script.source==='ai'?'AI':'template')+', '+d.script.scenes.length+' scene)। চাইলে বদলে 🎬 ভিডিও বানাও চাপো।';
+  }catch(e){document.getElementById('vidStatus').textContent='Server-e connect হলো না ভাই।'}
+}
+async function videoCreate(){
+  const topic=v('vidTopic');const lines=document.getElementById('vidScript').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!topic&&!lines.length){add('Topic লেখো ভাই, অথবা স্ক্রিপ্ট বানাও আগে।',false);return}
+  const script=lines.length?{title:v('vidTitle')||topic,description:(vidScriptData&&vidScriptData.description)||topic,
+    source:'user-edited',scenes:lines.map((t,i)=>({text:t,visual:(vidScriptData&&vidScriptData.scenes[i]&&vidScriptData.scenes[i].visual)||topic}))}:null;
+  document.getElementById('vidStatus').textContent='🎬 ভিডিও বানানো শুরু… scene ছবি + voiceover + MP4 render হতে ১-৩ মিনিট লাগতে পারে।';
+  document.getElementById('vidActions').style.display='none';
+  try{
+    const d=await postJSON('/api/video/create',{topic,lang:document.getElementById('vidLang').value,
+      title:v('vidTitle'),script});
+    if(!d.ok){document.getElementById('vidStatus').textContent=d.reply||'শুরু হলো না';return}
+    vidJobId=d.job_id;pollVideo();
+  }catch(e){document.getElementById('vidStatus').textContent='Server-e connect হলো না ভাই।'}
+}
+function pollVideo(){
+  const timer=setInterval(async()=>{
+    try{
+      const d=await (await fetch('/api/video/job/'+vidJobId)).json();
+      if(!d.ok){clearInterval(timer);return}
+      const j=d.job;
+      document.getElementById('vidBarFill').style.width=(j.progress||0)+'%';
+      document.getElementById('vidStatus').textContent=(j.stage||j.status)+' ('+(j.progress||0)+'%)';
+      if(j.status==='done'){
+        clearInterval(timer);
+        const pv=document.getElementById('videoPreview');
+        pv.src=d.preview_url;pv.style.display='block';
+        document.getElementById('vidActions').style.display='block';
+        document.getElementById('vidStatus').textContent='✅ ভিডিও ready! ছবি: '+(j.image_source==='ai-image'?'AI image':'gradient scene')+', voice: '+(j.voice==='gTTS'?'voiceover আছে':'silent (TTS পাওয়া যায়নি)')+', size: '+Math.round((j.size||0)/1024)+' KB';
+        add('🎬 ভিডিও ready ভাই! Video Studio-তে preview দেখো, Download বা YouTube আপলোড (permission-এ) করতে পারো।',false);
+      }else if(j.status==='failed'){
+        clearInterval(timer);
+        document.getElementById('vidStatus').textContent='❌ ভিডিও হলো না: '+(j.error||'unknown');
+      }
+    }catch(e){clearInterval(timer)}
+  },3000);
+}
+function videoDownload(){if(vidJobId)window.open('/api/video/file/'+vidJobId+'?dl=1','_blank')}
+async function videoYouTube(){
+  if(!vidJobId){add('আগে ভিডিও বানাও ভাই।',false);return}
+  try{
+    const d=await postJSON('/api/video/youtube-prepare',{job_id:vidJobId,title:v('vidTitle'),
+      description:(vidScriptData&&vidScriptData.description)||v('vidTopic'),privacy:'unlisted'});
+    document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');refreshCloseBtn();
+    add(d.reply||'Problem hoise',false,d.action);
+  }catch(e){add('Server-e connect হলো না ভাই।',false)}
+}
 </script>
 </body>
 </html>

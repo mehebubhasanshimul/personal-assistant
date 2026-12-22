@@ -161,3 +161,24 @@
 - টুলস-এ Facebook/Instagram/YouTube/GitHub/Screen/Test & Fix/Repo List/Wake-Ping,
   সেটিংস-এ Check Update/Wake-Ping/Speaker/Version/Chat Clear।
 - চ্যাট লেখার জায়গা navigation-এর উপরে থাকে, আটকায় না।
+
+## v3.2.0 ব্যাকগ্রাউন্ড + রিমোট + Video Studio + ফাস্ট রিপ্লাই
+- **ব্যাকগ্রাউন্ড সার্ভিস (Kotlin Foreground Service, Android 11-14):** সেটিংসে
+  "🌙 ব্যাকগ্রাউন্ড সার্ভিস চালু/বন্ধ" চাপলে উপরে দৃশ্যমান notification থাকবে
+  (⏹ Stop সহ), প্রতি ১০ মিনিটে ping + আপডেট চেক হবে, coroutine-এ চলবে।
+  HyperOS-এ Battery → No restrictions + Autostart ON না করলে ফোন মেরে ফেলতে পারে
+  (সেটিংসে দুটো বাটনই আছে)। লুকানো কিছু না — notification সবসময় দেখা যাবে।
+- **রিমোট কন্ট্রোল (Kotlin Accessibility Service):** Tools → 🕹️ Remote → ধাপ মেনে
+  Android Settings → Accessibility → Installed apps → Personal Assistant Remote চালু করো।
+  প্রতিটা tap/swipe/back/home-এর আগে অ্যাপে Haa চাপলেই কেবল কাজ হবে।
+  স্ক্রিনের লেখা/password/OTP পড়া বা পাঠানো হয় না (canRetrieveWindowContent=false)।
+  বন্ধ করতে একই Settings থেকে অফ করো। শুধু নিজের ফোনের জন্য।
+- **🎬 Video Studio:** Tools → Video Studio → topic দাও → AI স্ক্রিপ্ট (বাংলা/English) →
+  🎬 ভিডিও বানাও। Scene ছবি free AI image endpoint থেকে (না পেলে gradient scene),
+  voiceover gTTS (না পেলে silent), 720p MP4 সার্ভারে render হবে। Preview/Download,
+  তারপর চাইলে YouTube আপলোড — আপলোডের আগে preview + Haa/Na permission।
+  Render free-তে render-এ ১-৩ মিনিট লাগতে পারে, সার্ভার ঘুমন্ত থাকলে আগে Wake/Ping।
+- **ফাস্ট রিপ্লাই:** ছোট প্রশ্নে lite model আগে, typing indicator, ছোট উত্তরের cache।
+- **ভাষা:** সেটিংসে 🇧🇩 বাংলা / 🇬🇧 English টগল।
+- Overlay (SYSTEM_ALERT_WINDOW) দরকার হলে সেটিংসের বাটনে system settings খুলবে —
+  তুমি নিজে Allow না দিলে কিছু হবে না।

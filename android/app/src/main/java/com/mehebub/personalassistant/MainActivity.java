@@ -17,6 +17,8 @@ import android.os.Build;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.os.Environment;
+import android.provider.Settings;
+import android.net.Uri;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -102,6 +104,105 @@ public class MainActivity extends Activity {
                 MediaProjectionManager mpm = (MediaProjectionManager)
                         getSystemService(MEDIA_PROJECTION_SERVICE);
                 startActivityForResult(mpm.createScreenCaptureIntent(), SCREEN_REQ);
+            });
+        }
+
+        // ---- v3.2 Background service (visible notification + Stop) ----
+        @JavascriptInterface public void startBackground() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1003);
+                }
+                BackgroundService.start(MainActivity.this);
+            });
+        }
+        @JavascriptInterface public void stopBackground() { BackgroundService.stop(MainActivity.this); }
+        @JavascriptInterface public boolean isBackgroundRunning() { return BackgroundService.getRunning(); }
+
+        // ---- v3.2 Remote control (Accessibility, Haa-confirmed only) ----
+        @JavascriptInterface public boolean accessibilityEnabled() {
+            return RemoteAccessibilityService.isEnabled(MainActivity.this);
+        }
+        @JavascriptInterface public void openAccessibilitySettings() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+                catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+            });
+        }
+        @JavascriptInterface public String remoteStatus() {
+            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            if (svc == null) return "off";
+            return "on:" + RemoteAccessibilityService.getLastPackage();
+        }
+        // confirmed=true only after user taps Haa in the app for THIS action.
+        @JavascriptInterface public boolean remoteTap(float x, float y, boolean confirmed) {
+            if (!confirmed) return false;
+            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            return svc != null && svc.tap(x, y);
+        }
+        @JavascriptInterface public boolean remoteSwipe(float x1, float y1, float x2, float y2, boolean confirmed) {
+            if (!confirmed) return false;
+            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            return svc != null && svc.swipe(x1, y1, x2, y2);
+        }
+        @JavascriptInterface public boolean remoteBack(boolean confirmed) {
+            if (!confirmed) return false;
+            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            return svc != null && svc.back();
+        }
+        @JavascriptInterface public boolean remoteHome(boolean confirmed) {
+            if (!confirmed) return false;
+            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            return svc != null && svc.home();
+        }
+        @JavascriptInterface public boolean remoteRecents(boolean confirmed) {
+            if (!confirmed) return false;
+            RemoteAccessibilityService svc = RemoteAccessibilityService.getInstance();
+            return svc != null && svc.recents();
+        }
+        @JavascriptInterface public int[] screenSize() {
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            return new int[]{dm.widthPixels, dm.heightPixels};
+        }
+
+        // ---- Permission helpers (user taps in system settings) ----
+        @JavascriptInterface public boolean overlayGranted() {
+            return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(MainActivity.this);
+        }
+        @JavascriptInterface public void openOverlaySettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+            });
+        }
+        @JavascriptInterface public void openBatterySettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
+                    catch (Exception e2) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+                }
+            });
+        }
+        @JavascriptInterface public void openAutostartSettings() {
+            // HyperOS/MIUI autostart screen; fallback to app settings.
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent();
+                    i.setComponent(new android.content.ComponentName(
+                        "com.miui.securitycenter",
+                        "com.miui.permcenter.autostart.AutoStartManagementActivity"));
+                    startActivity(i);
+                } catch (Exception e) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + getPackageName())));
+                    } catch (Exception e2) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+                }
             });
         }
         @JavascriptInterface public void captureNow() { ScreenCaptureService.captureNow(); }

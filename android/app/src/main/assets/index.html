@@ -219,7 +219,7 @@ h1{background:linear-gradient(90deg,#a5f3fc,#e879f9,#facc15);-webkit-background-
 .step b{color:#a5f3fc}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 
-/* ===== v3.2.7 GIF background + avatar ===== */
+/* ===== v3.2.8 GIF background + avatar ===== */
 #chatbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #chatbg img{width:100%;height:100%;object-fit:cover;opacity:.34;filter:saturate(1.15)}
 #chatbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,20,.72),rgba(5,9,20,.88))}
@@ -231,9 +231,13 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 .gifgrid button.on{border-color:var(--cyan);color:#a5f3fc;box-shadow:0 0 14px rgba(34,211,238,.45)}
 .mini img,.miniavatar-img{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle}
 #miniAvatar img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #22d3ee;box-shadow:0 0 18px rgba(34,211,238,.6)}
+
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-16px);z-index:9999;max-width:88vw;background:rgba(8,30,48,.96);color:#eaffff;border:1px solid #22d3ee;border-radius:16px;padding:12px 18px;font-size:15px;line-height:1.45;text-align:center;box-shadow:0 8px 32px rgba(0,200,255,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
+<div id="toast" role="status"></div>
 <div id="splash"><div class="slogo"><svg viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs>
 <circle cx="54" cy="54" r="50" fill="#0b1030"/><circle cx="54" cy="54" r="47" fill="none" stroke="url(#lg1)" stroke-width="3" stroke-dasharray="7 6"/>
 <path d="M54 26 Q40 16 31 27 Q20 31 24 43 Q15 52 23 61 Q19 74 32 76 Q38 88 54 82Z" fill="url(#lg1)" opacity=".95"/>
@@ -241,7 +245,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.7</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.2.8</p><div class="loadbar"><i></i></div></div>
 <div id="chatbg" aria-hidden="true"><img id="chatbgImg" alt=""></div>
 <div id="app">
 <div id="scroll">
@@ -327,7 +331,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.7</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.2.8</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -441,7 +445,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
   <div class="sheet" id="settingsSheet"><h3>⚙️ সেটিংস / আপডেট</h3>
     <button class="go" onclick="checkUpdate(true)">⬇️ Check Update (নতুন version আছে কিনা)</button>
     <button class="go" style="background:#155e75;color:#e0f7ff" onclick="wakePing(true)">📶 Wake / Ping (সার্ভার জাগাও)</button>
-    <button class="go" style="background:#3b4a54;color:#fff" onclick="toggleSpeaker();add('Speaker '+(window.speakerOn?'চালু':'বন্ধ')+' করলাম ভাই।',false)">🔊 Speaker চালু/বন্ধ</button>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="toggleSpeaker();toast('Speaker '+(window.speakerOn?'চালু':'বন্ধ')+' করলাম ভাই।')">🔊 Speaker চালু/বন্ধ</button>
     <button class="go" style="background:#3b4a54;color:#fff" onclick="showVersion()">ℹ️ Version দেখো</button>
     <button class="go" style="background:#7a2e2e;color:#fff" onclick="clearHistory()">🗑️ Chat Clear</button>
     <div class="langrow"><button id="langBn" onclick="setLang('bn')">🇧🇩 বাংলা</button>
@@ -570,7 +574,7 @@ async function waitBridge(ms){
   }
   return window.PersonalAssistant||null;
 }
-// ===== v3.2.7 anti-sleep ping =====
+// ===== v3.2.8 anti-sleep ping =====
 // Render free tier sleeps when the app stays closed long. While the app is
 // open/foreground we ping on open + every 10 minutes, and before every chat
 // text. Hidden/background: interval skips (battery). First open after a long
@@ -630,9 +634,9 @@ async function wakeServer(maxWaitMs){
   return false;
 }
 async function wakePing(manual){
-  if(manual)add('📶 সার্ভারে ping দিচ্ছি ভাই…',false);
+  if(manual)toast('📶 সার্ভারে ping দিচ্ছি ভাই…');
   const ok=await wakeServer(65000);
-  if(manual)add(ok?'✅ সার্ভার জাগা আছে ভাই। শেষ ping '+pingTimeText()+(lastPingMs!==null?' ('+lastPingMs+'ms)':'')+'। অ্যাপ খোলা থাকলে প্রতি ১০ মিনিটে অটো ping যাবে।'
+  if(manual)toast(ok?'✅ সার্ভার জাগা আছে ভাই। শেষ ping '+pingTimeText()+(lastPingMs!==null?' ('+lastPingMs+'ms)':'')+'। অ্যাপ খোলা থাকলে প্রতি ১০ মিনিটে অটো ping যাবে।'
                   :'🔴 সার্ভার এখনো জাগলো না ভাই। Internet দেখে আবার Wake/Ping চাপো।',false);
   if(ok)flushUnsent();
   return ok;
@@ -651,8 +655,8 @@ function renderMemory(){const el=document.getElementById('memoryList');if(!el)re
     const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{memoryFacts.splice(i,1);saveMemory()};
     r.append(sp,x);el.appendChild(r)})}
 function addMemoryFact(){const i=document.getElementById('memoryInput');const t=i.value.trim();if(!t)return;
-  memoryFacts.push(t);i.value='';saveMemory();add('মনে রাখলাম ভাই: '+t,false)}
-function clearMemory(){memoryFacts=[];saveMemory();add('সব memory মুছে দিলাম ভাই।',false)}
+  memoryFacts.push(t);i.value='';saveMemory();toast('মনে রাখলাম ভাই: '+t)}
+function clearMemory(){memoryFacts=[];saveMemory();toast('সব memory মুছে দিলাম ভাই।')}
 function extractMemory(text){
   const m=text.match(/(?:মনে রাখো|মনে রেখো|remember)[:,\s]+(.+)/i)||text.match(/(আমার নাম\s+\S+)/)||text.match(/(আমি\s+[^।.!?]{3,60}?(?:থাকি|করি|পড়ি|চাই))/);
   if(m){const fact=m[1].trim().slice(0,160);
@@ -677,6 +681,8 @@ function bubble(text,me,action){
   }
   row.appendChild(b);chatEl.appendChild(row);chatEl.scrollTop=chatEl.scrollHeight;return row;
 }
+let _toastTimer=null;
+function toast(text){const el=document.getElementById('toast');if(!el)return;el.textContent=String(text);el.classList.add('show');clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>el.classList.remove('show'),2000)}
 function add(text,me,action){history.push({role:me?'user':'assistant',text});save();bubble(text,me,action);setTranscript(text,me);if(!me&&window.speakerOn)speakText(text)}
 history.forEach(h=>bubble(h.text,h.role==='user'));
 if(!history.length){const w='আসসালামু আলাইকুম ভাই! আমি তোমার Personal Assistant। বাংলা/English-এ চ্যাট করো, কোড, কবিতা, কৃষি পরামর্শ — সব হবে। Facebook পোস্ট, YouTube আপলোড, GitHub কাজও করতে পারি, কিন্তু প্রত্যেক কাজের আগে permission চাইবো: Haa / Na?';history.push({role:'assistant',text:w});save();bubble(w,false);setTranscript(w,false)}else{const lastA=[...history].reverse().find(h=>h.role==='assistant');const lastU=[...history].reverse().find(h=>h.role==='user');if(lastA)setTranscript(lastA.text,false);if(lastU)setTranscript(lastU.text,true)}
@@ -723,7 +729,7 @@ function sendMsg(text){
     if(waitRow)waitRow.remove();
     if(!awake){
       unsentQueue.push(text);
-      add('🔴 সার্ভার এখনো ঘুমন্ত ভাই, তবে মেসেজটা হারায় নাই — queue-তে রাখলাম। Wake/Ping চাপলেই অটো পাঠিয়ে দেবো।',false);
+      toast('🔴 সার্ভার এখনো ঘুমন্ত ভাই, তবে মেসেজটা হারায় নাই — queue-তে রাখলাম। Wake/Ping চাপলেই অটো পাঠিয়ে দেবো।');
       return;
     }
     if(!(await doSendChat(text))){
@@ -732,7 +738,7 @@ function sendMsg(text){
       if(waitRow2)waitRow2.remove();
       if(!awake2||!(await doSendChat(text))){
         unsentQueue.push(text);
-        add('🔴 পাঠাতে গিয়ে server connect হলো না ভাই। মেসেজ queue-তে আছে, Wake/Ping চাপলেই অটো যাবে।',false);
+        toast('🔴 পাঠাতে গিয়ে server connect হলো না ভাই। মেসেজ queue-তে আছে, Wake/Ping চাপলেই অটো যাবে।');
       }
     }
   };
@@ -747,7 +753,7 @@ document.getElementById('msg').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('composer').requestSubmit()}
 });
 function quick(t){sendMsg(t)}
-function clearHistory(){history=[];save();chatEl.innerHTML='';add('Chat clear kore dilam bhai.',false)}
+function clearHistory(){history=[];save();chatEl.innerHTML='';toast('Chat clear kore dilam bhai.')}
 function refreshCloseBtn(){
   const any=[...document.querySelectorAll('.sheet')].some(s=>s.style.display==='block');
   document.getElementById('closePanelsBtn').style.display=any?'block':'none';
@@ -805,20 +811,20 @@ async function prepareAction(type,payload){
   try{
     const d=await postJSON('/api/action/prepare',{type,payload});
     add(d.reply||'Problem hoise',false,d.action);
-  }catch(e){add('Server-e connect hoilo na bhai.',false)}
+  }catch(e){toast('Server-e connect hoilo na bhai.')}
 }
 async function prepareYouTube(){
   const f=document.getElementById('ytFile').files[0];
-  if(!f){add('Age video file select koro bhai.',false);return}
+  if(!f){toast('Age video file select koro bhai.');return}
   const fd=new FormData();fd.append('video',f);
   fd.append('title',v('ytTitle'));fd.append('description',v('ytDesc'));
   fd.append('privacy',document.getElementById('ytPrivacy').value);
   document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');refreshCloseBtn();
-  add('Video pathacchi preview-r jonno…',true);
+  toast('Video pathacchi preview-r jonno…');
   try{
     const r=await fetch(API_BASE+'/api/youtube/prepare',{method:'POST',body:fd});
     const d=await r.json();add(d.reply||'Problem hoise',false,d.action);
-  }catch(e){add('Upload preview hoilo na bhai, server check koro.',false)}
+  }catch(e){toast('Upload preview hoilo na bhai, server check koro.')}
 }
 async function confirmAction(id,answer){
   add(answer,true);
@@ -826,7 +832,7 @@ async function confirmAction(id,answer){
     const d=await postJSON('/api/action/confirm',{id,answer});
     add(d.reply||'',false);
     if(d.action&&d.action.type==='youtube_upload'&&answer==='Haa')pollProgress(id);
-  }catch(e){add('Server-e connect hoilo na bhai.',false)}
+  }catch(e){toast('Server-e connect hoilo na bhai.')}
 }
 async function pollProgress(id){
   const wrap=document.getElementById('progressWrap');wrap.style.display='block';
@@ -838,7 +844,7 @@ async function pollProgress(id){
       document.getElementById('pct').textContent=(a.progress||0)+'%';
       if(a.status==='done'||a.status==='failed'){
         clearInterval(timer);
-        add(a.result?(a.result.message||('Problem: '+a.result.error)):'Upload shesh',false);
+        toast(a.result?(a.result.message||('Problem: '+a.result.error)):'Upload shesh');
         setTimeout(()=>wrap.style.display='none',2500);
       }
     }catch(e){clearInterval(timer)}
@@ -852,16 +858,16 @@ function showScreenPreview(){
   if(screenImage){img.src='data:'+screenMime+';base64,'+screenImage;img.style.display='block'}
 }
 window.onScreenCapture=function(b64,mime){screenImage=b64;screenMime=mime||'image/jpeg';
-  showScreenPreview();add('Screenshot peyechi bhai. Ekhon Analyze chap dao, dekhe step bole dicchi.',false)};
-window.onScreenCaptureStopped=function(){add('Screen share bondho kore dilam bhai.',false)};
-window.onScreenCaptureError=function(m){add('Screen capture problem: '+m,false)};
+  showScreenPreview();toast('Screenshot peyechi bhai. Ekhon Analyze chap dao, dekhe step bole dicchi.')};
+window.onScreenCaptureStopped=function(){toast('Screen share bondho kore dilam bhai.')};
+window.onScreenCaptureError=function(m){toast('Screen capture problem: '+m)};
 function startScreen(){
   if(window.PersonalAssistant&&PersonalAssistant.startScreenCapture){PersonalAssistant.startScreenCapture()}
-  else add('Browser-e screen share nai bhai, screenshot file select koro. Android app-e permission dialog asbe.',false);
+  else toast('Browser-e screen share nai bhai, screenshot file select koro. Android app-e permission dialog asbe.');
 }
 function captureAgain(){
   if(window.PersonalAssistant&&PersonalAssistant.captureNow){PersonalAssistant.captureNow()}
-  else add('Age Screen Share Shuru koro bhai.',false);
+  else toast('Age Screen Share Shuru koro bhai.');
 }
 function stopScreen(){
   if(window.PersonalAssistant&&PersonalAssistant.stopScreenCapture){PersonalAssistant.stopScreenCapture()}
@@ -875,14 +881,14 @@ function screenFromFile(input){
 }
 async function analyzeScreen(mode){
   mode=mode||'guide';
-  if(!screenImage){add('Age screenshot nao bhai — Screen Share চালু করে screenshot নাও, তারপর Analyze চাপো।',false);return}
-  add(mode==='qutex'?'📈 Qutex chart analyze korte pathacchi…':'Screen analyze korte pathacchi…',true);
+  if(!screenImage){toast('Age screenshot nao bhai — Screen Share চালু করে screenshot নাও, তারপর Analyze চাপো।');return}
+  toast(mode==='qutex'?'📈 Qutex chart analyze korte pathacchi…':'Screen analyze korte pathacchi…');
   try{
     const q=v('screenQ')||(mode==='qutex'?'শুধু বলো: আপ ধরো না ডাউন ধরো, কত মিনিট। বেশি কথা বলবে না।'
       :'স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: সমস্যা কী, কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে।');
     const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,mode:mode,question:q});
     add(d.reply||'সমস্যা হয়েছে। আবার চেষ্টা করো।',false);if(d.voice_reply||d.reply)speakText(d.voice_reply||d.reply);
-  }catch(e){add('Server-e connect hoilo na bhai.',false)}
+  }catch(e){toast('Server-e connect hoilo na bhai.')}
 }
 // ---- v2 Test & Fix ----
 function showFix(text){const el=document.getElementById('fixResult');
@@ -917,18 +923,18 @@ async function runAnalyze(){
     showFix(out);
     lastFixId=d.fix_id||null;
     document.getElementById('fixActions').style.display=lastFixId?'block':'none';
-    add('Test & Fix result ready bhai, sheet-e dekho. '+(d.ask||''),false);
+    toast('Test & Fix result ready bhai, sheet-e dekho. '+(d.ask||''));
   }catch(e){showFix('Server-e connect hoilo na')}
 }
 function downloadFix(){if(lastFixId)window.open(API_BASE+'/api/testfix/download/'+lastFixId,'_blank')}
 async function applyFixGithub(){
-  if(!lastFixId){add('Age AI Analyze kore fix banao bhai.',false);return}
-  if(!v('fixRepo')||!v('fixPath')){add('GitHub repo ar file path dao bhai.',false);return}
+  if(!lastFixId){toast('Age AI Analyze kore fix banao bhai.');return}
+  if(!v('fixRepo')||!v('fixPath')){toast('GitHub repo ar file path dao bhai.');return}
   document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');refreshCloseBtn();
   try{
     const d=await postJSON('/api/testfix/apply-github',{fix_id:lastFixId,repo:v('fixRepo'),path:v('fixPath')});
     add(d.reply||'Problem hoise',false,d.action);
-  }catch(e){add('Server-e connect hoilo na bhai.',false)}
+  }catch(e){toast('Server-e connect hoilo na bhai.')}
 }
 
 renderServerStatus();
@@ -1027,7 +1033,7 @@ function renderAvatar(){
   document.getElementById('soulState').textContent=gender==='girl'?'বোন':'ভাই';
 }
 function setGender(g){gender=g;localStorage.setItem('pa_gender',g);renderAvatar();
-  add(g==='girl'?'ঠিক আছে ভাই, এখন থেকে বোনের গলায় কথা বলবো।':'ঠিক আছে ভাই, ভাইয়ের গলায় কথা বলবো।',false)}
+  toast(g==='girl'?'ঠিক আছে ভাই, এখন থেকে বোনের গলায় কথা বলবো।':'ঠিক আছে ভাই, ভাইয়ের গলায় কথা বলবো।')}
 function setTranscript(text,me){
   const el=document.getElementById(me?'trUser':'trAssistant');
   if(el)el.textContent=String(text).slice(0,150);
@@ -1047,7 +1053,7 @@ function speakText(text){
 let recog=null,listening=false;
 function toggleVoice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){add('এই ব্রাউজার/WebView-তে voice recognition নাই ভাই, টাইপ করে বলো।',false);return}
+  if(!SR){toast('এই ব্রাউজার/WebView-তে voice recognition নাই ভাই, টাইপ করে বলো।');return}
   if(listening){recog.stop();return}
   recog=new SR();recog.lang='bn-BD';recog.interimResults=true;
   recog.onstart=()=>{listening=true;document.getElementById('voiceBtn').textContent='🔴 শুনতেছি… থামাতে চাপ দাও';document.getElementById('bigAvatar').classList.add('listening')};
@@ -1057,7 +1063,7 @@ function toggleVoice(){
     setTranscript(final||interim,true);
     if(final.trim())sendMsg(final.trim());
   };
-  recog.onerror=e=>add('Voice শোনা গেল না ভাই ('+e.error+'), আবার চেষ্টা করো বা টাইপ করো।',false);
+  recog.onerror=e=>toast('Voice শোনা গেল না ভাই ('+e.error+'), আবার চেষ্টা করো বা টাইপ করো।');
   recog.onend=()=>{listening=false;document.getElementById('voiceBtn').textContent='🎤 কথা বলতে চাপ দিন';document.getElementById('bigAvatar').classList.remove('listening')};
   recog.start();
 }
@@ -1089,7 +1095,7 @@ async function startCamera(){
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
     document.getElementById('camVideo').srcObject=camStream;
     panel.scrollIntoView({behavior:'smooth'});
-  }catch(e){add('Camera চালু হলো না ভাই — permission Allow দাও, তারপর আবার LIVE CAMERA চাপো।',false)}
+  }catch(e){toast('Camera চালু হলো না ভাই — permission Allow দাও, তারপর আবার LIVE CAMERA চাপো।')}
 }
 function flipCamera(){facing=facing==='user'?'environment':'user';
   document.getElementById('frontBtn').textContent=facing==='user'?'⟳ FRONT':'⟳ BACK';startCamera()}
@@ -1101,12 +1107,12 @@ function stopCamera(keepPanel){
 function pillMemory(){renderMemory();toggleSheet('memorySheet')}
 function pillChat(){document.getElementById('msg').focus();
   document.getElementById('composer').scrollIntoView({behavior:'smooth'})}
-function pillSoul(){add('Soul: আমি তোমার '+(gender==='girl'?'বোনের':'ভাইয়ের')+' মতো বন্ধু। উপরে ছেলে/মেয়ে বদলালে গলার pitch বদলাবে। Password/OTP কখনো চাইবো না, কাজের আগে Haa/Na permission চাইবো।',false)}
+function pillSoul(){toast('Soul: আমি তোমার '+(gender==='girl'?'বোনের':'ভাইয়ের')+' মতো বন্ধু। উপরে ছেলে/মেয়ে বদলালে গলার pitch বদলাবে। Password/OTP কখনো চাইবো না, কাজের আগে Haa/Na permission চাইবো।')}
 function pillSettings(){navGo('settings')}
 // ===== in-app update ===== (APP_VERSION defined with ping system above)
 function verCmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
   for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1}return 0}
-function showVersion(){add('Personal Assistant v'+APP_VERSION+' চলতেছে ভাই। আপডেট দেখতে Check Update চাপো।',false)}
+function showVersion(){toast('Personal Assistant v'+APP_VERSION+' চলতেছে ভাই। আপডেট দেখতে Check Update চাপো।')}
 function closeUpdate(){document.getElementById('updateModal').style.display='none';
   localStorage.setItem('pa_update_later',Date.now())}
 async function checkUpdate(manual){
@@ -1120,11 +1126,11 @@ async function checkUpdate(manual){
         else window.open(d.apk_url,'_blank');};
       document.getElementById('updateModal').style.display='flex';
       if(localStorage.getItem('pa_auto_update')==='1'){
-        add('⬇️ নতুন v'+d.version+' নিজে download করতেছি ভাই — শেষ হলে notification থেকে Install confirm করো।',false);
+        toast('⬇️ নতুন v'+d.version+' নিজে download করতেছি ভাই — শেষ হলে notification থেকে Install confirm করো।');
         document.getElementById('updateDownload').click();
       }
-    }else if(manual)add('ভাই, তুমি latest version v'+APP_VERSION+'-এই আছো। আপডেট নাই।',false);
-  }catch(e){if(manual)add('আপডেট চেক হলো না ভাই, internet/backend দেখো।',false)}
+    }else if(manual)toast('ভাই, তুমি latest version v'+APP_VERSION+'-এই আছো। আপডেট নাই।');
+  }catch(e){if(manual)toast('আপডেট চেক হলো না ভাই, internet/backend দেখো।')}
 }
 setTimeout(()=>{const later=+localStorage.getItem('pa_update_later')||0;
   if(Date.now()-later>6*3600*1000)checkUpdate(false)},2500);
@@ -1143,7 +1149,7 @@ async function loadHeadlines(manual){
       src.textContent='সূত্র: '+(d.source||'RSS');el.appendChild(src);
       const t=document.getElementById('headlineTime');
       if(t)t.textContent='🕐 '+new Date().toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit'});
-      if(manual)add('খবর আপডেট করলাম ভাই, উপরে TODAY HEADLINES-এ দেখো।',false);
+      if(manual)toast('খবর আপডেট করলাম ভাই, উপরে TODAY HEADLINES-এ দেখো।');
     }else el.textContent=d.note||'Headline এখন পাওয়া যাচ্ছে না।';
   }catch(e){el.textContent='Headline load হলো না।'}
 }
@@ -1179,28 +1185,28 @@ document.getElementById('girlMini').innerHTML='<img alt="" src="'+GIRL_IMG+'">';
 // ===== v3.2 language / background / remote / video studio =====
 let paLang=localStorage.getItem('pa_lang')||'bn';
 function setLang(l){paLang=l;localStorage.setItem('pa_lang',l);renderLang();
-  add(l==='en'?'Language set to English. Ask me anything!':'ভাষা বাংলা করা হলো ভাই। এবার বলো!',false)}
+  toast(l==='en'?'Language set to English. Ask me anything!':'ভাষা বাংলা করা হলো ভাই। এবার বলো!')}
 function renderLang(){const b=document.getElementById('langBn'),e=document.getElementById('langEn');
   if(b)b.classList.toggle('on',paLang==='bn');if(e)e.classList.toggle('on',paLang==='en')}
 renderLang();
 async function bridgeCall(fn){
   const b=await waitBridge(3000);
   if(b&&typeof b[fn]==='function'){b[fn]();return true}
-  if(IS_ANDROID_APP||b)add('ভাই, তুমি অ্যাপেই আছো কিন্তু এই APK-টা পুরনো — নতুন আপডেট Download করে লাগাও, তাহলেই এই ফিচার চলবে। সেটিংস → Check Update চাপো।',false);
-  else add('এই ফিচারটা Android অ্যাপে কাজ করবে ভাই, browser-এ না।',false);
+  if(IS_ANDROID_APP||b)toast('ভাই, তুমি অ্যাপেই আছো কিন্তু এই APK-টা পুরনো — নতুন আপডেট Download করে লাগাও, তাহলেই এই ফিচার চলবে। সেটিংস → Check Update চাপো।');
+  else toast('এই ফিচারটা Android অ্যাপে কাজ করবে ভাই, browser-এ না।');
   return false}
 function toggleBackground(){
   if(!window.PersonalAssistant||!PersonalAssistant.startBackground){
-    add(IS_ANDROID_APP?'ভাই, APK পুরনো — Check Update দিয়ে নতুন APK লাগাও।':'ব্যাকগ্রাউন্ড সার্ভিস Android অ্যাপে কাজ করবে ভাই।',false);return}
+    toast(IS_ANDROID_APP?'ভাই, APK পুরনো — Check Update দিয়ে নতুন APK লাগাও।':'ব্যাকগ্রাউন্ড সার্ভিস Android অ্যাপে কাজ করবে ভাই।');return}
   try{
     if(PersonalAssistant.isBackgroundRunning()){
       PersonalAssistant.stopBackground();localStorage.setItem('pa_bg','off');
-      add('ব্যাকগ্রাউন্ড সার্ভিস বন্ধ করলাম ভাই।',false);
+      toast('ব্যাকগ্রাউন্ড সার্ভিস বন্ধ করলাম ভাই।');
     }else{
       PersonalAssistant.startBackground();localStorage.setItem('pa_bg','on');
-      add('ব্যাকগ্রাউন্ড সার্ভিস চালু ভাই — উপরে notification দেখবে, ⏹ Stop চাপলেই বন্ধ। প্রতি ১০ মিনিটে ping + আপডেট চেক হবে। HyperOS-এ Battery No restrictions + Autostart ON করে রাখো।',false);
+      toast('ব্যাকগ্রাউন্ড সার্ভিস চালু ভাই — উপরে notification দেখবে, ⏹ Stop চাপলেই বন্ধ। প্রতি ১০ মিনিটে ping + আপডেট চেক হবে। HyperOS-এ Battery No restrictions + Autostart ON করে রাখো।');
     }
-  }catch(e){add('ব্যাকগ্রাউন্ড চালু হলো না ভাই: '+e,false)}
+  }catch(e){toast('ব্যাকগ্রাউন্ড চালু হলো না ভাই: '+e)}
 }
 // restore background if user had it on (visible notification returns)
 if(localStorage.getItem('pa_bg')==='on'&&window.PersonalAssistant&&PersonalAssistant.startBackground){
@@ -1220,9 +1226,9 @@ function refreshRemoteStatus(){
 }
 function remoteConfirm(action){
   if(!window.PersonalAssistant||!PersonalAssistant.accessibilityEnabled){
-    add(IS_ANDROID_APP?'ভাই, APK পুরনো — Check Update দিয়ে নতুন APK লাগাও।':'রিমোট Android অ্যাপে কাজ করবে ভাই।',false);return}
+    toast(IS_ANDROID_APP?'ভাই, APK পুরনো — Check Update দিয়ে নতুন APK লাগাও।':'রিমোট Android অ্যাপে কাজ করবে ভাই।');return}
   if(!PersonalAssistant.accessibilityEnabled()){
-    add('আগে Accessibility সেটিংস থেকে Personal Assistant Remote চালু করো ভাই।',false);
+    toast('আগে Accessibility সেটিংস থেকে Personal Assistant Remote চালু করো ভাই।');
     refreshRemoteStatus();return}
   const names={back:'◀ Back',home:'🏠 Home',recents:'▦ Recents',swipeUp:'⬆ Swipe Up',swipeDown:'⬇ Swipe Down',tapCenter:'👆 মাঝখানে Tap'};
   // Haa/Na permission bubble for THIS action only
@@ -1231,7 +1237,7 @@ function remoteConfirm(action){
   const y=document.createElement('button');y.className='yes';y.textContent='✅ Haa, koro';
   const n=document.createElement('button');n.className='no';n.textContent='❌ Na';
   y.onclick=()=>{p.remove();add('Haa',true);runRemote(action)};
-  n.onclick=()=>{p.remove();add('Na — রিমোট action cancel করলাম ভাই।',false)};
+  n.onclick=()=>{p.remove();toast('Na — রিমোট action cancel করলাম ভাই।')};
   p.append(y,n);b.appendChild(p);
 }
 function runRemote(action){
@@ -1245,13 +1251,13 @@ function runRemote(action){
     else if(action==='swipeUp')ok=PersonalAssistant.remoteSwipe(W/2,H*0.75,W/2,H*0.3,true);
     else if(action==='swipeDown')ok=PersonalAssistant.remoteSwipe(W/2,H*0.3,W/2,H*0.75,true);
   }catch(e){}
-  add(ok?'✅ রিমোট action হয়ে গেছে ভাই।':'⚠️ Action হলো না ভাই — Accessibility চালু আছে কিনা দেখো।',false);
+  toast(ok?'✅ রিমোট action হয়ে গেছে ভাই।':'⚠️ Action হলো না ভাই — Accessibility চালু আছে কিনা দেখো।');
   setTimeout(refreshRemoteStatus,600);
 }
 // ---- Video Studio ----
 let vidJobId=null,vidScriptData=null;
 async function videoScript(){
-  const topic=v('vidTopic');if(!topic){add('আগে ভিডিওর topic লেখো ভাই।',false);return}
+  const topic=v('vidTopic');if(!topic){toast('আগে ভিডিওর topic লেখো ভাই।');return}
   document.getElementById('vidStatus').textContent='✍️ AI স্ক্রিপ্ট বানাচ্ছে…';
   try{
     const d=await postJSON('/api/video/script',{topic,lang:document.getElementById('vidLang').value});
@@ -1264,7 +1270,7 @@ async function videoScript(){
 }
 async function videoCreate(){
   const topic=v('vidTopic');const lines=document.getElementById('vidScript').value.split('\n').map(x=>x.trim()).filter(Boolean);
-  if(!topic&&!lines.length){add('Topic লেখো ভাই, অথবা স্ক্রিপ্ট বানাও আগে।',false);return}
+  if(!topic&&!lines.length){toast('Topic লেখো ভাই, অথবা স্ক্রিপ্ট বানাও আগে।');return}
   const script=lines.length?{title:v('vidTitle')||topic,description:(vidScriptData&&vidScriptData.description)||topic,
     source:'user-edited',scenes:lines.map((t,i)=>({text:t,visual:(vidScriptData&&vidScriptData.scenes[i]&&vidScriptData.scenes[i].visual)||topic}))}:null;
   document.getElementById('vidStatus').textContent='🎬 ভিডিও বানানো শুরু… scene ছবি + voiceover + MP4 render হতে ১-৩ মিনিট লাগতে পারে।';
@@ -1290,7 +1296,7 @@ function pollVideo(){
         pv.src=(d.preview_url&&d.preview_url.startsWith('/')?API_BASE+d.preview_url:d.preview_url);pv.style.display='block';
         document.getElementById('vidActions').style.display='block';
         document.getElementById('vidStatus').textContent='✅ ভিডিও ready! ছবি: '+(j.image_source==='ai-image'?'AI image':'gradient scene')+', voice: '+(j.voice==='gTTS'?'voiceover আছে':'silent (TTS পাওয়া যায়নি)')+', size: '+Math.round((j.size||0)/1024)+' KB';
-        add('🎬 ভিডিও ready ভাই! Video Studio-তে preview দেখো, Download বা YouTube আপলোড (permission-এ) করতে পারো।',false);
+        toast('🎬 ভিডিও ready ভাই! Video Studio-তে preview দেখো, Download বা YouTube আপলোড (permission-এ) করতে পারো।');
       }else if(j.status==='failed'){
         clearInterval(timer);
         document.getElementById('vidStatus').textContent='❌ ভিডিও হলো না: '+(j.error||'unknown');
@@ -1300,16 +1306,16 @@ function pollVideo(){
 }
 function videoDownload(){if(vidJobId)window.open(API_BASE+'/api/video/file/'+vidJobId+'?dl=1','_blank')}
 async function videoYouTube(){
-  if(!vidJobId){add('আগে ভিডিও বানাও ভাই।',false);return}
+  if(!vidJobId){toast('আগে ভিডিও বানাও ভাই।');return}
   try{
     const d=await postJSON('/api/video/youtube-prepare',{job_id:vidJobId,title:v('vidTitle'),
       description:(vidScriptData&&vidScriptData.description)||v('vidTopic'),privacy:'unlisted'});
     document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');refreshCloseBtn();
     add(d.reply||'Problem hoise',false,d.action);
-  }catch(e){add('Server-e connect হলো না ভাই।',false)}
+  }catch(e){toast('Server-e connect হলো না ভাই।')}
 }
 
-// ===== v3.2.7 tasks sheet / camera AI / overlay bubble / qutex =====
+// ===== v3.2.8 tasks sheet / camera AI / overlay bubble / qutex =====
 function addTask2(){const i=document.getElementById('taskInput2');const t=i.value.trim();if(!t)return;
   tasks.push({text:t,done:false});i.value='';saveTasks()}
 const _renderTasksOrig=renderTasks;
@@ -1329,43 +1335,43 @@ renderTasks=function(){
 renderTasks();
 async function analyzeCamera(){
   const vid=document.getElementById('camVideo');
-  if(!camStream||!vid.videoWidth){add('আগে LIVE CAMERA চালু করে permission Allow দাও ভাই, তারপর Analyze চাপো।',false);return}
+  if(!camStream||!vid.videoWidth){toast('আগে LIVE CAMERA চালু করে permission Allow দাও ভাই, তারপর Analyze চাপো।');return}
   const cv=document.createElement('canvas');
   const scale=Math.min(1,960/vid.videoWidth);
   cv.width=Math.round(vid.videoWidth*scale);cv.height=Math.round(vid.videoHeight*scale);
   cv.getContext('2d').drawImage(vid,0,0,cv.width,cv.height);
   screenImage=cv.toDataURL('image/jpeg',0.82).split(',')[1];screenMime='image/jpeg';
   showScreenPreview();
-  add('📸 ক্যামেরার ছবি নিলাম ভাই, AI দেখতেছে…',true);
+  toast('📸 ক্যামেরার ছবি নিলাম ভাই, AI দেখতেছে…');
   try{
     const d=await postJSON('/api/screen/analyze',{image_base64:screenImage,mime:screenMime,
       question:'Camera te ki dekha jacche? Bangla te bolo, problem thakle step bolo.'});
     add(d.reply||'সমস্যা হয়েছে। আবার চেষ্টা করো।',false);
     if(d.voice_reply||d.reply)speakText(d.voice_reply||d.reply);
-  }catch(e){add('Server-e connect হলো না ভাই।',false)}
+  }catch(e){toast('Server-e connect হলো না ভাই।')}
 }
 function startOverlayBubble(){
   if(!window.PersonalAssistant||!PersonalAssistant.startOverlay){
-    add(IS_ANDROID_APP?'ভাই, APK পুরনো — Check Update দিয়ে নতুন APK লাগাও।':'Floating bubble Android অ্যাপে কাজ করবে ভাই।',false);return}
+    toast(IS_ANDROID_APP?'ভাই, APK পুরনো — Check Update দিয়ে নতুন APK লাগাও।':'Floating bubble Android অ্যাপে কাজ করবে ভাই।');return}
   try{
     if(PersonalAssistant.overlayGranted&&!PersonalAssistant.overlayGranted()){
-      add('আগে Overlay permission Allow দাও ভাই — সেটিংস খুলে দিচ্ছি। Allow দিয়ে ফিরে আবার 🫧 Bubble চালু চাপো।',false);
+      toast('আগে Overlay permission Allow দাও ভাই — সেটিংস খুলে দিচ্ছি। Allow দিয়ে ফিরে আবার 🫧 Bubble চালু চাপো।');
       PersonalAssistant.openOverlaySettings();return;
     }
     if(PersonalAssistant.startScreenAndOverlay){
       PersonalAssistant.startScreenAndOverlay();
-      add('🫧 Screen Share permission Allow দাও ভাই — তারপর 🧠 AI bubble অন্য অ্যাপের উপরে থাকবে। অন্য অ্যাপে গেলেই AI নিজে লাইভ স্ক্রিন দেখে টেক্সট+ভয়েস গাইড দেবে (Analyze চাপতে হবে না, Qutex chart হলে UP/DOWN)। Bubble চাপলে Pause/Resume, Saver, Stop মেনু পাবে।',false);
+      toast('🫧 Screen Share permission Allow দাও ভাই — তারপর 🧠 AI bubble অন্য অ্যাপের উপরে থাকবে। অন্য অ্যাপে গেলেই AI নিজে লাইভ স্ক্রিন দেখে টেক্সট+ভয়েস গাইড দেবে (Analyze চাপতে হবে না, Qutex chart হলে UP/DOWN)। Bubble চাপলে Pause/Resume, Saver, Stop মেনু পাবে।');
     }else{
       PersonalAssistant.startOverlay();
-      add('🫧 Floating bubble চালু ভাই। Screen share চালু করে অন্য অ্যাপে যাও, 🧠 AI bubble চাপো।',false);
+      toast('🫧 Floating bubble চালু ভাই। Screen share চালু করে অন্য অ্যাপে যাও, 🧠 AI bubble চাপো।');
     }
-  }catch(e){add('Bubble চালু হলো না ভাই: '+e,false)}
+  }catch(e){toast('Bubble চালু হলো না ভাই: '+e)}
 }
 
-// ===== v3.2.7 GIF background picker (200w fix, avatar normal anime image) =====
+// ===== v3.2.8 GIF background picker (200w fix, avatar normal anime image) =====
 const GIF_BG_DEFAULT='Q5bXc4eLEjHYCkxPKD';
 function setGifBg(id){
-  localStorage.setItem('pa_gif_bg',id);window.onOverlayPermissionMissing=function(){add('Overlay permission এখনো Allow হয় নাই ভাই। সেটিংসে Personal Assistant → Display over other apps → Allow দাও, তারপর আবার 🫧 Bubble চালু চাপো। HyperOS-এ Battery No restrictions + Autostart ON রাখো।',false)};
+  localStorage.setItem('pa_gif_bg',id);window.onOverlayPermissionMissing=function(){toast('Overlay permission এখনো Allow হয় নাই ভাই। সেটিংসে Personal Assistant → Display over other apps → Allow দাও, তারপর আবার 🫧 Bubble চালু চাপো। HyperOS-এ Battery No restrictions + Autostart ON রাখো।')};
 function syncAutoBtns(){
   const a=localStorage.getItem('pa_auto_screen')!=='0',s=localStorage.getItem('pa_saver')==='1',u=localStorage.getItem('pa_auto_update')==='1';
   const ab=document.getElementById('autoScreenBtn'),sb=document.getElementById('saverBtn'),ub=document.getElementById('autoUpdateBtn');
@@ -1374,12 +1380,12 @@ function syncAutoBtns(){
   if(ub)ub.textContent='⬇️ Auto Update Download: '+(u?'চালু':'বন্ধ');
   if(window.PersonalAssistant&&PersonalAssistant.setAutoScreen)try{PersonalAssistant.setAutoScreen(a,s)}catch(e){}
 }
-function toggleAutoScreen(){const a=localStorage.getItem('pa_auto_screen')!=='0';localStorage.setItem('pa_auto_screen',a?'0':'1');syncAutoBtns();add('Auto Screen Voice '+(a?'বন্ধ':'চালু')+' করলাম ভাই।',false)}
-function toggleSaver(){const s=localStorage.getItem('pa_saver')==='1';localStorage.setItem('pa_saver',s?'0':'1');syncAutoBtns();add('Saver '+(s?'বন্ধ — ২৫ সেকেন্ডে স্ক্রিন দেখবে':'চালু — ৪৫ সেকেন্ডে স্ক্রিন দেখবে, battery/data বাঁচবে')+' ভাই।',false)}
-function toggleAutoUpdate(){const u=localStorage.getItem('pa_auto_update')==='1';localStorage.setItem('pa_auto_update',u?'0':'1');syncAutoBtns();add(u?'Auto Update Download বন্ধ ভাই, popup-এ জিজ্ঞেস করে download হবে।':'Auto Update Download চালু ভাই — নতুন version এলে নিজে download করে install confirm চাইবে।',false);if(!u)checkUpdate(false)}
+function toggleAutoScreen(){const a=localStorage.getItem('pa_auto_screen')!=='0';localStorage.setItem('pa_auto_screen',a?'0':'1');syncAutoBtns();toast('Auto Screen Voice '+(a?'বন্ধ':'চালু')+' করলাম ভাই।')}
+function toggleSaver(){const s=localStorage.getItem('pa_saver')==='1';localStorage.setItem('pa_saver',s?'0':'1');syncAutoBtns();toast('Saver '+(s?'বন্ধ — ২৫ সেকেন্ডে স্ক্রিন দেখবে':'চালু — ৪৫ সেকেন্ডে স্ক্রিন দেখবে, battery/data বাঁচবে')+' ভাই।')}
+function toggleAutoUpdate(){const u=localStorage.getItem('pa_auto_update')==='1';localStorage.setItem('pa_auto_update',u?'0':'1');syncAutoBtns();toast(u?'Auto Update Download বন্ধ ভাই, popup-এ জিজ্ঞেস করে download হবে।':'Auto Update Download চালু ভাই — নতুন version এলে নিজে download করে install confirm চাইবে।');if(!u)checkUpdate(false)}
 syncAutoBtns();
 applyGifBg();
-  if(id!=='off')add('🎞️ GIF background বদলে দিলাম ভাই।',false);
+  if(id!=='off')toast('🎞️ GIF background বদলে দিলাম ভাই।');
 }
 function applyGifBg(){
   const id=localStorage.getItem('pa_gif_bg')||GIF_BG_DEFAULT;
@@ -1397,7 +1403,7 @@ function applyGifBg(){
   };
   img.src='https://media.giphy.com/media/'+id+'/200w.gif';
 }
-function toggleGifAvatar(){add('ছেলে/মেয়ে avatar এখন normal anime ছবি ভাই, GIF শুধু background-এ।',false)}
+function toggleGifAvatar(){toast('ছেলে/মেয়ে avatar এখন normal anime ছবি ভাই, GIF শুধু background-এ।')}
 applyGifBg();
 </script>
 </body>

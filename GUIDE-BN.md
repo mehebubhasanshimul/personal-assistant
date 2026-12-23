@@ -243,10 +243,22 @@
 7. Roadmap-এ শেষ করা ধাপে টিক দাও, অগ্রগতি ফোনেই সেভ থাকবে।
 
 
-## Expert Candle Techniques (v3.4.1)
+## Expert Candle Techniques (v3.4.2)
 Qutex/ExpertOption লাইভ স্ক্রিনে AI এখন এই কৌশলগুলো যাচাই করে:
 liquidity sweep, fakeout, support/resistance জায়গা, breakout-এর পর retest
 (নিরাপদ entry), জায়গার গায়ে তাড়া করা ঝুঁকির entry, পরিষ্কার bullish/bearish move।
 ভয়েসে আগের মতোই শুধু "আপ ধরো, ২ মিনিট" / "ডাউন ধরো, ২ মিনিট" /
 "এখন ধরো না, অপেক্ষা করো" শোনাবে। লেখায় ছোট করে কৌশল ও entry-র ঝুঁকি থাকবে।
 কোনো সাজেশনই নিশ্চিত নয়, guarantee নাই।
+
+
+## Professional Candle Expert (v3.4.2)
+সাধারণ প্রফেশনাল কৌশল যোগ হয়েছে (কোনো বই/ডকুমেন্টের লেখা কপি নয়):
+market structure HH/HL ও LH/LL, trendline, engulfing, pin bar, doji,
+inside bar, RSI divergence, EMA crossover, ATR volatility/choppy filter,
+volume/range গতি, session ও news সতর্কতা, confirmation candle ছাড়া
+অপেক্ষা, timeframe অনুযায়ী expiry (১/২/৩/৫ মিনিট)।
+ভয়েসে শুধু "আপ ধরো, ২ মিনিট" / "ডাউন ধরো, ২ মিনিট" /
+"এখন ধরো না, অপেক্ষা করো"। লেখায় ছোট কৌশল ও ঝুঁকি থাকবে।
+কোনো সাজেশনই নিশ্চিত নয়, guarantee নাই। ছোট পরিমাণে করো,
+পরপর হারলে থামো।

@@ -45,3 +45,27 @@ assert voice in ("আপ ধরো, ১ মিনিট।","আপ ধরো, �
                  "এখন ধরো না, অপেক্ষা করো।")
 assert "কৌশল:" in reply and "নিশ্চিত নয়" in reply
 print("ALL PASS")
+
+# v3.4.2 professional techniques (general concepts, synthetic data only)
+from candle_engine import market_structure, trendline_bias, session_quality
+from datetime import datetime, timezone
+check("bullish-engulfing", base()+[(104,104.5,101.5,102),(101.8,105,101.5,104.2)], "bullish_engulfing","up")
+check("bearish-engulfing", base()+[(106,108.5,105.5,108),(108.2,108.5,105,105.8)], "bearish_engulfing","down")
+check("bullish-pin", base()+[(101,101.6,99.8,101.4)], "bullish_pin_bar","up","safe")
+check("bearish-pin", base()+[(109,110.2,108.4,108.6)], "bearish_pin_bar","down","safe")
+check("doji-wait", base()+[(105,107,103,105.1)], "doji","wait","risky")
+check("inside-wait", base()+[(104,108,102,106),(104.5,107,103,105.5)], "inside_bar","wait","risky")
+up=[(100+i*0.25,101+i*0.25,99.5+i*0.25,100.6+i*0.25) for i in range(40)]
+# add swing pullbacks so HH/HL is detectable
+for i in (10,20,30): up[i]=(up[i][0],up[i][1]-1.2,up[i][2]-1.2,up[i][3]-1.0)
+assert market_structure(np.array(up))[1]=="up", market_structure(np.array(up))
+assert trendline_bias(np.array(up))=="up"
+down=[(120-i*0.25,121-i*0.25,119.5-i*0.25,119.4-i*0.25) for i in range(40)]
+for i in (10,20,30): down[i]=(down[i][0],down[i][1]+1.2,down[i][2]+1.2,down[i][3]+1.0)
+assert market_structure(np.array(down))[1]=="down", market_structure(np.array(down))
+assert session_quality(datetime(2026,1,1,12,tzinfo=timezone.utc))[1]==1.0
+assert session_quality(datetime(2026,1,1,22,tzinfo=timezone.utc))[1]<1.0
+flat=np.array([(100,100.4,99.6,100.05 if i%2 else 99.95) for i in range(40)],dtype=float)
+fa=analyze_candles(flat, now_utc=datetime(2026,1,1,12,tzinfo=timezone.utc))
+assert fa["signal"]=="wait" and fa["choppy"], fa
+print("V342 ALL PASS")

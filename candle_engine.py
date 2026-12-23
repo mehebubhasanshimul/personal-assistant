@@ -4,11 +4,14 @@
 Fetches live public 1-minute candles (Yahoo Finance chart API, no key),
 computes EMA, RSI, MACD, Stochastic, ATR, Bollinger Bands + candle counts,
 support/resistance zones, liquidity sweep, fakeout, breakout+retest,
-safe/risky entry and clean bullish/bearish move,
+safe/risky entry, clean move, market structure (HH/HL, LH/LL), trendline,
+engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover,
+ATR volatility/choppy filter, session filter and confirmation candle,
 and scores UP / DOWN / WAIT with a suggested expiry minute (1/2/3/5).
 Analysis suggestion only -- no guarantee, no auto trade, no broker login.
 """
 import re, time
+from datetime import datetime, timezone
 import numpy as np
 import requests
 
@@ -48,9 +51,10 @@ def fetch_candles(pair, interval="1m", rng="1d"):
     result = r.json()["chart"]["result"][0]
     q = result["indicators"]["quote"][0]
     rows = []
-    for o, h, l, c in zip(q["open"], q["high"], q["low"], q["close"]):
+    vols = q.get("volume") or [0]*len(q["close"])
+    for o, h, l, c, v in zip(q["open"], q["high"], q["low"], q["close"], vols):
         if None in (o, h, l, c): continue
-        rows.append((float(o), float(h), float(l), float(c)))
+        rows.append((float(o), float(h), float(l), float(c), float(v or 0)))
     if len(rows) < 30: return None
     candles = np.array(rows[-240:], dtype=float)
     _CACHE[symbol] = (now, candles)
@@ -93,6 +97,69 @@ def bollinger(close, n=20):
     w = close[-n:]; mid = w.mean(); sd = w.std()
     return float(mid), float(mid + 2 * sd), float(mid - 2 * sd)
 
+
+def _swing_points(c, left=2, right=2):
+    highs=[]; lows=[]
+    for i in range(left, len(c)-right):
+        if c[i,1] >= c[i-left:i,1].max() and c[i,1] >= c[i+1:i+right+1,1].max(): highs.append((i,float(c[i,1])))
+        if c[i,2] <= c[i-left:i,2].min() and c[i,2] <= c[i+1:i+right+1,2].min(): lows.append((i,float(c[i,2])))
+    return highs,lows
+
+def market_structure(candles):
+    c=np.asarray(candles,dtype=float); highs,lows=_swing_points(c[-50:])
+    if len(highs)>=2 and len(lows)>=2:
+        hh=highs[-1][1]>highs[-2][1]; hl=lows[-1][1]>lows[-2][1]
+        lh=highs[-1][1]<highs[-2][1]; ll=lows[-1][1]<lows[-2][1]
+        if hh and hl: return "HH/HL","up"
+        if lh and ll: return "LH/LL","down"
+    # Fallback for steady trends with few textbook swings: compare thirds.
+    if len(c)>=30:
+        a,b,d=c[:len(c)//3],c[len(c)//3:2*len(c)//3],c[2*len(c)//3:]
+        if d[:,1].max()>b[:,1].max()>a[:,1].max() and d[:,2].min()>b[:,2].min(): return "HH/HL","up"
+        if d[:,1].max()<b[:,1].max() and d[:,2].min()<b[:,2].min()<a[:,2].min(): return "LH/LL","down"
+    return "range","wait"
+
+def trendline_bias(candles):
+    c=np.asarray(candles,dtype=float)[-30:]; x=np.arange(len(c),dtype=float)
+    hs=float(np.polyfit(x,c[:,1],1)[0]); ls=float(np.polyfit(x,c[:,2],1)[0])
+    a=max(atr(c),1e-9)
+    if hs>a*0.015 and ls>a*0.015: return "up"
+    if hs<-a*0.015 and ls<-a*0.015: return "down"
+    return "wait"
+
+def rsi_series(close,n=14):
+    out=[]
+    for i in range(len(close)):
+        out.append(rsi(close[:i+1],n) if i>=n else 50.0)
+    return np.array(out)
+
+def rsi_divergence(candles):
+    c=np.asarray(candles,dtype=float)[-40:]; rs=rsi_series(c[:,3])
+    highs,lows=_swing_points(c)
+    if len(highs)>=2:
+        (i1,h1),(i2,h2)=highs[-2],highs[-1]
+        if h2>h1 and rs[i2]<rs[i1]-2: return "bearish"
+    if len(lows)>=2:
+        (i1,l1),(i2,l2)=lows[-2],lows[-1]
+        if l2<l1 and rs[i2]>rs[i1]+2: return "bullish"
+    return "none"
+
+def ema_crossover(close):
+    def series(x,n):
+        k=2/(n+1); out=[float(x[0])]
+        for v in x[1:]: out.append(float(v)*k+out[-1]*(1-k))
+        return np.array(out)
+    d=series(close,9)-series(close,21)
+    if len(d)>=3 and d[-3]<=0 and d[-1]>0: return "bullish"
+    if len(d)>=3 and d[-3]>=0 and d[-1]<0: return "bearish"
+    return "none"
+
+def session_quality(now_utc=None):
+    now=now_utc or datetime.now(timezone.utc); h=now.hour
+    if 7<=h<16: return "ভালো session (London/New York)",1.0
+    if 0<=h<7: return "Asian session, গতি কম হতে পারে",0.85
+    return "কম liquidity session, সাবধান",0.7
+
 def detect_patterns(candles):
     """Expert candle techniques on OHLC array.
 
@@ -116,7 +183,10 @@ def detect_patterns(candles):
     out = {"pattern": "none", "direction": "wait", "entry_quality": "normal",
            "support_zone": [round(support - zone, 6), round(support + zone, 6)],
            "resistance_zone": [round(resistance - zone, 6), round(resistance + zone, 6)],
-           "reason_bn": "পরিষ্কার কৌশল দেখা যায়নি"}
+           "reason_bn": "পরিষ্কার কৌশল দেখা যায়নি", "structure": market_structure(c)[0],
+           "structure_direction": market_structure(c)[1], "trendline": trendline_bias(c),
+           "divergence": rsi_divergence(c), "ema_cross": ema_crossover(c[:,3]),
+           "confirmation": "none", "volatility": "normal"}
 
     # Breakout + retest (safe entry): price closed beyond a zone, came back
     # to the area, and held it. Checked first: it is the safest setup.
@@ -151,6 +221,42 @@ def detect_patterns(candles):
                    reason_bn="Resistance-এর উপরে লম্বা wick দিয়ে দাম নিচে ফিরেছে (liquidity sweep)")
         return out
 
+
+    # Confirmation-based candlestick patterns. A setup without a confirming
+    # close is not traded: doji/inside bar in a range means wait.
+    prev = c[-2]; po,ph,pl,pc = [float(x) for x in prev]
+    rng_last = max(h-l,1e-9)
+    if body <= rng_last*0.1 and rng_last >= a*0.35:
+        out.update(pattern="doji", direction="wait", entry_quality="risky", confirmation="none",
+                   reason_bn="Doji: ক্রেতা-বিক্রেতা সমান, confirmation ছাড়া entry নয়")
+        return out
+    if h <= ph and l >= pl:
+        out.update(pattern="inside_bar", direction="wait", entry_quality="risky", confirmation="none",
+                   reason_bn="Inside bar: breakout ও confirmation candle ছাড়া অপেক্ষা")
+        return out
+    # Bullish/bearish engulfing with close confirmation, stronger at zones.
+    if pc < po and cl > o and cl >= po and o <= pc and body >= abs(pc-po)*0.9:
+        near = l <= support + zone*2
+        out.update(pattern="bullish_engulfing", direction="up",
+                   entry_quality="safe" if near else "normal", confirmation="close",
+                   reason_bn="Bullish engulfing confirmation candle" + (" support-এর কাছে" if near else ""))
+        return out
+    if pc > po and cl < o and cl <= po and o >= pc and body >= abs(pc-po)*0.9:
+        near = h >= resistance - zone*2
+        out.update(pattern="bearish_engulfing", direction="down",
+                   entry_quality="safe" if near else "normal", confirmation="close",
+                   reason_bn="Bearish engulfing confirmation candle" + (" resistance-এর কাছে" if near else ""))
+        return out
+    # Pin bar / rejection at a zone.
+    if lower >= max(body*2.2, rng_last*0.55) and cl > o and l <= support + zone*1.5:
+        out.update(pattern="bullish_pin_bar", direction="up", entry_quality="safe", confirmation="close",
+                   reason_bn="Support-এ bullish pin bar, লম্বা নিচের wick rejection")
+        return out
+    if upper >= max(body*2.2, rng_last*0.55) and cl < o and h >= resistance - zone*1.5:
+        out.update(pattern="bearish_pin_bar", direction="down", entry_quality="safe", confirmation="close",
+                   reason_bn="Resistance-এ bearish pin bar, লম্বা উপরের wick rejection")
+        return out
+
     # Clean move: last 5 closes mostly one way, bodies dominate wicks.
     last5 = c[-5:]; bodies = np.abs(last5[:, 3] - last5[:, 0])
     wicks = (last5[:, 1] - last5[:, 2]) - bodies
@@ -182,7 +288,7 @@ def detect_patterns(candles):
     return out
 
 
-def analyze_candles(candles):
+def analyze_candles(candles, now_utc=None):
     """candles: np array (open,high,low,close). Returns dict signal/minutes/score/details."""
     close = candles[:, 3]
     # Yahoo forex 1m OHLC are often all equal; colour = close vs prev close.
@@ -221,6 +327,30 @@ def analyze_candles(candles):
     if pos < 0.12: score += 0.6; reasons.append("support-এর কাছে")
     elif pos > 0.88: score -= 0.6; reasons.append("resistance-এর কাছে")
     pat = detect_patterns(candles)
+    # Professional filters: structure/trendline agreement, divergence,
+    # EMA crossover, ATR choppy market, volume proxy and session quality.
+    if pat.get("structure_direction") == "up": score += 0.55; reasons.append("structure HH/HL")
+    elif pat.get("structure_direction") == "down": score -= 0.55; reasons.append("structure LH/LL")
+    if pat.get("trendline") == "up": score += 0.35; reasons.append("trendline উপরে")
+    elif pat.get("trendline") == "down": score -= 0.35; reasons.append("trendline নিচে")
+    if pat.get("divergence") == "bullish": score += 0.65; reasons.append("RSI bullish divergence")
+    elif pat.get("divergence") == "bearish": score -= 0.65; reasons.append("RSI bearish divergence")
+    if pat.get("ema_cross") == "bullish": score += 0.55; reasons.append("EMA bullish crossover")
+    elif pat.get("ema_cross") == "bearish": score -= 0.55; reasons.append("EMA bearish crossover")
+    recent_range = float(candles[-20:,1].max()-candles[-20:,2].min())
+    choppy = recent_range < a*3.2 or (abs(slope)*20 < a*0.7 and green in (6,7,8,9))
+    pat["volatility"] = "choppy" if choppy else ("high" if a > recent_range*0.16 else "normal")
+    if choppy:
+        score *= 0.45; reasons.append("choppy market, অপেক্ষা ভালো")
+    volume_note = "volume তথ্য নাই, range/ATR দিয়ে গতি দেখা হয়েছে"
+    if candles.shape[1] > 4 and np.any(candles[-20:,4] > 0):
+        v_recent=float(candles[-5:,4].mean()); v_prior=float(candles[-20:-5,4].mean() or 1)
+        volume_note = "volume বেড়েছে" if v_recent>v_prior*1.25 else "volume স্বাভাবিক/কম"
+        if v_recent>v_prior*1.25: score *= 1.08
+    session_bn, session_factor = session_quality(now_utc)
+    score *= session_factor
+    if pat["pattern"] in ("doji","inside_bar"):
+        score *= 0.35
     if pat["direction"] == "up":
         score += 1.6 if pat["entry_quality"] == "safe" else 0.7
         reasons.append(pat["reason_bn"])
@@ -249,7 +379,8 @@ def analyze_candles(candles):
         "atr": a, "support": support, "resistance": resistance,
         "trend": "উপরে" if e9 > e21 else "নিচে",
         "momentum": "শক্ত" if strength >= 2.6 else "দুর্বল" if strength < 1.4 else "মাঝারি",
-        "reasons": reasons, "pattern": pat,
+        "reasons": reasons, "pattern": pat, "session": session_bn,
+        "volume_note": volume_note, "choppy": bool(choppy),
     }
 
 def analyze_pair(pair):
@@ -281,12 +412,15 @@ def format_signal(a, vision_signal=None):
         f"হিসাব: {a['pair']} লাইভ ১ মিনিটের শেষ ১৫ ক্যান্ডেলে সবুজ {bn(a['green'])}, লাল {bn(a['red'])}।",
         f"Trend: {a['trend']}। Momentum: {a['momentum']}। RSI: {bn(a['rsi'])}।",
         f"কৌশল: {pat.get('reason_bn', 'পরিষ্কার কৌশল দেখা যায়নি')}। {entry_bn}।",
-        f"কারণ: {', '.join(a['reasons'][:2])}। Score: {bn(round(score,1))}।",
-        "ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।",
+        f"কারণ: {', '.join(a['reasons'][:3])}। Score: {bn(round(score,1))}।",
+        f"Session: {a.get('session','')}। {a.get('volume_note','')}। News-এর সময় এড়াও।",
+        "ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো, পরপর হারলে থামো।",
     ]
     meta = {"signal": signal, "minutes": minutes if signal != "wait" else None,
             "timeframe_minutes": 1, "green": a["green"], "red": a["red"],
             "pair": a["pair"], "score": round(float(score), 2), "rsi": a["rsi"],
             "pattern": pat.get("pattern"), "entry_quality": pat.get("entry_quality"),
+            "structure": pat.get("structure"), "divergence": pat.get("divergence"),
+            "ema_cross": pat.get("ema_cross"), "volatility": pat.get("volatility"),
             "next_check_seconds": 63}
     return "\n".join(lines), first, meta

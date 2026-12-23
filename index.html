@@ -235,7 +235,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-16px);z-index:9999;max-width:88vw;background:rgba(8,30,48,.96);color:#eaffff;border:1px solid #22d3ee;border-radius:16px;padding:12px 18px;font-size:15px;line-height:1.45;text-align:center;box-shadow:0 8px 32px rgba(0,200,255,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ===== v3.6.1 update popup: small, scrollable, sticky buttons ===== */
+/* ===== v3.6.2 update popup: small, scrollable, sticky buttons ===== */
 #updateModal{display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:1000;align-items:center;justify-content:center;padding:16px}
 .updateCard{background:linear-gradient(160deg,#0b1e3f,#1e1b4b);border:2px solid #22d3ee;border-radius:22px;max-width:380px;width:100%;max-height:80vh;max-height:80dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 34px rgba(34,211,238,.55)}
 .updateHead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
@@ -252,7 +252,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 #bubbleHomeBtn{width:calc(100% - 24px);margin:10px 12px 4px;padding:18px 14px;border-radius:20px;border:2px solid #22d3ee;background:linear-gradient(135deg,#0e3a5c,#4c1d95);color:#fff;font-size:20px;font-weight:800;box-shadow:0 8px 28px rgba(34,211,238,.45);cursor:pointer}
 #bubbleHomeBtn.on{background:linear-gradient(135deg,#14532d,#0e3a5c);border-color:#4ade80}
 #bubbleStatus{text-align:center;color:#a5f3fc;font-size:14px;margin:2px 12px 8px}
-/* ===== v3.6.1 AI Developer Studio ===== */
+/* ===== v3.6.2 AI Developer Studio ===== */
 #devHomeBtn{width:calc(100% - 24px);margin:4px 12px 8px;padding:15px 14px;border-radius:20px;border:2px solid #e879f9;background:linear-gradient(135deg,#4c1d95,#0e3a5c);color:#fff;font-size:18px;font-weight:800;box-shadow:0 8px 28px rgba(232,121,249,.35);cursor:pointer}
 .devgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .devgrid button{padding:12px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:800;cursor:pointer}
@@ -264,7 +264,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 #devProgress{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#e879f9,#facc15);transition:width .35s}
 
 
-/* ===== v3.6.1 Premium marketing UI/UX (CSS only, fast on phone) ===== */
+/* ===== v3.6.2 Premium marketing UI/UX (CSS only, fast on phone) ===== */
 :root{--bg:#04060f;--panel:rgba(13,20,44,.72);--panel2:rgba(17,28,58,.78);
 --line:rgba(103,232,249,.22);--cyan:#22d3ee;--violet:#8b5cf6;--pink:#ec4899;
 --gold:#facc15;--txt:#f2f7ff;--mut:#9db8dd;--radius:20px}
@@ -356,14 +356,14 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
 #bubbleHomeBtn{font-size:18px}#devHomeBtn{font-size:16.5px}}
 @media(prefers-reduced-motion:reduce){.hero,.signalCard{animation:none}*{transition-duration:.01s!important}}
 
-/* ===== v3.6.1 realtime/memory/file/voice/social ===== */
+/* ===== v3.6.2 realtime/memory/file/voice/social ===== */
 .liveCard{padding:16px;background:linear-gradient(155deg,rgba(8,47,73,.9),rgba(30,27,75,.88));border-color:rgba(103,232,249,.42)}
 .liveCard h3{margin:0 0 5px}.liveCard p{margin:0;color:#c7d8f5;font-size:13.5px;line-height:1.55}
 .liveGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .liveGrid button,.voiceGender button{padding:13px 6px;border-radius:15px;border:1px solid var(--line);background:rgba(3,8,24,.55);color:#fff;font-weight:900;cursor:pointer}
 .resultBox{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.65;background:#0b141a;padding:12px;border-radius:12px;display:none;max-height:46dvh;overflow:auto;margin:10px 0}
 .resultBox a{color:#67e8f9}.voiceGender{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
-.voiceGender button.on{border-color:#4ade80;background:linear-gradient(135deg,#14532d,#0e3a5c);box-shadow:0 0 16px rgba(74,222,128,.4)}
+.liveBadge{font-size:11px;color:#4ade80;border:1px solid #4ade8066;border-radius:999px;padding:3px 8px}.liveCard{background:linear-gradient(145deg,rgba(8,47,73,.85),rgba(76,29,149,.55));border:1px solid #22d3ee55;box-shadow:0 18px 45px rgba(34,211,238,.18)}.voiceGender button.on{border-color:#4ade80;background:linear-gradient(135deg,#14532d,#0e3a5c);box-shadow:0 0 16px rgba(74,222,128,.4)}
 #fileEditor{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55;min-height:240px}
 .memoryGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.memoryGrid button{padding:11px 6px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:850;cursor:pointer}
 @media(max-width:430px){.liveGrid{grid-template-columns:1fr 1fr 1fr}.liveGrid button{font-size:12.5px;padding:12px 3px}}
@@ -378,7 +378,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.6.1</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.6.2</p><div class="loadbar"><i></i></div></div>
 <div id="chatbg" aria-hidden="true"><img id="chatbgImg" alt=""></div>
 <div id="app">
 <div id="scroll">
@@ -398,7 +398,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
   </header>
 
   <section class="hero" aria-label="Personal Assistant premium">
-<span class="heroBadge">✦ PREMIUM AI • v3.6.1 • LIVE DATA</span>
+<span class="heroBadge">✦ PREMIUM AI • v3.6.2 • LIVE DATA</span>
 <h2>তোমার নিজের <span class="grad">AI Assistant</span>,<br>এখন আরও শক্তিশালী।</h2>
 <p>রিয়েল-টাইম আবহাওয়া, খবর ও খেলার স্কোর, দীর্ঘমেয়াদি মেমরি, ফাইল এডিট, নারী/পুরুষ বাংলা ভয়েস আর SMC অ্যানালাইসিস — সব এক অ্যাপে, registration ছাড়া।</p>
 <div class="heroStats"><span>🫧 Floating Bubble</span><span>📈 BOS • MSS • FVG</span><span>🤖 AI Studio</span><span>🌦️ লাইভ ডাটা</span><span>🎙️ নারী/পুরুষ ভয়েস</span></div>
@@ -407,12 +407,13 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
   <div id="bubbleStatus">🔴 বাবল বন্ধ আছে। একবার চাপ দিলেই চালু হবে।</div>
   <button id="devHomeBtn" onclick="openDevStudio()">🤖 AI Developer Studio — প্রজেক্ট বানাও</button>
   <section class="card liveCard" aria-label="Real-time data">
-<h3>🌐 রিয়েল-টাইম ডাটা</h3>
+<h3>🌐 রিয়েল-টাইম ডাটা <span class="liveBadge">● LIVE • API key লাগবে না</span></h3>
 <p>ইন্টারনেট থেকে সরাসরি বর্তমান আবহাওয়া, তাজা খবর আর খেলার স্কোর দেখো।</p>
 <div class="liveGrid">
 <button onclick="openRealtime('weather')">🌦️ আবহাওয়া</button>
 <button onclick="openRealtime('news')">📰 তাজা খবর</button>
 <button onclick="openRealtime('sports')">⚽ খেলার স্কোর</button>
+<button onclick="testRealtimeAll()">✅ সব লাইভ টেস্ট</button>
 </div></section>
   <section class="card signalCard" aria-label="SMC signal">
 <h3>📈 SMC Signal Expert</h3>
@@ -493,7 +494,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.6.1</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.6.2</span></button>
   </div>
 
   <div id="updateModal" onclick="if(event.target===this)closeUpdate()">
@@ -652,6 +653,8 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
       <button id="voiceMaleBtn" onclick="setVoiceGender('male')">👨 পুরুষ ভয়েস</button>
     </div>
     <button class="go" style="background:#3b4a54;color:#fff" onclick="testVoiceGender()">🔊 ভয়েস শুনে দেখো</button>
+    <div class="note" id="voiceStatus">ভয়েস: বাছাই করে টেস্ট চাপো, সঙ্গে সঙ্গে শোনা যাবে।</div>
+    <button class="go" style="background:#334155;color:#fff" onclick="openTtsSettings()">⚙️ বাংলা TTS সেটিংস / ডাটা নামাও</button>
     <h4 style="color:#a5f3fc;margin:14px 0 8px">🎞️ GIF Background</h4>
     <div class="gifgrid">
       <button data-gifbg="Q5bXc4eLEjHYCkxPKD" onclick="setGifBg('Q5bXc4eLEjHYCkxPKD')">🌌 Background 1</button>
@@ -717,7 +720,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
 
 
 
-  <!-- AI Developer Studio v3.6.1 -->
+  <!-- AI Developer Studio v3.6.2 -->
   <div class="sheet" id="devSheet"><h3>🤖 AI Developer Studio</h3>
     <p class="note">পড়া মুখস্থ করতে হবে না। এক চাপে প্রজেক্টের ধারণা, template আর code পাবে।
     Code-এর ব্যাখ্যা পরিষ্কার সহজ বাংলায় ছোট করে আসবে। Registration লাগে না।</p>
@@ -805,6 +808,8 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
       <button id="voiceMaleBtn2" onclick="setVoiceGender('male')">👨 পুরুষ ভয়েস</button>
     </div>
     <button class="go" onclick="testVoiceGender()">🔊 ভয়েস শুনে দেখো</button>
+    <div class="note" id="voiceStatus2"></div>
+    <button class="go" style="background:#334155;color:#fff" onclick="openTtsSettings()">⚙️ বাংলা TTS সেটিংস / ডাটা নামাও</button>
     <button class="voicebtn" onclick="toggleVoice()">🎤 কথা বলা শুরু / বন্ধ</button>
     <button class="go" style="background:#7a2e2e;color:#fff" onclick="stopAll()">■ ভয়েস বন্ধ করো</button>
   </div>
@@ -864,7 +869,7 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.6.1'; // must match backend/APK: popup only when server > this
+const APP_VERSION='3.6.2'; // must match backend/APK: popup only when server > this
 // Render is ONLY backend. APK bundles this frontend in assets/ and loads it
 // locally (fast startup, offline UI); every API call goes to Render backend.
 const BACKEND_URL='https://personal-assistant-g8s7.onrender.com';
@@ -1457,7 +1462,19 @@ function setVoiceGender(g){
   voiceGender=g==='female'?'female':'male';
   localStorage.setItem('pa_voice_gender',voiceGender);
   syncVoiceGenderButtons();
-  toast(voiceGender==='female'?'নারী বাংলা ভয়েস বাছাই হলো।':'পুরুষ বাংলা ভয়েস বাছাই হলো।');
+  try{const b=nativeBridge();if(b&&b.setVoiceGender)b.setVoiceGender(voiceGender)}catch(e){}
+  updateVoiceStatus();
+  toast(voiceGender==='female'?'নারী বাংলা ভয়েস বাছাই হলো। টেস্ট চাপলেই শুনবে।':'পুরুষ বাংলা ভয়েস বাছাই হলো। টেস্ট চাপলেই শুনবে।');
+}
+function updateVoiceStatus(){
+  let info='';
+  try{const b=nativeBridge();if(b&&b.voiceStatus)info=b.voiceStatus()}catch(e){}
+  const txt=info||(voiceGender==='female'?'নারী ভয়েস বাছাই আছে (pitch 1.15)।':'পুরুষ ভয়েস বাছাই আছে (pitch 0.75)।');
+  ['voiceStatus','voiceStatus2'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='ভয়েস: '+txt});
+}
+function openTtsSettings(){
+  try{const b=nativeBridge();if(b&&b.openTtsSettings){b.openTtsSettings();toast('TTS সেটিংসে বাংলা (বাংলাদেশ) ভয়েস ডাটা নামাও।');return}}catch(e){}
+  toast('ফোনের Settings → Accessibility → Text-to-speech-এ বাংলা ভয়েস ডাটা নামাও।');
 }
 function pickBengaliVoice(){
   const voices=speechSynthesis.getVoices()||[];
@@ -1470,13 +1487,13 @@ function pickBengaliVoice(){
   return bn.find(x=>wanted.test(x.name))||bn.find(x=>!other.test(x.name))||bn[0];
 }
 function speakText(text){
+  const clean=String(text).replace(/[*#`_>]/g,'').slice(0,900);
+  try{const b=nativeBridge();if(b&&b.speakText){b.setVoiceGender&&b.setVoiceGender(voiceGender);b.speakText(clean,voiceGender);return}}catch(e){}
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(String(text).replace(/[*#`_>]/g,'').slice(0,700));
-    u.lang='bn-BD';u.pitch=voiceGender==='female'?1.12:0.82;u.rate=0.92;
+    const u=new SpeechSynthesisUtterance(clean);
+    u.lang='bn-BD';u.pitch=voiceGender==='female'?1.15:0.75;u.rate=voiceGender==='female'?0.94:0.88;
     const chosen=pickBengaliVoice();if(chosen)u.voice=chosen;
-    document.getElementById('bigAvatar').classList.add('talking');
-    u.onend=u.onerror=()=>document.getElementById('bigAvatar').classList.remove('talking');
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -1874,7 +1891,7 @@ function applyGifBg(){
 function toggleGifAvatar(){toast('ছেলে/মেয়ে avatar এখন normal anime ছবি ভাই, GIF শুধু background-এ।')}
 applyGifBg();
 
-/* ===== v3.6.1 AI Developer Studio ===== */
+/* ===== v3.6.2 AI Developer Studio ===== */
 const DEV_ROADMAP=[
  'HTML, CSS ও JavaScript দিয়ে একটি ছোট ওয়েব পেজ',
  'JavaScript দিয়ে বোতাম, ফর্ম ও হিসাবের কাজ',
@@ -1928,7 +1945,7 @@ async function copyDevResult(){
 }
 renderDevRoadmap();
 
-/* ===== v3.6.1 realtime / file editor / social drafts ===== */
+/* ===== v3.6.2 realtime / file editor / social drafts ===== */
 let realtimeKind='weather';
 function setRealtimeKind(kind){
   realtimeKind=['weather','news','sports'].includes(kind)?kind:'news';
@@ -1941,28 +1958,55 @@ function setRealtimeKind(kind){
 }
 function openRealtime(kind){setRealtimeKind(kind||'weather');toggleSheet('realtimeSheet');loadRealtime()}
 function escapeHtml(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function fetchJSONTimeout(url,opts,ms){
+  const ctl=new AbortController();const killer=setTimeout(()=>ctl.abort(),ms||28000);
+  try{const r=await fetch(url,{...(opts||{}),signal:ctl.signal,cache:'no-store'});
+    const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw new Error(d.error||('সার্ভার '+r.status));return d}
+  finally{clearTimeout(killer)}
+}
 async function loadRealtime(){
-  const box=document.getElementById('realtimeResult');box.style.display='block';box.textContent='লাইভ তথ্য আনছি…';
+  const box=document.getElementById('realtimeResult');box.style.display='block';
+  box.textContent='লাইভ তথ্য আনছি… (API key লাগবে না)';
   try{
-    await wakePing(false);
-    const d=await postJSON('/api/realtime/search',{kind:realtimeKind,query:v('realtimeQuery'),
-      sport:document.getElementById('realtimeSport').value});
-    if(!d.ok)throw new Error(d.error||'লাইভ তথ্য পাওয়া যায়নি');
-    const r=d.result||{};
+    let d;
+    try{d=await fetchJSONTimeout(API_BASE+'/api/realtime/search',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({kind:realtimeKind,query:v('realtimeQuery'),sport:document.getElementById('realtimeSport').value})},28000)}
+    catch(e1){await wakePing(false);
+      d=await fetchJSONTimeout(API_BASE+'/api/realtime/search',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({kind:realtimeKind,query:v('realtimeQuery'),sport:document.getElementById('realtimeSport').value})},45000)}
+    const r=d.result||{};const when=r.fetched_at_bd?('\nসময়: '+r.fetched_at_bd):'';
     if(realtimeKind==='weather'){
-      box.textContent=`${r.place}\n${r.condition}\nতাপমাত্রা: ${r.temperature}°C (অনুভূত ${r.feels_like}°C)\nআর্দ্রতা: ${r.humidity}% • বাতাস: ${r.wind_kmh} km/h\nআজ: সর্বোচ্চ ${r.today_max}°C, সর্বনিম্ন ${r.today_min}°C\nবৃষ্টির সম্ভাবনা: ${r.rain_probability}%\nতথ্য: ${r.source}`;
+      box.textContent=`${r.place}
+${r.condition}
+তাপমাত্রা: ${r.temperature}°C (অনুভূত ${r.feels_like}°C)
+আর্দ্রতা: ${r.humidity}% • বাতাস: ${r.wind_kmh} km/h
+আজ: সর্বোচ্চ ${r.today_max}°C, সর্বনিম্ন ${r.today_min}°C
+বৃষ্টির সম্ভাবনা: ${r.rain_probability}%
+তথ্য: ${r.source}${when}`;
     }else if(realtimeKind==='news'){
-      box.innerHTML='<b>সর্বশেষ খবর — '+escapeHtml(r.source)+'</b>\n'+(r.items||[]).map(x=>
+      box.innerHTML='<b>সর্বশেষ খবর — '+escapeHtml(r.source)+'</b>'+escapeHtml(when)+'\n'+(r.items||[]).map(x=>
         '• <a href="'+escapeHtml(x.link)+'" target="_blank" rel="noopener">'+escapeHtml(x.title)+'</a>').join('\n');
     }else{
       const events=r.events||[];
-      box.textContent=events.length?('খেলার স্কোর — '+r.source+'\n'+events.map(e=>{
+      box.textContent=events.length?('খেলার স্কোর — '+r.source+when+'\n'+events.map(e=>{
         const score=(e.teams||[]).map(t=>t.name+' '+(t.score??'')).join(' বনাম ');
         return '• '+score+' — '+(e.status||e.date||'');
       }).join('\n')):(r.note||'এই মুহূর্তে ম্যাচ পাওয়া যায়নি।');
     }
     toast('লাইভ তথ্য এসেছে।');
-  }catch(e){box.textContent=e.message||'লাইভ তথ্য পাওয়া যায়নি। একটু পরে আবার চেষ্টা করো।';toast('লাইভ তথ্য পাওয়া যায়নি।')}
+  }catch(e){box.textContent='লাইভ তথ্য আসেনি। ইন্টারনেট চালু আছে কিনা দেখে আবার চাপো। API key লাগবে না।';toast('লাইভ তথ্য পাওয়া যায়নি।')}
+}
+async function testRealtimeAll(){
+  toggleSheet('realtimeSheet');const box=document.getElementById('realtimeResult');
+  box.style.display='block';box.textContent='সব লাইভ টেস্ট চলছে… আবহাওয়া + খবর + স্কোর';
+  try{
+    const d=await fetchJSONTimeout(API_BASE+'/api/realtime/test',{},45000);
+    const r=d.results||{};
+    box.textContent='লাইভ টেস্ট — '+d.fetched_at_bd+'\nAPI key লাগবে না।\n'+
+      ['weather','news','sports'].map(k=>{const x=r[k]||{};
+        return (x.ok?'✅ ':'❌ ')+({weather:'আবহাওয়া',news:'খবর',sports:'স্কোর'}[k])+': '+(x.summary||x.error||'')+(x.source?' ('+x.source+')':'')}).join('\n');
+    toast('লাইভ টেস্ট শেষ।');
+  }catch(e){box.textContent='লাইভ টেস্ট হয়নি। ইন্টারনেট দেখে আবার চাপো।'}
 }
 function openFileEditor(){
   const draft=JSON.parse(localStorage.getItem('pa_file_draft')||'{}');

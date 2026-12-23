@@ -18,9 +18,17 @@ import android.app.DownloadManager;
 import android.content.Context;
 import android.os.Environment;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import java.util.Locale;
 import android.net.Uri;
 
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private String pendingSpeech = null;
+    private String voiceGender = "female";
+    private String voiceInfo = "TTS চালু হচ্ছে…";
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_REQ = 1001;
@@ -87,6 +95,8 @@ public class MainActivity extends Activity {
         };
         // Render is ONLY backend. Frontend is bundled in APK assets/ for
         // fast startup + offline UI; API calls go to backend_url (Render).
+        voiceGender = getSharedPreferences("pa", MODE_PRIVATE).getString("pa_voice_gender", "female");
+        tts = new TextToSpeech(this, this);
         web.loadUrl("file:///android_asset/index.html");
     }
 
@@ -116,8 +126,74 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override public void onInit(int status) {
+        if (status == TextToSpeech.SUCCESS) {
+            ttsReady = true;
+            applyVoiceGender(voiceGender);
+            if (pendingSpeech != null) { String t = pendingSpeech; pendingSpeech = null; speakNative(t); }
+        } else voiceInfo = "TTS চালু হয়নি, সেটিংসে বাংলা ডাটা নামাও।";
+    }
+    private void applyVoiceGender(String gender) {
+        voiceGender = "male".equals(gender) ? "male" : "female";
+        getSharedPreferences("pa", MODE_PRIVATE).edit().putString("pa_voice_gender", voiceGender).apply();
+        if (!ttsReady || tts == null) { voiceInfo = "TTS চালু হচ্ছে…"; return; }
+        int r = tts.setLanguage(new Locale("bn", "BD"));
+        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED)
+            r = tts.setLanguage(new Locale("bn", "IN"));
+        Voice chosen = null; int bnCount = 0;
+        try {
+            for (Voice voice : tts.getVoices()) {
+                if (voice == null || voice.getLocale() == null) continue;
+                if (!"bn".equals(voice.getLocale().getLanguage())) continue;
+                bnCount++;
+                String n = (voice.getName() == null ? "" : voice.getName().toLowerCase(Locale.ROOT));
+                boolean femaleHint = n.contains("female") || n.contains("woman") || n.contains("girl")
+                    || n.contains("bn-bd-x-bnc") || n.contains("bn-in-x-bnc") || n.contains("priya") || n.contains("ananya");
+                boolean maleHint = n.contains("male") || n.contains("man") || n.contains("boy")
+                    || n.contains("bn-bd-x-bnd") || n.contains("bn-in-x-bnd") || n.contains("bashkar") || n.contains("pradeep");
+                if (("female".equals(voiceGender) && femaleHint) || ("male".equals(voiceGender) && maleHint)) { chosen = voice; break; }
+                if (chosen == null && !femaleHint && !maleHint) chosen = voice;
+            }
+        } catch (Exception ignored) {}
+        if (chosen != null) { try { tts.setVoice(chosen); } catch (Exception ignored) {} }
+        tts.setPitch("female".equals(voiceGender) ? 1.15f : 0.75f);
+        tts.setSpeechRate("female".equals(voiceGender) ? 0.94f : 0.88f);
+        voiceInfo = ("female".equals(voiceGender) ? "নারী" : "পুরুষ") + " বাংলা ভয়েস, pitch "
+            + ("female".equals(voiceGender) ? "1.15" : "0.75")
+            + (bnCount > 0 ? ", বাংলা voice " + bnCount + "টা পাওয়া গেছে" : ", বাংলা ডাটা নাই — সেটিংস থেকে নামাও");
+    }
+    private void speakNative(String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        String clean = text.replaceAll("[*#`_>]", "").trim();
+        if (clean.length() > 900) clean = clean.substring(0, 900);
+        if (!ttsReady || tts == null) { pendingSpeech = clean; return; }
+        applyVoiceGender(voiceGender);
+        tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "pa-main");
+    }
+    @Override protected void onDestroy() {
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+        super.onDestroy();
+    }
+
     /** JS bridge: screen capture starts ONLY via system consent dialog. */
     public class Bridge {
+        @JavascriptInterface public void setVoiceGender(String gender) {
+            runOnUiThread(() -> applyVoiceGender(gender));
+        }
+        @JavascriptInterface public void speakText(String text, String gender) {
+            runOnUiThread(() -> { applyVoiceGender(gender); speakNative(text); });
+        }
+        @JavascriptInterface public String voiceStatus() { return voiceInfo; }
+        @JavascriptInterface public void stopSpeaking() { if (tts != null) tts.stop(); }
+        @JavascriptInterface public void openTtsSettings() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent("com.android.settings.TTS_SETTINGS")); }
+                catch (Exception e) {
+                    try { startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)); }
+                    catch (Exception e2) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
+                }
+            });
+        }
         @JavascriptInterface public void downloadApk(String url) {
             try {
                 DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);

@@ -106,10 +106,25 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
                 tts?.language = Locale("bn", "IN")
             }
-            tts?.setPitch(1.05f)
-            tts?.setSpeechRate(0.92f)
+            applyVoiceGender()
             ttsReady = true
         }
+    }
+
+    private fun applyVoiceGender() {
+        val gender = getSharedPreferences("pa", MODE_PRIVATE).getString("pa_voice_gender", "female")
+        val female = gender != "male"
+        try {
+            val voices = tts?.voices?.filter { it.locale?.language == "bn" } ?: emptyList()
+            val chosen = voices.firstOrNull { v ->
+                val n = (v.name ?: "").lowercase()
+                if (female) n.contains("female") || n.contains("woman") || n.contains("bnc") || n.contains("priya")
+                else n.contains("male") || n.contains("man") || n.contains("bnd") || n.contains("bashkar")
+            } ?: voices.firstOrNull()
+            if (chosen != null) tts?.voice = chosen
+        } catch (e: Exception) {}
+        tts?.setPitch(if (female) 1.15f else 0.75f)
+        tts?.setSpeechRate(if (female) 0.94f else 0.88f)
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
@@ -409,7 +424,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         if (text.isBlank()) return
         val clean = text.replace(Regex("```[\\s\\S]*?```"), " Code panel-এ দেওয়া আছে, Copy বোতাম চাপো। ").replace(Regex("[*#`_>]"), "").take(1400)
         handler.post {
-            if (ttsReady) tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "pa-guide")
+            if (ttsReady) { applyVoiceGender(); tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "pa-guide") }
         }
     }
 

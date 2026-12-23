@@ -332,3 +332,7 @@ v3.5.1 থেকে প্রতিটা build-এ একই স্থায়
 - ভয়েসে পরিষ্কার বাংলায় ছোট মূল কাজ, bubble panel-এ বিস্তারিত টেক্সট। Code থাকলে আলাদা code box, **Code Copy** ও **সব Copy** বোতাম।
 - Password/OTP/PIN/banking/payment secret স্ক্রিন skip; secret আবার বলা হয় না।
 - Screen share শুধু তোমার permission-এ, visible bubble/notification/Stop সহ। Registration নাই।
+
+## v3.6.2 রিয়েল-টাইম ও ভয়েস
+- আবহাওয়া/খবর/স্কোরে কোনো API key লাগবে না। হোমে "সব লাইভ টেস্ট" চাপলে সময়সহ ফল আসবে।
+- নারী/পুরুষ ভয়েস বেছে "ভয়েস শুনে দেখো" চাপো। না বদলালে "বাংলা TTS সেটিংস" থেকে বাংলা (বাংলাদেশ) ভয়েস ডাটা নামাও।

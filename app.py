@@ -80,7 +80,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("তুমি 'Personal Assistant' v3.6.1। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
+SYSTEM = ("তুমি 'Personal Assistant' v3.6.2। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
           "সব উত্তর পরিষ্কার, সহজ ও প্রমিত বাংলায় দাও। বাংলা হরফ ব্যবহার করো। "
           "ছোট ছোট বাক্যে বলো। কঠিন শব্দ, ভারী আঞ্চলিক ভাষা ও Banglish মেশানো কথা বলবে না। "
           "ব্যবহারকারী ইংরেজিতে লিখলেও সহজ বাংলায় উত্তর দাও, তবে কোড, নাম ও কারিগরি শব্দ ঠিক রাখো। "
@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.6.1। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.6.1"
+APP_VERSION = "3.6.2"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -464,7 +464,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.6.1: সব স্ক্রিনের জন্য Universal Screen Guide — trading/code/error/app নিজে চিনে সমাধান ভয়েস+টেক্সটে, bubble panel-এ code ও Copy বোতাম, trading-এ ফাস্ট Qutex, sensitive স্ক্রিন skip। v3.6.0: রিয়েল-টাইম আবহাওয়া, খবর ও খেলার স্কোর; পছন্দ/প্রজেক্টের অ্যাডভান্সড মেমরি; ফাইল/কোড/ডকুমেন্ট এডিটর; নারী/পুরুষ বাংলা ভয়েস; Facebook/YouTube ড্রাফটে Haa/Na অনুমতি। Bubble, ফাস্ট Qutex SMC ও ছোট পপআপ আগের মতোই।")
+        notes="v3.6.2: রিয়েল-টাইম ডাটা ঠিক করা হয়েছে — API key ছাড়াই Open-Meteo আবহাওয়া, BBC/Google খবর, ESPN স্কোর, এক চাপে লাইভ টেস্ট ও সময়সহ ফল। নারী/পুরুষ ভয়েস এখন Android-এর আসল TTS দিয়ে বদলাবে, টেস্ট বোতামে সঙ্গে সঙ্গে শোনা যাবে, bubble-তেও একই ভয়েস।")
 
 @app.route("/api/status")
 def status():
@@ -473,7 +473,7 @@ def status():
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
         registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, realtime_data=True, advanced_memory=True, file_editor=True, voice_gender=True, social_drafts=True, universal_screen_guide=True,
-        bubble_code_copy=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
+        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -645,9 +645,18 @@ def _rt_cached(key, ttl, loader):
     hit = _RT_CACHE.get(key)
     if hit and now - hit[0] < ttl:
         return hit[1], True
-    data = loader()
+    try:
+        data = loader()
+    except Exception:
+        if hit:
+            return dict(hit[1], stale=True), True
+        raise
     _RT_CACHE[key] = (now, data)
     return data, False
+
+def _fetched_bd():
+    from datetime import timedelta
+    return (datetime.now(timezone.utc) + timedelta(hours=6)).strftime("%d %b %Y, %I:%M %p") + " (ঢাকা সময়)"
 
 def _weather_code_text(code):
     return {0:"পরিষ্কার আকাশ",1:"প্রায় পরিষ্কার",2:"আংশিক মেঘলা",3:"মেঘলা",45:"কুয়াশা",48:"কুয়াশা",
@@ -656,8 +665,10 @@ def _weather_code_text(code):
             80:"হালকা বৃষ্টির ঝাপটা",81:"বৃষ্টির ঝাপটা",82:"ভারী বৃষ্টির ঝাপটা",
             95:"বজ্রঝড়",96:"শিলাসহ বজ্রঝড়",99:"শিলাসহ বজ্রঝড়"}.get(int(code or 0), "আবহাওয়া বদলাচ্ছে")
 
+_PLACE_ALIASES={"ঢাকা":"Dhaka","চট্টগ্রাম":"Chattogram","খুলনা":"Khulna","রাজশাহী":"Rajshahi","সিলেট":"Sylhet","বরিশাল":"Barishal","রংপুর":"Rangpur","ময়মনসিংহ":"Mymensingh","নারায়ণগঞ্জ":"Narayanganj","নরসিংদী":"Narsingdi","মাধবদী":"Madhabdi","কুমিল্লা":"Cumilla","কক্সবাজার":"Cox's Bazar"}
 def fetch_weather(place="Dhaka"):
     place = (place or "Dhaka").strip()[:80] or "Dhaka"
+    place = _PLACE_ALIASES.get(place, place)
     def load():
         g = requests.get("https://geocoding-api.open-meteo.com/v1/search",
                          params={"name": place, "count": 1, "language": "en", "format": "json"}, timeout=12)
@@ -684,7 +695,7 @@ def fetch_weather(place="Dhaka"):
                 "rain_probability": (daily.get("precipitation_probability_max") or [None])[0],
                 "source": "Open-Meteo"}
     data, cached = _rt_cached("weather:" + place.lower(), 600, load)
-    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat())
+    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat(), fetched_at_bd=_fetched_bd(), api_key_required=False)
 
 def fetch_news(query="", limit=8):
     query = (query or "").strip()[:100]
@@ -695,8 +706,15 @@ def fetch_news(query="", limit=8):
             source = "Google News RSS"
         else:
             url, source = "https://feeds.bbci.co.uk/bengali/rss.xml", "BBC Bangla RSS"
-        r = requests.get(url, timeout=15, headers={"User-Agent": "PersonalAssistant/3.6"})
-        r.raise_for_status()
+        try:
+            r = requests.get(url, timeout=15, headers={"User-Agent": "PersonalAssistant/3.6"})
+            r.raise_for_status()
+        except Exception:
+            if query: raise
+            url = "https://news.google.com/rss?hl=bn&gl=BD&ceid=BD:bn"
+            source = "Google News RSS"
+            r = requests.get(url, timeout=15, headers={"User-Agent": "PersonalAssistant/3.6"})
+            r.raise_for_status()
         root = ET.fromstring(r.content)
         items = []
         for it in root.iter("item"):
@@ -711,7 +729,7 @@ def fetch_news(query="", limit=8):
             raise ValueError("খবর পাওয়া যায়নি")
         return {"source": source, "query": query, "items": items}
     data, cached = _rt_cached("news:" + query.lower(), 300, load)
-    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat())
+    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat(), fetched_at_bd=_fetched_bd(), api_key_required=False)
 
 _SPORT_PATHS = {
     "football": "soccer/all", "soccer": "soccer/all", "ফুটবল": "soccer/all",
@@ -749,7 +767,7 @@ def fetch_sports(sport="football", query="", limit=8):
         return {"source": "ESPN public scoreboard", "sport": key, "query": query, "events": events,
                 "note": "" if events else "এই মুহূর্তে মিল পাওয়া ম্যাচ নেই। অন্য খেলা বা দলের নাম দিয়ে খুঁজো।"}
     data, cached = _rt_cached(f"sports:{path}:{query}", 120, load)
-    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat())
+    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat(), fetched_at_bd=_fetched_bd(), api_key_required=False)
 
 def realtime_chat_reply(msg):
     low = (msg or "").lower()
@@ -818,6 +836,24 @@ def realtime_search():
         return jsonify(ok=True, kind=kind, result=result)
     except Exception as e:
         return jsonify(ok=False, kind=kind, error="লাইভ তথ্য পাওয়া যায়নি। একটু পরে আবার চেষ্টা করো।", detail=type(e).__name__), 502
+
+@app.route("/api/realtime/test")
+def realtime_test():
+    out={}
+    for kind,fn in (("weather",lambda: fetch_weather(request.args.get("place","Dhaka"))),
+                    ("news",lambda: fetch_news("",5)),
+                    ("sports",lambda: fetch_sports(request.args.get("sport","football"),"",5))):
+        t0=time.time()
+        try:
+            d=fn(); out[kind]={"ok":True,"source":d.get("source"),"fetched_at_bd":d.get("fetched_at_bd"),
+                "latency_ms":int((time.time()-t0)*1000),
+                "summary":(f"{d.get('place')} {d.get('temperature')}°C {d.get('condition')}" if kind=="weather" else
+                           (d.get("items") or [{}])[0].get("title","") if kind=="news" else
+                           ((d.get("events") or [{}])[0].get("name","") or d.get("note","")))}
+        except Exception as e:
+            out[kind]={"ok":False,"error":"লাইভ তথ্য পাওয়া যায়নি, আবার চেষ্টা করো।","detail":type(e).__name__}
+    return jsonify(ok=any(x.get("ok") for x in out.values()), api_key_required=False,
+                   fetched_at_bd=_fetched_bd(), results=out)
 
 _MEMORY_KEYS = ("preferences", "likes", "dislikes", "projects", "goals", "facts")
 

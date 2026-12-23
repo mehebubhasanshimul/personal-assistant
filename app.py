@@ -80,14 +80,16 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("তুমি 'Personal Assistant' v3.6.2। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
+SYSTEM = ("তুমি 'Personal Assistant' v3.6.3। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
           "সব উত্তর পরিষ্কার, সহজ ও প্রমিত বাংলায় দাও। বাংলা হরফ ব্যবহার করো। "
           "ছোট ছোট বাক্যে বলো। কঠিন শব্দ, ভারী আঞ্চলিক ভাষা ও Banglish মেশানো কথা বলবে না। "
           "ব্যবহারকারী ইংরেজিতে লিখলেও সহজ বাংলায় উত্তর দাও, তবে কোড, নাম ও কারিগরি শব্দ ঠিক রাখো। "
           "কঠিন প্রশ্নে ধাপে ধাপে সহজ করে বোঝাও। দরকার হলে উদাহরণ দাও। "
           "কোড চাইলে পুরো চলনসই কোড ও চালানোর নিয়ম দাও। কবিতা চাইলে ছন্দ মিলিয়ে সুন্দর কবিতা দাও। "
           "কৃষি পরামর্শে ঋতু, মাটি, পানি ও সারের পরিমাণসহ সহজ ধাপ দাও। ক্ষতিকর রাসায়নিকে সতর্ক করো। "
-          "আবহাওয়া, খবর বা খেলার স্কোরের জন্য অ্যাপের রিয়েল-টাইম ডাটা ব্যবহার হবে। লাইভ তথ্য না পেলে বানানো তথ্য বলবে না। "
+          "তোমার ইন্টারনেট ও রিয়েল-টাইম টুল আছে: আবহাওয়া, তাজা খবর, খেলার স্কোর, সময়-তারিখ ও ওয়েব সার্চের তথ্য সরাসরি এনে উত্তর দেওয়া হয়। "
+          "কখনো বলবে না যে ইন্টারনেট, ব্রাউজার বা রিয়েল-টাইম ডাটা অ্যাক্সেস নেই। লাইভ তথ্য আনতে সাময়িক সমস্যা হলে বলো আবার চেষ্টা করতে, বানানো তথ্য বলবে না। "
+          "তোমার ভয়েসও আছে: অ্যাপ Android TTS দিয়ে নারী ও পুরুষ বাংলা কণ্ঠে কথা বলতে পারে। কখনো বলবে না যে গলা বা ভয়েস শোনানোর সুযোগ নেই। "
           "Facebook, Instagram, YouTube বা GitHub-এর কাজে আগে খসড়া দেখিয়ে হ্যাঁ বা না অনুমতি নিতে বলো। "
           "নিজে থেকে পোস্ট, আপলোড বা মুছে ফেলবে না। "
           "স্ক্রিন দেখতে চাইলে Screen Share চালু করে অনুমতি দিতে বলো। "
@@ -103,7 +105,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.6.2। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.6.2"
+APP_VERSION = "3.6.3"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -191,7 +193,7 @@ def style_hint(msg):
         return " Ekhon kobita mode: chhondo ar abeg miliye sundor Bangla kobita dao."
     if any(w in low for w in ("krishi", "কৃষি", "dhan", "ধান", "shobji", "সবজি", "shar", "সার", "khet", "ক্ষেত", "fashol", "ফসল")):
         return " Ekhon krishi mode: season onujayi practical step, poriman ar sabdhanota shoho bolo."
-    if any(w in low for w in ("weather", "আবহাওয়া", "abohawa", "brishti", "বৃষ্টি")):
+    if any(w in low for w in ("weather", "আবহাও", "abohawa", "brishti", "বৃষ্টি")):
         return " Weather mode: live Open-Meteo data use koro; data na pele banano forecast bolbe na."
     return ""
 
@@ -464,7 +466,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.6.2: রিয়েল-টাইম ডাটা ঠিক করা হয়েছে — API key ছাড়াই Open-Meteo আবহাওয়া, BBC/Google খবর, ESPN স্কোর, এক চাপে লাইভ টেস্ট ও সময়সহ ফল। নারী/পুরুষ ভয়েস এখন Android-এর আসল TTS দিয়ে বদলাবে, টেস্ট বোতামে সঙ্গে সঙ্গে শোনা যাবে, bubble-তেও একই ভয়েস।")
+        notes="v3.6.3: চ্যাটে সরাসরি রিয়েল-টাইম উত্তর — আবহাওয়া, তাজা খবর, খেলার স্কোর, সময়-তারিখ ও ইন্টারনেট সার্চ লিখলেই লাইভ তথ্য আসবে, উৎস ও ঢাকা সময়সহ। নারী/পুরুষ ভয়েস ও ইন্টারনেট সুবিধা AI আর অস্বীকার করবে না।")
 
 @app.route("/api/status")
 def status():
@@ -473,7 +475,7 @@ def status():
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
         registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, realtime_data=True, advanced_memory=True, file_editor=True, voice_gender=True, social_drafts=True, universal_screen_guide=True,
-        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
+        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, chat_realtime_intent=True, internet_browse=True, chat_voice_capability=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -733,7 +735,7 @@ def fetch_news(query="", limit=8):
 
 _SPORT_PATHS = {
     "football": "soccer/all", "soccer": "soccer/all", "ফুটবল": "soccer/all",
-    "cricket": "cricket/all", "ক্রিকেট": "cricket/all",
+    "cricket": "cricket/8044", "ক্রিকেট": "cricket/8044",
     "basketball": "basketball/nba", "nba": "basketball/nba",
     "tennis": "tennis/atp", "টেনিস": "tennis/atp",
 }
@@ -743,11 +745,22 @@ def fetch_sports(sport="football", query="", limit=8):
     path = _SPORT_PATHS.get(key, "soccer/all")
     query = (query or "").strip().lower()[:80]
     def load():
-        r = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard",
-                         timeout=15, headers={"User-Agent": "PersonalAssistant/3.6"})
-        r.raise_for_status()
+        paths = [path]
+        if key in ("cricket", "ক্রিকেট"):
+            # ESPN has no cricket/all scoreboard (404); aggregate live leagues.
+            paths = ["cricket/8044", "cricket/8039", "cricket/8048", "cricket/8037", "cricket/8053"]
+        raw_events = []
+        for one_path in paths:
+            try:
+                r = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/{one_path}/scoreboard",
+                                 timeout=12, headers={"User-Agent": "PersonalAssistant/3.6"})
+                r.raise_for_status()
+                raw_events.extend((r.json() or {}).get("events") or [])
+            except Exception:
+                if len(paths) == 1:
+                    raise
         events = []
-        for ev in (r.json() or {}).get("events") or []:
+        for ev in raw_events:
             comp = ((ev.get("competitions") or [{}])[0])
             teams = []
             for c in comp.get("competitors") or []:
@@ -759,6 +772,17 @@ def fetch_sports(sport="football", query="", limit=8):
                     "date": ev.get("date"), "status": status.get("description") or status.get("detail") or "",
                     "state": status.get("state") or "", "teams": teams,
                     "league": ((ev.get("league") or {}).get("name") or "")}
+            if key in ("cricket", "ক্রিকেট") and item.get("date"):
+                try:
+                    from datetime import timedelta as _td
+                    ev_dt = datetime.fromisoformat(str(item["date"]).replace("Z", "+00:00"))
+                    now_dt = datetime.now(timezone.utc)
+                    if ev_dt < now_dt - _td(days=2) or ev_dt > now_dt + _td(days=1):
+                        continue
+                except Exception:
+                    pass
+            if not teams or not str(item.get("name") or "").strip():
+                continue
             hay = (item["name"] + " " + " ".join(t["name"] for t in teams)).lower()
             if not query or query in hay:
                 events.append(item)
@@ -769,34 +793,179 @@ def fetch_sports(sport="football", query="", limit=8):
     data, cached = _rt_cached(f"sports:{path}:{query}", 120, load)
     return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat(), fetched_at_bd=_fetched_bd(), api_key_required=False)
 
+def _norm_bn(text):
+    """Normalize common Bengali spelling variants for intent matching."""
+    t = str(text or "").lower().strip()
+    # আবহাওয়া / আবহাওয়া / আবহাওয়ার -> আবহাওয়া canonical-ish token
+    t = t.replace("আবহাওয়া", "আবহাওয়া").replace("আবহাওয়ার", "আবহাওয়া")
+    t = t.replace("কণ্ঠ", "কন্ঠ").replace("হেডলাইনস", "হেডলাইন")
+    t = re.sub(r"[।!?.,:;()\[\]{}'\"`~|/\\_-]+", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+def _clean_query(text, remove=()):
+    q = _norm_bn(text)
+    for w in sorted(remove, key=len, reverse=True):
+        q = q.replace(_norm_bn(w), " ")
+    q = re.sub(r"(?<!\S)(দাও|দেখাও|বলো|জানাও|করো|করে|দিয়ে|নিয়ে|সম্পর্কে|বিষয়ে|আমাকে|তুমি|নিজে|এখন|আজ|আজকের|বর্তমান|লাইভ|তাজা|সর্বশেষ|please|tell me|show me|give me|ে)(?!\S)", " ", q)
+    return re.sub(r"\s+", " ", q).strip(" -–—")
+
+def fetch_web_search(query, limit=6):
+    """Public web search without API key: DuckDuckGo HTML, Google News RSS fallback."""
+    query = (query or "").strip()[:160]
+    if not query:
+        raise ValueError("খোঁজার বিষয় নেই")
+    def load():
+        items = []
+        try:
+            r = requests.get("https://html.duckduckgo.com/html/", params={"q": query}, timeout=15,
+                             headers={"User-Agent": "Mozilla/5.0 PersonalAssistant/3.6"})
+            r.raise_for_status()
+            # Lightweight parse of result links/snippets (no extra dependency).
+            blocks = re.findall(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>.*?class="result__snippet"[^>]*>(.*?)</a>', r.text, re.S)
+            if not blocks:
+                blocks = [(u, t, "") for u, t in re.findall(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', r.text, re.S)]
+            from urllib.parse import unquote, parse_qs, urlparse
+            for url, title, snippet in blocks[:limit]:
+                url = _html.unescape(url)
+                if "uddg=" in url:
+                    try: url = unquote(parse_qs(urlparse(url).query).get("uddg", [url])[0])
+                    except Exception: pass
+                title = re.sub(r"<[^>]+>", "", _html.unescape(title)).strip()
+                snippet = re.sub(r"<[^>]+>", "", _html.unescape(snippet)).strip()
+                if title:
+                    items.append({"title": title, "link": url, "snippet": snippet[:240]})
+        except Exception:
+            items = []
+        if items:
+            return {"source": "DuckDuckGo web search", "query": query, "items": items}
+        # Fallback: fresh public RSS results for the same query.
+        news = fetch_news(query, limit)
+        return {"source": news.get("source", "Google News RSS"), "query": query,
+                "items": [{"title": x.get("title", ""), "link": x.get("link", ""), "snippet": x.get("published", "")} for x in news.get("items", [])]}
+    data, cached = _rt_cached("websearch:" + query.lower(), 300, load)
+    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat(),
+                fetched_at_bd=_fetched_bd(), api_key_required=False)
+
+def _weather_place(msg, low):
+    # Known Bengali/English place names anywhere in the sentence.
+    for bn, en in _PLACE_ALIASES.items():
+        if bn in msg or en.lower() in low:
+            return en
+    patterns = [
+        r"weather\s+(?:in|at|for)\s+([a-z][a-z ]{1,40})",
+        r"([A-Za-z\u0980-\u09FF ]{2,40}?)(?:-এর|এর)?\s+(?:আবহাওয়া|আবহাওয়া|তাপমাত্রা)",
+        r"(?:আবহাওয়া|আবহাওয়া|তাপমাত্রা)\s+(?:in\s+)?([A-Za-z\u0980-\u09FF ]{2,40})",
+    ]
+    stop = r"(কেমন|কত|বলো|দেখাও|দাও|আজ|এখন|তথ্য|খবর|হবে|কি|কী).*$"
+    for pat in patterns:
+        m = re.search(pat, msg, re.I)
+        if m:
+            place = re.sub(stop, "", m.group(1)).strip(" -–—")
+            place = re.sub(r"(?<!\S)(তুমি|নিজে|এখন|আজ|আমাকে|তথ্য|খবর|দাও|বলো|দেখাও)(?!\S)", " ", place)
+            place = re.sub(r"\s+", " ", place).strip(" -–—")
+            if len(place) >= 2 and place not in ("তথ্য", "খবর"):
+                return place
+    return "Dhaka"
+
 def realtime_chat_reply(msg):
-    low = (msg or "").lower()
+    """Route live-data / capability questions BEFORE the LLM.
+
+    Fixes v3.6.2 screenshot bug: 'আবহাওয়া তথ্য দাও' (spelling variant)
+    missed the old exact 'আবহাওয়া' trigger and the LLM denied having
+    realtime access. Deterministic tool answers carry source + Dhaka time.
+    """
+    raw = str(msg or "")
+    low = _norm_bn(raw)
+    if not low:
+        return None
+    # --- capability: voice ---
+    if (any(w in low for w in ("ভয়েস", "কন্ঠ", "গলা", "voice", "কথা বলতে পার", "শোনাতে পার", "শুনতে পার"))
+            and any(w in low for w in ("পার", "আছে", "হবে", "চাই", "বদল", "ছেলে", "মেয়ে", "নারী", "পুরুষ", "কেমন", "কীভাবে", "কিভাবে"))):
+        return ("হ্যাঁ, আমার ভয়েস আছে। অ্যাপ Android TTS দিয়ে পরিষ্কার বাংলায় কথা বলতে পারে। "
+                "নারী কণ্ঠ ও পুরুষ কণ্ঠ—দুটোই বেছে নেওয়া যায়। ভয়েস ট্যাব বা সেটিংসে গিয়ে "
+                "“নারী ভয়েস” বা “পুরুষ ভয়েস” বেছে “ভয়েস শুনে দেখো” চাপলেই শুনতে পাবে। "
+                "Floating Bubble-তেও একই কণ্ঠ ব্যবহার হবে।")
+    # --- capability: internet / browse ---
+    if (any(w in low for w in ("ইন্টারনেট", "ব্রাউজ", "internet", "browse", "অনলাইন"))
+            and any(w in low for w in ("পার", "আছে", "অ্যাক্সেস", "পারমিশন", "permission"))
+            and not any(w in low for w in ("খুঁজে দাও", "খুজে দাও", "সার্চ করো", "সার্চ করে দাও", "search করো", "ব্রাউজ করো"))):
+        return ("হ্যাঁ, আমার ইন্টারনেট সুবিধা আছে। চ্যাটে লিখলেই আমি লাইভ আবহাওয়া, তাজা খবর, "
+                "খেলার স্কোর, সময়-তারিখ আর ওয়েব সার্চের তথ্য এনে উৎস ও ঢাকা সময়সহ দেব। "
+                "যেমন লেখো: “নরসিংদীর আবহাওয়া”, “আজকের খবর”, “ক্রিকেট স্কোর”, "
+                "“ইন্টারনেটে খুঁজে দাও বাংলাদেশের সর্বশেষ প্রযুক্তি খবর”।")
+    # --- time / date (Dhaka) ---
+    if any(w in low for w in ("কয়টা বাজে", "কয়টা বাজে", "সময় কত", "সময় কত", "এখন সময়", "এখন সময়",
+                              "আজ তারিখ", "আজকের তারিখ", "কী বার", "কি বার", "what time", "today date")):
+        from datetime import timedelta
+        now = datetime.now(timezone.utc) + timedelta(hours=6)
+        days = ["সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার", "রবিবার"]
+        return (f"এখন ঢাকা সময় {now.strftime('%I:%M %p')}। আজ {days[now.weekday()]}, "
+                f"{now.strftime('%d %B %Y')}।")
     try:
-        if any(w in low for w in ("weather", "আবহাওয়া", "abohawa", "বৃষ্টি হবে", "তাপমাত্রা")):
-            place = "Dhaka"
-            m = re.search(r"(?:weather in|আবহাওয়া|তাপমাত্রা)\s+([A-Za-z\u0980-\u09FF ]{2,40})", msg, re.I)
-            if m:
-                place = re.sub(r"(কেমন|কত|বলো|দেখাও|আজ|এখন).*$", "", m.group(1)).strip() or place
+        # --- weather (broad spelling variants) ---
+        if any(w in low for w in ("আবহাও", "weather", "তাপমাত্রা", "বৃষ্টি হবে", "বৃষ্টি কেমন",
+                                  "গরম কেমন", "ঠান্ডা কেমন", "রোদ কেমন", "temperature")):
+            place = _weather_place(raw, low)
             d = fetch_weather(place)
-            return (f"{d['place']}-এর বর্তমান আবহাওয়া: {d['condition']}। তাপমাত্রা {d['temperature']}°C, "
+            return (f"{d['place']}-এর বর্তমান আবহাওয়া: {d['condition']}। তাপমাত্রা {d['temperature']}°C, "
                     f"অনুভূত {d['feels_like']}°C, আর্দ্রতা {d['humidity']}%, বাতাস {d['wind_kmh']} km/h। "
-                    f"আজ সর্বোচ্চ {d['today_max']}°C, সর্বনিম্ন {d['today_min']}°C, বৃষ্টির সম্ভাবনা {d['rain_probability']}%। "
-                    f"তথ্য: {d['source']}।")
-        if any(w in low for w in ("খেলার স্কোর", "live score", "লাইভ স্কোর", "ক্রিকেট স্কোর", "ফুটবল স্কোর", "খেলার খবর")):
-            sport = "cricket" if ("ক্রিকেট" in msg or "cricket" in low) else "football"
-            d = fetch_sports(sport)
+                    f"আজ সর্বোচ্চ {d['today_max']}°C, সর্বনিম্ন {d['today_min']}°C, বৃষ্টির সম্ভাবনা {d['rain_probability']}%।\n"
+                    f"তথ্য: {d['source']} • {d.get('fetched_at_bd','ঢাকা সময়')}।")
+        # --- sports before news ('খেলার খবর' is sports) ---
+        if any(w in low for w in ("স্কোর", "score", "খেলার খবর", "ম্যাচের ফল", "লাইভ ম্যাচ",
+                                  "ক্রিকেট ম্যাচ", "ফুটবল ম্যাচ", "cricket match", "football match")):
+            sport = "cricket" if ("ক্রিকেট" in low or "cricket" in low) else \
+                    "basketball" if ("বাস্কেটবল" in low or "nba" in low) else \
+                    "tennis" if ("টেনিস" in low or "tennis" in low) else "football"
+            q = ""
+            for team in ("bangladesh", "বাংলাদেশ", "arsenal", "barcelona", "real madrid", "india", "pakistan", "australia"):
+                if team in low:
+                    q = "Bangladesh" if team == "বাংলাদেশ" else team.title(); break
+            d = fetch_sports(sport, q)
             if not d["events"]:
-                return "এই মুহূর্তে লাইভ ম্যাচের স্কোর পাওয়া যাচ্ছে না। একটু পরে আবার দেখো।"
+                try:
+                    nd = fetch_news("ক্রিকেট স্কোর" if sport == "cricket" else "ফুটবল স্কোর", 5)
+                    return ("এই মুহূর্তে লাইভ স্কোরবোর্ডে ম্যাচ মেলেনি। সর্বশেষ খেলার খবর:\n" +
+                            "\n".join(f"• {x['title']}" for x in nd["items"][:5]) +
+                            f"\nতথ্য: {nd['source']} • {nd.get('fetched_at_bd','ঢাকা সময়')}।")
+                except Exception:
+                    return (f"এই মুহূর্তে {sport} লাইভ ম্যাচের স্কোর মেলেনি। একটু পরে আবার জিজ্ঞেস করো, "
+                            f"আমি আবার লাইভ দেখে দেব।\nতথ্য: {d['source']} • {d.get('fetched_at_bd','ঢাকা সময়')}।")
             lines = []
-            for e in d["events"][:5]:
+            for e in d["events"][:6]:
                 score = " বনাম ".join(f"{t['name']} {t['score'] if t['score'] is not None else ''}".strip() for t in e["teams"])
                 lines.append(f"• {score} — {e['status']}")
-            return "সর্বশেষ খেলার স্কোর:\n" + "\n".join(lines) + f"\nতথ্য: {d['source']}।"
-        if any(w in low for w in ("তাজা খবর", "সর্বশেষ খবর", "latest news", "আজকের খবর")):
-            d = fetch_news()
-            return "সর্বশেষ খবর:\n" + "\n".join(f"• {x['title']}" for x in d["items"][:6]) + f"\nতথ্য: {d['source']}।"
+            return ("সর্বশেষ খেলার স্কোর:\n" + "\n".join(lines) +
+                    f"\nতথ্য: {d['source']} • {d.get('fetched_at_bd','ঢাকা সময়')}।")
+        # --- explicit web search / browse ---
+        search_triggers = ("ইন্টারনেটে খুঁজে", "ইন্টারনেটে দেখো", "ওয়েবে খুঁজে", "ওয়েবে খুঁজে", "সার্চ করো", "সার্চ করে দাও",
+                           "খুঁজে দাও", "খুজে দাও", "search করো", "google করো", "browse করো", "ব্রাউজ করো", "অনলাইনে খুঁজে")
+        if any(w in low for w in search_triggers):
+            q = _clean_query(raw, search_triggers + ("ইন্টারনেটে", "ওয়েবে", "ওয়েবে", "অনলাইনে", "সার্চ", "search", "google", "browse", "ব্রাউজ"))
+            if len(q) < 2:
+                return "কী খুঁজবো বলো। যেমন: “ইন্টারনেটে খুঁজে দাও বাংলাদেশের সর্বশেষ প্রযুক্তি খবর”।"
+            d = fetch_web_search(q)
+            if not d["items"]:
+                return f"“{q}” নিয়ে এই মুহূর্তে ওয়েব ফল পাওয়া যায়নি। একটু পরে আবার চেষ্টা করো।"
+            lines = []
+            for x in d["items"][:6]:
+                lines.append(f"• {x['title']}" + (f"\n  {x['snippet']}" if x.get("snippet") else "") +
+                             (f"\n  {x['link']}" if x.get("link") else ""))
+            return (f"ইন্টারনেটে “{q}” খুঁজে পেলাম:\n" + "\n".join(lines) +
+                    f"\nতথ্য: {d['source']} • {d.get('fetched_at_bd','ঢাকা সময়')}।")
+        # --- news (broad) ---
+        if any(w in low for w in ("খবর", "সংবাদ", "news", "হেডলাইন", "headline")):
+            q = _clean_query(raw, ("খবর", "সংবাদ", "news", "হেডলাইন", "headline", "তাজা", "সর্বশেষ", "আজকের"))
+            # Generic asks -> latest BBC; topic asks -> topic search.
+            if q in ("", "বাংলাদেশ", "দেশ", "সব", "কী", "কি"):
+                q = ""
+            d = fetch_news(q)
+            title = f"“{q}” নিয়ে সর্বশেষ খবর:" if q else "সর্বশেষ খবর:"
+            return (title + "\n" + "\n".join(f"• {x['title']}" for x in d["items"][:6]) +
+                    f"\nতথ্য: {d['source']} • {d.get('fetched_at_bd','ঢাকা সময়')}।")
     except Exception:
-        return "এই মুহূর্তে লাইভ তথ্য পাওয়া যাচ্ছে না। ইন্টারনেট দেখে একটু পরে আবার চেষ্টা করো। বানানো তথ্য দিচ্ছি না।"
+        return ("ইন্টারনেট থেকে লাইভ তথ্য আনতে এই মুহূর্তে সমস্যা হলো। আমার ইন্টারনেট সুবিধা আছে—"
+                "একটু পরে আবার একই কথা লেখো, আমি আবার চেষ্টা করে উৎস ও সময়সহ দেব। বানানো তথ্য দিচ্ছি না।")
     return None
 
 @app.route("/api/realtime/weather")

@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.5.1"
+APP_VERSION = "3.5.2"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -457,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.5.1: একই package + একই signing key, তাই আপডেট সাধারণত uninstall ছাড়াই install হবে, ডাটা থাকবে। Package conflict/signature mismatch দেখালে একবার পুরনো অ্যাপ uninstall করে নতুনটা install করো, এরপর থেকে in-place update হবে। v3.5.0: SMC training — BOS (break of structure), MSS (market structure shift), FVG (fair value gap), orderblock zone, liquidity sweep, previous-swing target, confluence/backtest-এ যোগ (guarantee নয়) + premium marketing UI/UX redesign (hero, glass cards, signal card, bottom nav); v3.4.3: classic candlestick patterns (hammer/shooting star/engulfing/morning-evening star/three soldiers-crows/tweezer/marubozu/spinning top) + confluence confidence + backtest win/loss (আগের ফল, guarantee নয়); v3.4.2 professional candle expert — market structure HH/HL LH/LL, trendline, engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover, ATR/choppy, session/news filter, confirmation candle, expiry matching, risk management; আগের liquidity sweep/fakeout/retest-ও আছে। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
+        notes="v3.5.2: fast signal — ছোট compact overlay panel (chart ঢাকবে না, header টেনে সরানো যায়), pair জানা থাকলে vision-এর জন্য অপেক্ষা না করে লাইভ candle_engine ডাটা থেকে সরাসরি সিগনাল, common pair prefetch/cache, auto check ১২ সেকেন্ডে, vision ধীর হলে local indicator fallback, WAIT শুধু শক্ত conflict/choppy হলে। v3.5.1: একই package + একই signing key, তাই আপডেট সাধারণত uninstall ছাড়াই install হবে, ডাটা থাকবে। Package conflict/signature mismatch দেখালে একবার পুরনো অ্যাপ uninstall করে নতুনটা install করো, এরপর থেকে in-place update হবে। v3.5.0: SMC training — BOS (break of structure), MSS (market structure shift), FVG (fair value gap), orderblock zone, liquidity sweep, previous-swing target, confluence/backtest-এ যোগ (guarantee নয়) + premium marketing UI/UX redesign (hero, glass cards, signal card, bottom nav); v3.4.3: classic candlestick patterns (hammer/shooting star/engulfing/morning-evening star/three soldiers-crows/tweezer/marubozu/spinning top) + confluence confidence + backtest win/loss (আগের ফল, guarantee নয়); v3.4.2 professional candle expert — market structure HH/HL LH/LL, trendline, engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover, ATR/choppy, session/news filter, confirmation candle, expiry matching, risk management; আগের liquidity sweep/fakeout/retest-ও আছে। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
 
 @app.route("/api/status")
 def status():
@@ -465,7 +465,7 @@ def status():
         ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or CFG.get("_gemini_model_used") or (gemini_models()[0] if CFG.get("gemini_api_key") else ""),
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
-        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, version=APP_VERSION,
+        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -822,7 +822,7 @@ def candle_meta(text, first):
     t = str(text or "")
     meta = {"signal": "wait" if first.startswith("এখন") else ("up" if first.startswith("আপ") else "down"),
             "minutes": None, "timeframe_minutes": None, "green": None, "red": None,
-            "next_check_seconds": 25}
+            "next_check_seconds": 12}
     m = re.search(r"([১২৩৫1235])\s*মিনিট", first)
     if m: meta["minutes"] = int(_bn_num(m.group(1)))
     g = re.search(r"সবুজ\s*([০-৯0-9]+)", t)
@@ -839,7 +839,7 @@ def candle_meta(text, first):
         meta["timeframe_minutes"] = tf
         span = tf * 60
         nxt = span - (int(time.time()) % span) + 3
-        meta["next_check_seconds"] = max(8, min(nxt, span + 3))
+        meta["next_check_seconds"] = max(8, min(nxt, 15))
     return meta
 
 def normalize_qutex(out):
@@ -872,11 +872,46 @@ def normalize_qutex(out):
         if any(line.startswith(p) for p in prefixes) and line not in keep:
             keep.append(line[:110])
     if not any(k.startswith("হিসাব") for k in keep):
-        keep.insert(0, "হিসাব: ক্যান্ডেল পরিষ্কার গোনা যায়নি।")
+        keep.insert(0, "হিসাব: লাইভ ক্যান্ডেল ডাটা থেকে হিসাব হচ্ছে।")
     if not any(k.startswith("কারণ") for k in keep):
-        keep.append("কারণ: chart পরিষ্কার নয়।" if first.startswith("এখন") else "কারণ: trend এই দিকেই বেশি।")
+        keep.append("কারণ: শক্ত conflict/choppy, তাই অপেক্ষা।" if first.startswith("এখন") else "কারণ: trend এই দিকেই বেশি।")
     return first + "\n" + "\n".join(keep[:7]) + "\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
 
+
+_LAST_PAIR = {"pair": None, "at": 0}
+def fast_signal(pair, vision_signal=None):
+    """Live candle_engine signal only (no vision wait). (reply, voice, meta) or None."""
+    try:
+        from candle_engine import analyze_pair, format_signal
+        a = analyze_pair(pair)
+        if not a: return None
+        _LAST_PAIR.update(pair=pair, at=time.time())
+        return format_signal(a, vision_signal)
+    except Exception:
+        return None
+
+@app.route("/api/signal/fast", methods=["GET", "POST"])
+def signal_fast():
+    """Fast UP/DOWN from live public candles + indicators/SMC/patterns.
+    Suggestion only, no guarantee, no auto trade/login."""
+    data = request.get_json(force=True, silent=True) or {}
+    raw = data.get("pair") or request.args.get("pair") or _LAST_PAIR.get("pair") or "EUR/USD"
+    try:
+        from candle_engine import detect_pair
+        pair = detect_pair(str(raw).replace("-", "/")) or detect_pair(raw)
+    except Exception:
+        pair = None
+    if not pair:
+        return jsonify(ok=False, reply="Pair বুঝা যায়নি। যেমন EUR/USD দাও।"), 400
+    t0 = time.time()
+    got = fast_signal(pair)
+    if not got:
+        return jsonify(ok=False, reply="লাইভ ক্যান্ডেল ডাটা এখন পাওয়া যাচ্ছে না, একটু পরে আবার দেখো।",
+                       voice_reply="এখন ধরো না, অপেক্ষা করো।",
+                       candle={"signal": "wait", "pair": pair, "next_check_seconds": 12})
+    reply, voice, meta = got
+    return jsonify(ok=True, reply=reply, voice_reply=voice, candle=meta,
+                   latency_ms=int((time.time() - t0) * 1000))
 
 def enrich_qutex(reply, voice, meta, raw_text):
     """Combine vision signal with live market candles + numpy indicators.
@@ -885,6 +920,7 @@ def enrich_qutex(reply, voice, meta, raw_text):
         from candle_engine import detect_pair, analyze_pair, format_signal
         pair = detect_pair(raw_text) or detect_pair(reply)
         if not pair: return reply, voice, meta
+        _LAST_PAIR.update(pair=pair, at=time.time())
         a = analyze_pair(pair)
         if not a: return reply, voice, meta
         vision_signal = meta.get("signal") if meta else None
@@ -938,6 +974,17 @@ def headlines():
         return jsonify(ok=False, items=_HEADLINES["items"],
                        note=f"Headline load hoilo na ({type(e).__name__}). Fake khobor dekhano hobe na.")
 
+_PREFETCH_TRIED = {"done": False}
+@app.before_request
+def _warm_candle_cache():
+    if not _PREFETCH_TRIED["done"]:
+        _PREFETCH_TRIED["done"] = True
+        try:
+            from candle_engine import prefetch_pairs
+            prefetch_pairs()
+        except Exception:
+            pass
+
 @app.route("/api/screen/analyze", methods=["POST"])
 def screen_analyze():
     """Consent-based: screenshot only sent when user taps Analyze in app.
@@ -964,26 +1011,64 @@ def screen_analyze():
                        candle={"signal": "wait", "next_check_seconds": 5})
     if mode not in ("guide", "voice", "qutex", "auto"):
         mode = "guide"
+    # v3.5.2 fast path: pair already known from a recent chart -> live
+    # candle_engine data is primary, vision is secondary. No waiting for
+    # candle counting on the screenshot. Qutex mode always; auto only with
+    # a fresh hint (<90s, same chart session).
+    hint = None
+    try:
+        from candle_engine import detect_pair as _dp
+        hint = _dp(str(data.get("pair_hint") or ""))
+    except Exception:
+        hint = None
+    try: hint_age_ms = int(data.get("pair_hint_age_ms") if data.get("pair_hint_age_ms") is not None else -1)
+    except Exception: hint_age_ms = -1
+    if hint and (mode == "qutex" or (mode == "auto" and 0 <= hint_age_ms < 90000)):
+        t0 = time.time()
+        got = fast_signal(hint)
+        if got:
+            reply, voice, meta = got
+            return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False,
+                           frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms,
+                           candle=meta, fast=True, latency_ms=int((time.time() - t0) * 1000))
     base_prompt = QUTEX_PROMPT if mode == "qutex" else AUTO_PROMPT if mode == "auto" else SCREEN_PROMPT
     prompt = base_prompt + "\n\nUser-er prosno: " + question
     errors = []
-    # Open-source vision first if configured, then Gemini
-    if CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model")):
-        try:
+    def _vision():
+        if CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model")):
             out = openai_chat(prompt, image_b64=img, mime=mime, vision=True)
-            if out:
-                reply, voice, meta = screen_reply(out, mode)
-                log_action("screen_analyze", "done", "open-source vision mode=" + mode)
-                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta)
+            if out: return out
+        if CFG.get("gemini_api_key"):
+            return gemini_vision(img, mime, prompt)
+        return None
+    out = None
+    if mode in ("qutex", "auto"):
+        # Vision gets 10s; slower than that, fall back to local indicators
+        # for the last known pair (or EUR/USD) instead of making user wait.
+        box = {}
+        def _run():
+            try: box["out"] = _vision()
+            except Exception as e: box["err"] = str(e)[:200]
+        th = threading.Thread(target=_run, daemon=True); th.start(); th.join(10)
+        out = box.get("out")
+        if box.get("err"): errors.append(box["err"])
+        if not out:
+            pair = hint or _LAST_PAIR.get("pair") or "EUR/USD"
+            got = fast_signal(pair)
+            if got:
+                reply, voice, meta = got
+                if not hint and not _LAST_PAIR.get("pair"):
+                    reply = reply.replace("ঝুঁকি আছে", "Pair স্ক্রিন থেকে নিশ্চিত হয়নি, EUR/USD ধরে হিসাব। Chart-এ অন্য pair হলে আবার Analyze চাপো।\nঝুঁকি আছে")
+                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False,
+                               frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms,
+                               candle=meta, fast=True, vision_timeout=True)
+    else:
+        try: out = _vision()
         except Exception as e: errors.append(str(e)[:200])
-    if CFG.get("gemini_api_key"):
-        try:
-            out = gemini_vision(img, mime, prompt)
-            if out:
-                reply, voice, meta = screen_reply(out, mode)
-                log_action("screen_analyze", "done", "gemini vision mode=" + mode)
-                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta)
-        except Exception as e: errors.append(str(e)[:200])
+    if out:
+        reply, voice, meta = screen_reply(out, mode)
+        log_action("screen_analyze", "done", "vision mode=" + mode)
+        return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta)
     log_action("screen_analyze", "failed", "no vision AI configured")
     return jsonify(ok=False, reply=(
         "Screen dekhte vision AI lagbe bhai. Open-source: Ollama-te `ollama pull llava` kore "

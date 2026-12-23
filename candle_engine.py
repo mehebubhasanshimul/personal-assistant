@@ -14,7 +14,7 @@ ATR volatility/choppy filter, session filter and confirmation candle,
 and scores UP / DOWN / WAIT with a suggested expiry minute (1/2/3/5).
 Analysis suggestion only -- no guarantee, no auto trade, no broker login.
 """
-import re, time
+import re, time, threading
 from datetime import datetime, timezone
 import numpy as np
 import requests
@@ -29,6 +29,10 @@ PAIR_SYMBOLS = {
     "DXY": "DX-Y.NYB", "USD INDEX": "DX-Y.NYB",
 }
 _CACHE = {}  # symbol -> (at, candles)
+_ANALYSIS_CACHE = {}  # pair -> (at, analysis dict)
+_BACKTEST_CACHE = {}  # (pair, expiry) -> (at, backtest dict)
+_PREFETCH_STARTED = False
+PREFETCH_PAIRS = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "XAU/USD", "BTC/USD"]
 
 def detect_pair(text):
     t = str(text or "").upper()
@@ -46,12 +50,16 @@ def fetch_candles(pair, interval="1m", rng="1d"):
     if not symbol: return None
     now = time.time()
     hit = _CACHE.get(symbol)
-    if hit and now - hit[0] < 25: return hit[1]
+    if hit and now - hit[0] < 8: return hit[1]
     r = requests.get(
         f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
-        params={"interval": interval, "range": rng}, timeout=15,
+        params={"interval": interval, "range": rng}, timeout=6,
         headers={"User-Agent": "Mozilla/5.0 PersonalAssistant/3.4"})
-    r.raise_for_status()
+    try:
+        r.raise_for_status()
+    except Exception:
+        if hit and now - hit[0] < 180: return hit[1]  # stale fallback, never block signal
+        raise
     result = r.json()["chart"]["result"][0]
     q = result["indicators"]["quote"][0]
     rows = []
@@ -212,7 +220,7 @@ def detect_smc(candles):
             add("bos", bos_dir, {"level": out["bos"]["level"]})
 
     # --- Liquidity sweep of the latest swing level ---
-    last = c[-1]; o, h, l, cl = [float(x) for x in last]
+    last = c[-1]; o, h, l, cl = [float(x) for x in last[:4]]
     body = abs(cl - o)
     if old_lows and l < old_lows[-1][1] - a * 0.05 and cl > old_lows[-1][1] \
             and (min(o, cl) - l) > max(body * 1.1, a * 0.3):
@@ -238,7 +246,7 @@ def detect_smc(candles):
 
     # --- Orderblock: opposite candle before a displacement break ---
     for j in range(len(c) - 1, max(len(c) - 16, 9) - 1, -1):
-        jo, jh, jl, jc = [float(x) for x in c[j]]
+        jo, jh, jl, jc = [float(x) for x in c[j][:4]]
         if abs(jc - jo) < a * 1.1:
             continue
         prior_hi = float(c[j - 8:j, 1].max()); prior_lo = float(c[j - 8:j, 2].min())
@@ -314,7 +322,7 @@ def detect_patterns(candles):
     support = float(prior[:, 2].min()); resistance = float(prior[:, 1].max())
     zone = min(max(a * 0.35, (resistance - support) * 0.03, 1e-9),
                max((resistance - support) * 0.06, 1e-9))
-    last = c[-1]; o, h, l, cl = [float(x) for x in last]
+    last = c[-1]; o, h, l, cl = [float(x) for x in last[:4]]
     body = abs(cl - o); upper = h - max(o, cl); lower = min(o, cl) - l
     tol = zone * 0.5
     out = {"pattern": "none", "direction": "wait", "entry_quality": "normal",
@@ -361,7 +369,7 @@ def detect_patterns(candles):
 
     # Confirmation-based candlestick patterns. A setup without a confirming
     # close is not traded: doji/inside bar in a range means wait.
-    prev = c[-2]; po,ph,pl,pc = [float(x) for x in prev]
+    prev = c[-2]; po,ph,pl,pc = [float(x) for x in prev[:4]]
     rng_last = max(h-l,1e-9)
     if body <= rng_last*0.1 and upper>=body*1.5 and lower>=body*1.5:
         out.update(pattern="doji", direction="wait", entry_quality="risky", confirmation="none",
@@ -569,7 +577,8 @@ def analyze_candles(candles, now_utc=None):
     # Safe pattern against the indicator trend = conflict, prefer WAIT.
     if (pat["direction"] == "up" and score < 0) or (pat["direction"] == "down" and score > 0):
         score *= 0.35
-    signal = "up" if score >= 1.4 else "down" if score <= -1.4 else "wait"
+    # Fast signal: WAIT only on weak/conflicting/choppy score (damped above).
+    signal = "up" if score >= 1.0 else "down" if score <= -1.0 else "wait"
     strength = abs(score)
     # Expiry: strong fast move -> shorter; slow clear trend -> longer.
     vol = a / price if price else 0
@@ -614,13 +623,42 @@ def backtest_candles(candles, expiry=2, step=5):
             "winrate":round(wins/total*100,1) if total else None,"expiry":expiry}
 
 def analyze_pair(pair):
+    now = time.time()
+    hit = _ANALYSIS_CACHE.get(pair)
+    if hit and now - hit[0] < 8:
+        return dict(hit[1])
     candles = fetch_candles(pair)
-    if candles is None: return None
+    if candles is None:
+        return dict(hit[1]) if hit and now - hit[0] < 180 else None
     out = analyze_candles(candles)
     out["pair"] = pair; out["candles"] = int(len(candles))
-    try: out["backtest"] = backtest_candles(candles, expiry=out["minutes"] if out["signal"]!="wait" else 2)
-    except Exception: out["backtest"] = None
-    return out
+    expiry = out["minutes"] if out["signal"] != "wait" else 2
+    bt_hit = _BACKTEST_CACHE.get((pair, expiry))
+    if bt_hit and now - bt_hit[0] < 90:
+        out["backtest"] = bt_hit[1]
+    else:
+        try:
+            out["backtest"] = backtest_candles(candles, expiry=expiry)
+            _BACKTEST_CACHE[(pair, expiry)] = (now, out["backtest"])
+        except Exception:
+            out["backtest"] = bt_hit[1] if bt_hit else None
+    _ANALYSIS_CACHE[pair] = (now, out)
+    return dict(out)
+
+def prefetch_pairs():
+    """Warm candle+analysis cache for common pairs so a signal is instant.
+    Background only; failures are ignored, live fetch still works on demand."""
+    global _PREFETCH_STARTED
+    if _PREFETCH_STARTED: return False
+    _PREFETCH_STARTED = True
+    def loop():
+        while True:
+            for pair in PREFETCH_PAIRS:
+                try: analyze_pair(pair)
+                except Exception: pass
+            time.sleep(15)
+    threading.Thread(target=loop, daemon=True, name="candle-prefetch").start()
+    return True
 
 _BN = {"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"}
 def bn(n): return "".join(_BN.get(c, c) for c in str(n))
@@ -630,7 +668,8 @@ def format_signal(a, vision_signal=None):
     score = a["score"]
     if vision_signal == "up": score += 0.8
     elif vision_signal == "down": score -= 0.8
-    signal = "up" if score >= 1.4 else "down" if score <= -1.4 else "wait"
+    # Fast signal: WAIT only on weak/conflicting/choppy score (damped above).
+    signal = "up" if score >= 1.0 else "down" if score <= -1.0 else "wait"
     minutes = a["minutes"] if signal != "wait" else 2
     if signal == "wait":
         first = "এখন ধরো না, অপেক্ষা করো।"
@@ -646,8 +685,7 @@ def format_signal(a, vision_signal=None):
         f"কৌশল: {pat.get('reason_bn', 'পরিষ্কার কৌশল দেখা যায়নি')}। {entry_bn}।",
         f"{(a.get('smc') or {}).get('reason_bn', 'SMC setup পরিষ্কার নয়')}।",
         f"কারণ: {', '.join(a['reasons'][:3])}। Score: {bn(round(score,1))}।",
-        f"Confluence: {bn(a.get('confluence',0))}টি মিল। Confidence: {bn(a.get('confidence',50))}% (নির্ভুল নয়)।",
-        f"Session: {a.get('session','')}। {a.get('volume_note','')}। News-এর সময় এড়াও।",
+        f"Confluence: {bn(a.get('confluence',0))}টি মিল। Confidence: {bn(a.get('confidence',50))}% (নির্ভুল নয়)। Session: {a.get('session','')}।",
         "ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো, পরপর হারলে থামো।",
     ]
     bt=a.get("backtest")
@@ -661,5 +699,5 @@ def format_signal(a, vision_signal=None):
             "ema_cross": pat.get("ema_cross"), "volatility": pat.get("volatility"),
             "smc": {k: (a.get("smc") or {}).get(k) for k in
                     ("direction", "strength", "events", "target", "target_kind")},
-            "next_check_seconds": 63}
+            "next_check_seconds": 12}
     return "\n".join(lines), first, meta

@@ -61,6 +61,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     private var saver = pendingSaver
     private var analyzing = false
     private var lastHash = ""
+    private var lastPair = ""
+    private var lastPairAtMs = 0L
     private var autoStatus: TextView? = null
     private val autoRunnable = object : Runnable {
         override fun run() {
@@ -69,7 +71,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                 analyze("auto", auto = true)
             } else {
                 updateAutoStatus()
-                scheduleAuto(if (saver) 45000L else 25000L)
+                scheduleAuto(if (saver) 30000L else 12000L)
             }
         }
     }
@@ -82,7 +84,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             !autoEnabled -> "🤖 Auto screen: বন্ধ"
             autoPaused -> "⏸ Auto screen: pause"
             !ScreenCaptureService.isRunning() -> "🤖 Auto screen: screen share চালু হলে নিজে দেখবে"
-            saver -> "🤖 Auto screen চালু (saver, ৪৫s)"
+            saver -> "🤖 Auto screen চালু (saver, ৩০s)"
             else -> "🤖 Auto screen চালু — নিজে দেখে ভয়েস দেবে"
         }
         handler.post { autoStatus?.text = s }
@@ -145,16 +147,16 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         wm = getSystemService(WindowManager::class.java)
 
         val bubble = Button(this).apply {
-            text = "🧠 AI"; textSize = 14f; setTextColor(Color.WHITE)
+            text = "🧠 AI"; textSize = 12f; setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             background = bg(Color.parseColor("#0e3a5c"), 28f, Color.parseColor("#22d3ee"))
-            setPadding(dp(12), dp(7), dp(12), dp(7))
+            setPadding(dp(9), dp(4), dp(9), dp(4)); minHeight = dp(34); minimumHeight = dp(34)
         }
         menu = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; visibility = View.GONE
             background = bg(Color.parseColor("#E60b1e3f"), 18f, Color.parseColor("#22d3ee"))
             setPadding(dp(10), dp(8), dp(10), dp(8))
-            layoutParams = LinearLayout.LayoutParams(dp(218), LinearLayout.LayoutParams.WRAP_CONTENT)
+            layoutParams = LinearLayout.LayoutParams(dp(196), LinearLayout.LayoutParams.WRAP_CONTENT)
             addView(btn("🔍 স্ক্রিন দেখো (Analyze)", Color.parseColor("#155e75")) { analyze("guide") })
             addView(btn("🎙️ ভয়েস গাইড", Color.parseColor("#4c1d95")) { analyze("voice") })
             addView(btn("📈 Qutex Analyze (UP/DOWN)", Color.parseColor("#14532d")) { analyze("qutex") })
@@ -169,40 +171,41 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                 Toast.makeText(this@OverlayService,
                     if (autoPaused) "Auto screen pause" else "Auto screen আবার চালু", Toast.LENGTH_SHORT).show()
             })
-            addView(btn("🔋 Saver চালু/বন্ধ (৪৫s)", Color.parseColor("#365314")) {
-                saver = !saver; updateAutoStatus(); scheduleAuto(if (saver) 45000L else 25000L)
+            addView(btn("🔋 Saver চালু/বন্ধ (৩০s)", Color.parseColor("#365314")) {
+                saver = !saver; updateAutoStatus(); scheduleAuto(if (saver) 30000L else 12000L)
             })
             addView(btn("▶ স্ক্রিন শেয়ার চালু করো", Color.parseColor("#155e75")) { openAppForScreen() })
             addView(btn("🏠 অ্যাপ খোলো", Color.parseColor("#334155")) { openApp() })
             addView(btn("⏹ Stop / বন্ধ", Color.parseColor("#7f1d1d")) { stopAll() })
         }
         panelText = TextView(this).apply {
-            setTextColor(Color.WHITE); textSize = 13f
-            setPadding(dp(6), dp(4), dp(6), dp(4))
+            setTextColor(Color.WHITE); textSize = 11.5f
+            setPadding(dp(5), dp(3), dp(5), dp(3))
         }
-        // Compact card: short scroll area so chart/BUY-SELL buttons stay visible.
+        // v3.5.2 compact card (196dp, 76dp scroll): chart/BUY-SELL stay visible.
         val scroll = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(132))
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(76))
             addView(panelText)
         }
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; visibility = View.GONE
             background = bg(Color.parseColor("#F20b1e3f"), 18f, Color.parseColor("#f472b6"))
-            setPadding(dp(8), dp(6), dp(8), dp(6))
-            layoutParams = LinearLayout.LayoutParams(dp(248), LinearLayout.LayoutParams.WRAP_CONTENT)
+            setPadding(dp(6), dp(4), dp(6), dp(4))
+            layoutParams = LinearLayout.LayoutParams(dp(196), LinearLayout.LayoutParams.WRAP_CONTENT)
             val header = LinearLayout(this@OverlayService).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             }
             header.addView(TextView(this@OverlayService).apply {
                 text = "🧠 AI"; setTextColor(Color.parseColor("#a5f3fc"))
-                textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+                textSize = 12f; typeface = Typeface.DEFAULT_BOLD
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             })
             header.addView(Button(this@OverlayService).apply {
-                text = "—"; textSize = 14f; setTextColor(Color.WHITE)
-                background = bg(Color.parseColor("#334155"), 10f)
-                setPadding(dp(10), dp(2), dp(10), dp(2))
+                text = "—"; textSize = 13f; setTextColor(Color.WHITE)
+                background = bg(Color.parseColor("#334155"), 8f)
+                minWidth = dp(34); minimumWidth = dp(34); minHeight = dp(28); minimumHeight = dp(28)
+                setPadding(dp(4), 0, dp(4), 0)
                 setOnClickListener {
                     val show = scroll.visibility != View.VISIBLE
                     scroll.visibility = if (show) View.VISIBLE else View.GONE
@@ -210,18 +213,34 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                 }
             })
             header.addView(Button(this@OverlayService).apply {
-                text = "✕"; textSize = 14f; setTextColor(Color.WHITE)
-                background = bg(Color.parseColor("#7f1d1d"), 10f)
-                setPadding(dp(10), dp(2), dp(10), dp(2))
+                text = "✕"; textSize = 13f; setTextColor(Color.WHITE)
+                background = bg(Color.parseColor("#7f1d1d"), 8f)
+                minWidth = dp(34); minimumWidth = dp(34); minHeight = dp(28); minimumHeight = dp(28)
+                setPadding(dp(4), 0, dp(4), 0)
                 setOnClickListener { panel?.visibility = View.GONE; updateLayout() }
             })
             addView(header)
+            // Drag panel by its header so it never has to cover the chart.
+            var pDownX = 0f; var pDownY = 0f; var pStartX = 0; var pStartY = 0
+            header.setOnTouchListener { _, e ->
+                val p = params ?: return@setOnTouchListener false
+                when (e.action) {
+                    MotionEvent.ACTION_DOWN -> { pDownX = e.rawX; pDownY = e.rawY; pStartX = p.x; pStartY = p.y; true }
+                    MotionEvent.ACTION_MOVE -> {
+                        p.x = (pStartX - (e.rawX - pDownX)).toInt().coerceAtLeast(0)
+                        p.y = (pStartY + (e.rawY - pDownY)).toInt().coerceAtLeast(0)
+                        updateLayout(); true
+                    }
+                    else -> false
+                }
+            }
             addView(scroll)
             val row = LinearLayout(this@OverlayService).apply { orientation = LinearLayout.HORIZONTAL }
             fun smallBtn(t: String, c: String, fn: () -> Unit) = Button(this@OverlayService).apply {
-                text = t; textSize = 12f; setTextColor(Color.WHITE)
-                background = bg(Color.parseColor(c), 10f, Color.parseColor("#22d3ee"))
-                setPadding(dp(4), dp(4), dp(4), dp(4))
+                text = t; textSize = 11f; setTextColor(Color.WHITE)
+                background = bg(Color.parseColor(c), 8f, Color.parseColor("#22d3ee"))
+                minHeight = dp(30); minimumHeight = dp(30)
+                setPadding(dp(3), 0, dp(3), 0)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                     .apply { setMargins(dp(2), dp(3), dp(2), dp(2)) }
                 setOnClickListener { fn() }
@@ -281,7 +300,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         }
         running = true
         Toast.makeText(this, "🧠 AI bubble চালু — অন্য অ্যাপে যাও, auto screen নিজে দেখে ভয়েস দেবে", Toast.LENGTH_LONG).show()
-        updateAutoStatus(); scheduleAuto(6000)
+        updateAutoStatus(); scheduleAuto(4000)
         return START_STICKY
     }
 
@@ -349,7 +368,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         lastMode = mode
         if (analyzing) { if (!auto) showPanel("একটু অপেক্ষা করো ভাই, আগের স্ক্রিন দেখতেছি…"); return }
         if (!ScreenCaptureService.isRunning()) {
-            if (auto) { updateAutoStatus(); scheduleAuto(15000); return }
+            if (auto) { updateAutoStatus(); scheduleAuto(12000); return }
             showPanel("আগে অ্যাপে গিয়ে 📱 Screen Dekho → Screen Share চালু করে " +
                 "Android permission-এ Allow দাও ভাই। তারপর অন্য অ্যাপে এসে bubble চাপলেই " +
                 "আমি লাইভ স্ক্রিন দেখে ভয়েসে বলে দেবো।")
@@ -371,7 +390,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                             val sample = if (b64.length > 20000) b64.substring(b64.length/2, b64.length/2 + 20000) else b64
                             d.digest(sample.toByteArray()).joinToString("") { "%02x".format(it) }
                         } catch (_: Exception) { b64.length.toString() }
-                        if (h == lastHash) { scheduleAuto(if (saver) 45000L else 25000L); return }
+                        if (h == lastHash) { scheduleAuto(if (saver) 30000L else 12000L); return }
                         lastHash = h
                     }
                     analyzing = true
@@ -385,7 +404,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                 override fun onFail(message: String) {
                     root?.visibility = View.VISIBLE
                     analyzing = false
-                    if (auto) scheduleAuto(20000)
+                    if (auto) scheduleAuto(12000)
                     else showPanel("Screenshot নেওয়া গেল না ভাই: $message\nআবার bubble চেপে চেষ্টা করো।")
                 }
             })
@@ -399,12 +418,12 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             var nextCheckSec = 0
             var lastErr = ""
             // Render free may sleep: retry wake-up up to ~70s total.
-            for (attempt in 1..3) {
+            for (attempt in 1..(if (auto) 1 else 2)) {
                 try {
                     val url = URL(BACKEND + "/api/screen/analyze")
                     val conn = url.openConnection() as HttpURLConnection
                     conn.requestMethod = "POST"
-                    conn.connectTimeout = 20000; conn.readTimeout = 90000
+                    conn.connectTimeout = 10000; conn.readTimeout = 25000
                     conn.doOutput = true
                     conn.setRequestProperty("Content-Type", "application/json")
                     val question = when (mode) {
@@ -417,20 +436,25 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                         .put("image_base64", b64).put("mime", "image/jpeg")
                         .put("mode", mode).put("question", question)
                         .put("live", true).put("captured_at_ms", capturedAtMs)
-                        .put("frame_age_ms", frameAgeMs).toString()
+                        .put("frame_age_ms", frameAgeMs)
+                        .put("pair_hint", lastPair)
+                        .put("pair_hint_age_ms", if (lastPairAtMs > 0) System.currentTimeMillis() - lastPairAtMs else -1)
+                        .toString()
                     OutputStreamWriter(conn.outputStream, "UTF-8").use { it.write(body) }
                     val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
                     val text = stream?.bufferedReader()?.readText() ?: ""
                     val json = JSONObject(text)
                     reply = json.optString("reply")
                     nextCheckSec = json.optJSONObject("candle")?.optInt("next_check_seconds", 0) ?: 0
+                    val detectedPair = json.optJSONObject("candle")?.optString("pair") ?: ""
+                    if (detectedPair.isNotBlank()) { lastPair = detectedPair; lastPairAtMs = System.currentTimeMillis() }
                     voiceReply = json.optString("voice_reply")
                     if (!reply.isNullOrBlank()) break
                     lastErr = "empty reply"
                 } catch (e: Exception) {
                     lastErr = e.message ?: e.javaClass.simpleName
                     if (attempt == 1 && !auto) showPanel("🟡 সার্ভার জাগতেছে ভাই… জাগলেই উত্তর দেবো, একটু অপেক্ষা করো।")
-                    try { Thread.sleep(4000) } catch (_: Exception) {}
+                    try { Thread.sleep(2000) } catch (_: Exception) {}
                 }
             }
             val finalText = if (!reply.isNullOrBlank()) reply!!
@@ -438,7 +462,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             analyzing = false
             if (finalText.trim().startsWith("SKIP_SENSITIVE")) {
                 // Password/OTP screen: stay silent, check again later.
-                if (auto) scheduleAuto(if (saver) 45000L else 25000L)
+                if (auto) scheduleAuto(if (saver) 30000L else 12000L)
                 return@thread
             }
             lastReply = finalText
@@ -447,9 +471,9 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             if (auto) {
                 // Align to just after next candle close when backend knows
                 // timeframe; saver waits at least ~45s (next boundary after).
-                var delay = if (nextCheckSec > 0) nextCheckSec * 1000L
-                    else if (saver) 45000L else 25000L
-                if (saver && delay < 45000L) delay += 60000L
+                var delay = if (nextCheckSec > 0) minOf(nextCheckSec, 15) * 1000L
+                    else if (saver) 30000L else 12000L
+                if (saver && delay < 30000L) delay = 30000L
                 scheduleAuto(delay)
             }
         }

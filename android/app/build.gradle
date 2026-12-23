@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
+// Stable debug signing: same key every GitHub Actions build, so updates
+// install in place (no uninstall) after the one-time switch to this key.
+// Keystore is stored base64 (text) because snapshot pushes are UTF-8 only.
+def stableDebugKeystore = file("$buildDir/stable-debug.keystore.p12")
+stableDebugKeystore.parentFile.mkdirs()
+stableDebugKeystore.bytes = file('debug.keystore.b64').text.replaceAll(/\s/, '').decodeBase64()
+
 android {
     namespace 'com.mehebub.personalassistant'
     compileSdk 34
@@ -7,10 +14,22 @@ android {
         applicationId 'com.mehebub.personalassistant'
         minSdk 26
         targetSdk 34
-        versionCode 28
-        versionName '3.5.0'
+        versionCode 29
+        versionName '3.5.1'
     }
-    buildTypes { release { minifyEnabled true; shrinkResources true } }
+    signingConfigs {
+        debug {
+            storeFile stableDebugKeystore
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+            storeType 'PKCS12'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+        release { minifyEnabled true; shrinkResources true; signingConfig signingConfigs.debug }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = '17' }
     buildFeatures { buildConfig true }

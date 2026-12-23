@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.5.0"
+APP_VERSION = "3.5.1"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -457,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.5.0: SMC training — BOS (break of structure), MSS (market structure shift), FVG (fair value gap), orderblock zone, liquidity sweep, previous-swing target, confluence/backtest-এ যোগ (guarantee নয়) + premium marketing UI/UX redesign (hero, glass cards, signal card, bottom nav); v3.4.3: classic candlestick patterns (hammer/shooting star/engulfing/morning-evening star/three soldiers-crows/tweezer/marubozu/spinning top) + confluence confidence + backtest win/loss (আগের ফল, guarantee নয়); v3.4.2 professional candle expert — market structure HH/HL LH/LL, trendline, engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover, ATR/choppy, session/news filter, confirmation candle, expiry matching, risk management; আগের liquidity sweep/fakeout/retest-ও আছে। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
+        notes="v3.5.1: একই package + একই signing key, তাই আপডেট সাধারণত uninstall ছাড়াই install হবে, ডাটা থাকবে। Package conflict/signature mismatch দেখালে একবার পুরনো অ্যাপ uninstall করে নতুনটা install করো, এরপর থেকে in-place update হবে। v3.5.0: SMC training — BOS (break of structure), MSS (market structure shift), FVG (fair value gap), orderblock zone, liquidity sweep, previous-swing target, confluence/backtest-এ যোগ (guarantee নয়) + premium marketing UI/UX redesign (hero, glass cards, signal card, bottom nav); v3.4.3: classic candlestick patterns (hammer/shooting star/engulfing/morning-evening star/three soldiers-crows/tweezer/marubozu/spinning top) + confluence confidence + backtest win/loss (আগের ফল, guarantee নয়); v3.4.2 professional candle expert — market structure HH/HL LH/LL, trendline, engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover, ATR/choppy, session/news filter, confirmation candle, expiry matching, risk management; আগের liquidity sweep/fakeout/retest-ও আছে। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
 
 @app.route("/api/status")
 def status():

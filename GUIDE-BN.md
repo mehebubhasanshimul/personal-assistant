@@ -288,3 +288,18 @@ high/low ভেঙে close), MSS (market structure shift — আগের trend
 নতুন premium UI: হোমে hero, Floating Bubble ও AI Developer Studio
 বড় বাটন, SMC Signal card, glass card, সুন্দর bottom navigation।
 Avatar আগের static anime ছেলে/মেয়েই আছে, GIF background হালকা।
+
+
+## আপডেট ইনস্টল গাইড (v3.5.1)
+নতুন version এলে অ্যাপে আপডেট পপআপ আসবে। **Download APK** চেপে
+download শেষ হলে APK খুলে **Install / Update** চাপো।
+সাধারণত পুরনো অ্যাপ **uninstall করতে হবে না** — একই package
+(`com.mehebub.personalassistant`), বাড়তি versionCode আর একই signing
+key থাকায় in-place update হবে, ফোনে সেভ করা ডাটা থাকবে।
+যদি **"app already exists / package conflicts with an existing
+package / signature mismatch"** দেখায়, তাহলে পুরনো build-এর signing
+key আলাদা ছিল। তখন **একবার** পুরনো Personal Assistant uninstall করে
+নতুন APK install করো। সাবধান: uninstall-এ ফোনে সেভ করা
+memory/task/chat history মুছে যেতে পারে।
+v3.5.1 থেকে প্রতিটা build-এ একই স্থায়ী signing key ব্যবহার হবে,
+তাই এরপরের আপডেটগুলো uninstall ছাড়াই install হওয়ার কথা।

@@ -80,14 +80,14 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
+SYSTEM = ("তুমি 'Personal Assistant' v3.6.0। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
           "সব উত্তর পরিষ্কার, সহজ ও প্রমিত বাংলায় দাও। বাংলা হরফ ব্যবহার করো। "
           "ছোট ছোট বাক্যে বলো। কঠিন শব্দ, ভারী আঞ্চলিক ভাষা ও Banglish মেশানো কথা বলবে না। "
           "ব্যবহারকারী ইংরেজিতে লিখলেও সহজ বাংলায় উত্তর দাও, তবে কোড, নাম ও কারিগরি শব্দ ঠিক রাখো। "
           "কঠিন প্রশ্নে ধাপে ধাপে সহজ করে বোঝাও। দরকার হলে উদাহরণ দাও। "
           "কোড চাইলে পুরো চলনসই কোড ও চালানোর নিয়ম দাও। কবিতা চাইলে ছন্দ মিলিয়ে সুন্দর কবিতা দাও। "
           "কৃষি পরামর্শে ঋতু, মাটি, পানি ও সারের পরিমাণসহ সহজ ধাপ দাও। ক্ষতিকর রাসায়নিকে সতর্ক করো। "
-          "আবহাওয়ার সরাসরি তথ্য তোমার কাছে নেই। জায়গা না জানলে জিজ্ঞাসা করো। বানানো আবহাওয়া বলবে না। "
+          "আবহাওয়া, খবর বা খেলার স্কোরের জন্য অ্যাপের রিয়েল-টাইম ডাটা ব্যবহার হবে। লাইভ তথ্য না পেলে বানানো তথ্য বলবে না। "
           "Facebook, Instagram, YouTube বা GitHub-এর কাজে আগে খসড়া দেখিয়ে হ্যাঁ বা না অনুমতি নিতে বলো। "
           "নিজে থেকে পোস্ট, আপলোড বা মুছে ফেলবে না। "
           "স্ক্রিন দেখতে চাইলে Screen Share চালু করে অনুমতি দিতে বলো। "
@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.5.3"
+APP_VERSION = "3.6.0"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -161,7 +161,7 @@ def gemini_generate(contents, system=None, timeout=60, fast=False, max_tokens=40
     raise RuntimeError(" | ".join(errors) or last)
 
 
-def build_system(memory=None, summary="", soul="", lang="bn"):
+def build_system(memory=None, summary="", soul="", lang="bn", memory_profile=None):
     sys = SYSTEM
     if lang == "en":
         sys += " Reply in beautiful simple English (user chose English). Keep friendly brother tone."
@@ -172,6 +172,13 @@ def build_system(memory=None, summary="", soul="", lang="bn"):
     facts = [str(x)[:200] for x in (memory or []) if str(x).strip()][:30]
     if facts:
         sys += "\nUser somporke mone rakha fact (phone-er memory theke): " + "; ".join(facts)
+    profile = memory_profile if isinstance(memory_profile, dict) else {}
+    labels = {"preferences":"পছন্দ", "likes":"ভালো লাগে", "dislikes":"ভালো লাগে না",
+              "projects":"প্রজেক্ট", "goals":"লক্ষ্য", "facts":"তথ্য"}
+    for key, label in labels.items():
+        vals = [str(x)[:180] for x in (profile.get(key) or []) if str(x).strip()][:20]
+        if vals:
+            sys += f"\nদীর্ঘমেয়াদি মেমরি ({label}): " + "; ".join(vals)
     if summary and str(summary).strip():
         sys += "\nAger kothar summary: " + str(summary)[:1500]
     return sys
@@ -185,7 +192,7 @@ def style_hint(msg):
     if any(w in low for w in ("krishi", "কৃষি", "dhan", "ধান", "shobji", "সবজি", "shar", "সার", "khet", "ক্ষেত", "fashol", "ফসল")):
         return " Ekhon krishi mode: season onujayi practical step, poriman ar sabdhanota shoho bolo."
     if any(w in low for w in ("weather", "আবহাওয়া", "abohawa", "brishti", "বৃষ্টি")):
-        return " Weather mode: live data nai, jaiga jiggasha koro, banano forecast bolbe na."
+        return " Weather mode: live Open-Meteo data use koro; data na pele banano forecast bolbe na."
     return ""
 
 def gemini_chat(message, history=None, system=None):
@@ -457,7 +464,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.5.3: আপডেট পপআপ এখন ছোট (সর্বোচ্চ ৮০% স্ক্রিন), লেখা স্ক্রল করা যাবে, Download/Close বাটন নিচে স্থির থাকবে, বাইরে চাপলেই বন্ধ হবে। Qutex ফাস্ট সিগনাল: pair cache, auto ১২ সেকেন্ড, ছোট প্যানেল, ভয়েসে শুধু ‘আপ/ডাউন ধরো, X মিনিট’। Guarantee নয়, ঝুঁকি আছে।")
+        notes="v3.6.0: রিয়েল-টাইম আবহাওয়া, খবর ও খেলার স্কোর; পছন্দ/প্রজেক্টের অ্যাডভান্সড মেমরি; ফাইল/কোড/ডকুমেন্ট এডিটর; নারী/পুরুষ বাংলা ভয়েস; Facebook/YouTube ড্রাফটে Haa/Na অনুমতি। Bubble, ফাস্ট Qutex SMC ও ছোট পপআপ আগের মতোই।")
 
 @app.route("/api/status")
 def status():
@@ -465,7 +472,7 @@ def status():
         ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or CFG.get("_gemini_model_used") or (gemini_models()[0] if CFG.get("gemini_api_key") else ""),
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
-        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, version=APP_VERSION,
+        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, realtime_data=True, advanced_memory=True, file_editor=True, voice_gender=True, social_drafts=True, version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -481,6 +488,9 @@ def chat():
     pending = latest_pending()
     if pending and msg.lower() in YES | NO:
         return jsonify(confirm_action(pending["id"], msg))
+    realtime = realtime_chat_reply(msg)
+    if realtime:
+        return jsonify(reply=realtime, realtime=True)
     intent, payload = detect_intent(msg)
     if intent == "github_list":
         if need("github_token"):
@@ -520,7 +530,7 @@ def chat():
         return jsonify(reply=hit[1], cached=True)
     reply = ai_chat(msg, data.get("history"), memory=data.get("memory"),
                     summary=data.get("summary", ""), soul=data.get("soul", ""),
-                    lang=data.get("lang", "bn"))
+                    lang=data.get("lang", "bn"), memory_profile=data.get("memory_profile"))
     if reply and len(msg) < 120 and "error" not in reply.lower()[:60]:
         _CHAT_CACHE[ckey] = (time.time(), reply)
         if len(_CHAT_CACHE) > 60: _CHAT_CACHE.pop(next(iter(_CHAT_CACHE)))
@@ -623,6 +633,287 @@ def devstudio():
     return jsonify(ok=True, mode=mode, stack=stack, reply=reply, built_prompt=built)
 
 
+
+# ---------------- v3.6.0 Real-time data + advanced memory + file/social ----------------
+import html as _html
+from urllib.parse import quote_plus as _quote_plus
+_RT_CACHE = {}
+
+def _rt_cached(key, ttl, loader):
+    now = time.time()
+    hit = _RT_CACHE.get(key)
+    if hit and now - hit[0] < ttl:
+        return hit[1], True
+    data = loader()
+    _RT_CACHE[key] = (now, data)
+    return data, False
+
+def _weather_code_text(code):
+    return {0:"পরিষ্কার আকাশ",1:"প্রায় পরিষ্কার",2:"আংশিক মেঘলা",3:"মেঘলা",45:"কুয়াশা",48:"কুয়াশা",
+            51:"হালকা গুঁড়ি বৃষ্টি",53:"গুঁড়ি বৃষ্টি",55:"বেশি গুঁড়ি বৃষ্টি",61:"হালকা বৃষ্টি",
+            63:"বৃষ্টি",65:"ভারী বৃষ্টি",71:"হালকা তুষার",73:"তুষার",75:"ভারী তুষার",
+            80:"হালকা বৃষ্টির ঝাপটা",81:"বৃষ্টির ঝাপটা",82:"ভারী বৃষ্টির ঝাপটা",
+            95:"বজ্রঝড়",96:"শিলাসহ বজ্রঝড়",99:"শিলাসহ বজ্রঝড়"}.get(int(code or 0), "আবহাওয়া বদলাচ্ছে")
+
+def fetch_weather(place="Dhaka"):
+    place = (place or "Dhaka").strip()[:80] or "Dhaka"
+    def load():
+        g = requests.get("https://geocoding-api.open-meteo.com/v1/search",
+                         params={"name": place, "count": 1, "language": "en", "format": "json"}, timeout=12)
+        g.raise_for_status()
+        results = (g.json() or {}).get("results") or []
+        if not results:
+            raise ValueError("জায়গাটা পাওয়া যায়নি")
+        loc = results[0]
+        r = requests.get("https://api.open-meteo.com/v1/forecast", params={
+            "latitude": loc["latitude"], "longitude": loc["longitude"],
+            "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation",
+            "hourly": "precipitation_probability", "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+            "forecast_days": 2, "timezone": "auto"}, timeout=12)
+        r.raise_for_status()
+        d = r.json() or {}
+        cur, daily = d.get("current") or {}, d.get("daily") or {}
+        name = ", ".join(x for x in [loc.get("name"), loc.get("admin1"), loc.get("country")] if x)
+        return {"place": name, "time": cur.get("time"), "temperature": cur.get("temperature_2m"),
+                "feels_like": cur.get("apparent_temperature"), "humidity": cur.get("relative_humidity_2m"),
+                "wind_kmh": cur.get("wind_speed_10m"), "precipitation": cur.get("precipitation"),
+                "condition": _weather_code_text(cur.get("weather_code")),
+                "today_max": (daily.get("temperature_2m_max") or [None])[0],
+                "today_min": (daily.get("temperature_2m_min") or [None])[0],
+                "rain_probability": (daily.get("precipitation_probability_max") or [None])[0],
+                "source": "Open-Meteo"}
+    data, cached = _rt_cached("weather:" + place.lower(), 600, load)
+    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat())
+
+def fetch_news(query="", limit=8):
+    query = (query or "").strip()[:100]
+    def load():
+        import xml.etree.ElementTree as ET
+        if query:
+            url = "https://news.google.com/rss/search?q=" + _quote_plus(query + " Bangladesh") + "&hl=bn&gl=BD&ceid=BD:bn"
+            source = "Google News RSS"
+        else:
+            url, source = "https://feeds.bbci.co.uk/bengali/rss.xml", "BBC Bangla RSS"
+        r = requests.get(url, timeout=15, headers={"User-Agent": "PersonalAssistant/3.6"})
+        r.raise_for_status()
+        root = ET.fromstring(r.content)
+        items = []
+        for it in root.iter("item"):
+            title = _html.unescape((it.findtext("title") or "").strip())
+            link = (it.findtext("link") or "").strip()
+            published = (it.findtext("pubDate") or "").strip()
+            if title:
+                items.append({"title": title, "link": link, "published": published})
+            if len(items) >= max(1, min(int(limit or 8), 12)):
+                break
+        if not items:
+            raise ValueError("খবর পাওয়া যায়নি")
+        return {"source": source, "query": query, "items": items}
+    data, cached = _rt_cached("news:" + query.lower(), 300, load)
+    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat())
+
+_SPORT_PATHS = {
+    "football": "soccer/all", "soccer": "soccer/all", "ফুটবল": "soccer/all",
+    "cricket": "cricket/all", "ক্রিকেট": "cricket/all",
+    "basketball": "basketball/nba", "nba": "basketball/nba",
+    "tennis": "tennis/atp", "টেনিস": "tennis/atp",
+}
+
+def fetch_sports(sport="football", query="", limit=8):
+    key = (sport or "football").strip().lower()
+    path = _SPORT_PATHS.get(key, "soccer/all")
+    query = (query or "").strip().lower()[:80]
+    def load():
+        r = requests.get(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard",
+                         timeout=15, headers={"User-Agent": "PersonalAssistant/3.6"})
+        r.raise_for_status()
+        events = []
+        for ev in (r.json() or {}).get("events") or []:
+            comp = ((ev.get("competitions") or [{}])[0])
+            teams = []
+            for c in comp.get("competitors") or []:
+                team = c.get("team") or {}
+                teams.append({"name": team.get("displayName") or team.get("name") or "Team",
+                              "score": c.get("score"), "home_away": c.get("homeAway")})
+            status = ((ev.get("status") or {}).get("type") or {})
+            item = {"name": ev.get("name") or ev.get("shortName") or "Match",
+                    "date": ev.get("date"), "status": status.get("description") or status.get("detail") or "",
+                    "state": status.get("state") or "", "teams": teams,
+                    "league": ((ev.get("league") or {}).get("name") or "")}
+            hay = (item["name"] + " " + " ".join(t["name"] for t in teams)).lower()
+            if not query or query in hay:
+                events.append(item)
+            if len(events) >= max(1, min(int(limit or 8), 12)):
+                break
+        return {"source": "ESPN public scoreboard", "sport": key, "query": query, "events": events,
+                "note": "" if events else "এই মুহূর্তে মিল পাওয়া ম্যাচ নেই। অন্য খেলা বা দলের নাম দিয়ে খুঁজো।"}
+    data, cached = _rt_cached(f"sports:{path}:{query}", 120, load)
+    return dict(data, cached=cached, fetched_at=datetime.now(timezone.utc).isoformat())
+
+def realtime_chat_reply(msg):
+    low = (msg or "").lower()
+    try:
+        if any(w in low for w in ("weather", "আবহাওয়া", "abohawa", "বৃষ্টি হবে", "তাপমাত্রা")):
+            place = "Dhaka"
+            m = re.search(r"(?:weather in|আবহাওয়া|তাপমাত্রা)\s+([A-Za-z\u0980-\u09FF ]{2,40})", msg, re.I)
+            if m:
+                place = re.sub(r"(কেমন|কত|বলো|দেখাও|আজ|এখন).*$", "", m.group(1)).strip() or place
+            d = fetch_weather(place)
+            return (f"{d['place']}-এর বর্তমান আবহাওয়া: {d['condition']}। তাপমাত্রা {d['temperature']}°C, "
+                    f"অনুভূত {d['feels_like']}°C, আর্দ্রতা {d['humidity']}%, বাতাস {d['wind_kmh']} km/h। "
+                    f"আজ সর্বোচ্চ {d['today_max']}°C, সর্বনিম্ন {d['today_min']}°C, বৃষ্টির সম্ভাবনা {d['rain_probability']}%। "
+                    f"তথ্য: {d['source']}।")
+        if any(w in low for w in ("খেলার স্কোর", "live score", "লাইভ স্কোর", "ক্রিকেট স্কোর", "ফুটবল স্কোর", "খেলার খবর")):
+            sport = "cricket" if ("ক্রিকেট" in msg or "cricket" in low) else "football"
+            d = fetch_sports(sport)
+            if not d["events"]:
+                return "এই মুহূর্তে লাইভ ম্যাচের স্কোর পাওয়া যাচ্ছে না। একটু পরে আবার দেখো।"
+            lines = []
+            for e in d["events"][:5]:
+                score = " বনাম ".join(f"{t['name']} {t['score'] if t['score'] is not None else ''}".strip() for t in e["teams"])
+                lines.append(f"• {score} — {e['status']}")
+            return "সর্বশেষ খেলার স্কোর:\n" + "\n".join(lines) + f"\nতথ্য: {d['source']}।"
+        if any(w in low for w in ("তাজা খবর", "সর্বশেষ খবর", "latest news", "আজকের খবর")):
+            d = fetch_news()
+            return "সর্বশেষ খবর:\n" + "\n".join(f"• {x['title']}" for x in d["items"][:6]) + f"\nতথ্য: {d['source']}।"
+    except Exception:
+        return "এই মুহূর্তে লাইভ তথ্য পাওয়া যাচ্ছে না। ইন্টারনেট দেখে একটু পরে আবার চেষ্টা করো। বানানো তথ্য দিচ্ছি না।"
+    return None
+
+@app.route("/api/realtime/weather")
+def realtime_weather():
+    try:
+        return jsonify(ok=True, weather=fetch_weather(request.args.get("place", "Dhaka")))
+    except Exception as e:
+        return jsonify(ok=False, error="আবহাওয়ার লাইভ তথ্য পাওয়া যায়নি। জায়গার নাম ঠিক করে আবার চেষ্টা করো।", detail=type(e).__name__), 502
+
+@app.route("/api/realtime/news")
+def realtime_news():
+    try:
+        return jsonify(ok=True, news=fetch_news(request.args.get("q", ""), request.args.get("limit", 8)))
+    except Exception as e:
+        return jsonify(ok=False, error="তাজা খবর পাওয়া যায়নি। একটু পরে আবার চেষ্টা করো।", detail=type(e).__name__), 502
+
+@app.route("/api/realtime/sports")
+def realtime_sports():
+    try:
+        return jsonify(ok=True, sports=fetch_sports(request.args.get("sport", "football"),
+                                                    request.args.get("q", ""), request.args.get("limit", 8)))
+    except Exception as e:
+        return jsonify(ok=False, error="খেলার স্কোর পাওয়া যায়নি। একটু পরে আবার চেষ্টা করো।", detail=type(e).__name__), 502
+
+@app.route("/api/realtime/search", methods=["POST"])
+def realtime_search():
+    data = request.get_json(force=True, silent=True) or {}
+    kind = str(data.get("kind") or "news").lower()
+    query = str(data.get("query") or "").strip()
+    try:
+        if kind == "weather":
+            result = fetch_weather(query or "Dhaka")
+        elif kind == "sports":
+            result = fetch_sports(data.get("sport") or "football", query)
+        else:
+            kind, result = "news", fetch_news(query)
+        return jsonify(ok=True, kind=kind, result=result)
+    except Exception as e:
+        return jsonify(ok=False, kind=kind, error="লাইভ তথ্য পাওয়া যায়নি। একটু পরে আবার চেষ্টা করো।", detail=type(e).__name__), 502
+
+_MEMORY_KEYS = ("preferences", "likes", "dislikes", "projects", "goals", "facts")
+
+def clean_memory_profile(profile, facts=None):
+    profile = profile if isinstance(profile, dict) else {}
+    clean = {}
+    for key in _MEMORY_KEYS:
+        vals, seen = [], set()
+        raw = list(profile.get(key) or [])
+        if key == "facts":
+            raw += list(facts or [])
+        for value in raw:
+            text = re.sub(r"\s+", " ", str(value or "")).strip()[:220]
+            marker = text.lower()
+            if text and marker not in seen:
+                seen.add(marker); vals.append(text)
+            if len(vals) >= 40:
+                break
+        clean[key] = vals
+    clean["updated_at"] = datetime.now(timezone.utc).isoformat()
+    return clean
+
+def memory_summary_text(profile):
+    labels = {"preferences":"পছন্দ", "likes":"ভালো লাগে", "dislikes":"ভালো লাগে না",
+              "projects":"প্রজেক্ট", "goals":"লক্ষ্য", "facts":"মনে রাখা তথ্য"}
+    lines = [f"{labels[k]}: " + "; ".join(profile[k]) for k in _MEMORY_KEYS if profile.get(k)]
+    return "\n".join(lines) if lines else "এখনো দীর্ঘমেয়াদি মেমরিতে কিছু সেভ হয়নি।"
+
+@app.route("/api/memory/summary", methods=["POST"])
+def memory_summary():
+    data = request.get_json(force=True, silent=True) or {}
+    profile = clean_memory_profile(data.get("memory_profile"), data.get("memory"))
+    history = data.get("history") or []
+    recent = [str(x.get("text") or "")[:160] for x in history[-12:] if isinstance(x, dict) and x.get("role") == "user"]
+    return jsonify(ok=True, memory_profile=profile, summary=memory_summary_text(profile),
+                   recent_topics=recent[-6:], storage="phone-localStorage",
+                   note="মূল মেমরি ফোনে সেভ থাকে। Backend শুধু সামারি বানায়, স্থায়ীভাবে সেভ করে না।")
+
+@app.route("/api/file/edit", methods=["POST"])
+def file_edit():
+    data = request.get_json(force=True, silent=True) or {}
+    filename = re.sub(r"[^A-Za-z0-9._-]", "_", str(data.get("filename") or "edited.txt"))[:100]
+    content = str(data.get("content") or "")[:60000]
+    instruction = str(data.get("instruction") or "").strip()[:2000]
+    mode = str(data.get("mode") or "improve").lower()
+    if not content.strip():
+        return jsonify(ok=False, reply="আগে ফাইল খুলো বা লেখা বসাও।"), 400
+    if mode == "check":
+        _lang, checks, hints = safe_checks(content, filename)
+        return jsonify(ok=True, mode=mode, filename=filename, checks=checks, hints=hints,
+                       reply="ফাইল চেক শেষ। " + ("সব ঠিক আছে।" if all(c.get("ok") for c in checks) else "কিছু সমস্যা পাওয়া গেছে, নিচে দেখো।"),
+                       edited_content=content)
+    prompts = {
+        "improve": "লেখা/কোডের মূল অর্থ ঠিক রেখে পরিষ্কার, সুন্দর ও পেশাদার করে সম্পাদনা করো।",
+        "fix": "ভুল ঠিক করে পুরো চলার মতো সংস্করণ দাও।",
+        "explain": "পরিষ্কার সহজ বাংলায় ছোট করে বুঝাও। মূল ফাইল বদলাবে না।",
+        "summarize": "পরিষ্কার সহজ বাংলায় মূল কথাগুলো ছোট সামারি আকারে দাও।",
+        "custom": instruction or "ব্যবহারকারীর নির্দেশ অনুযায়ী সম্পাদনা করো।",
+    }
+    ask = (prompts.get(mode, prompts["improve"]) +
+           "\nপ্রথমে শুধু সম্পাদিত পুরো content দাও। তারপর আলাদা লাইনে 'পরিবর্তন:' লিখে ছোট করে কী বদলালে বলো।"
+           f"\nফাইলের নাম: {filename}\nনির্দেশ: {instruction or 'নেই'}\n\n---\n{content}\n---")
+    reply = ai_chat(ask, [], system=DEV_SYSTEM, lang="bn")
+    edited = reply
+    m = re.search(r"```(?:[A-Za-z0-9_-]+)?\n(.*?)```", reply or "", re.S)
+    if m and mode in ("improve", "fix", "custom"):
+        edited = m.group(1).strip()
+    return jsonify(ok=True, mode=mode, filename=filename, reply=reply, edited_content=edited)
+
+@app.route("/api/social/draft", methods=["POST"])
+def social_draft():
+    data = request.get_json(force=True, silent=True) or {}
+    platform = str(data.get("platform") or "facebook").lower()
+    topic = str(data.get("topic") or "").strip()[:1000]
+    tone = str(data.get("tone") or "বন্ধুসুলভ ও পেশাদার").strip()[:100]
+    link = str(data.get("link") or "").strip()[:500]
+    if platform not in ("facebook", "youtube", "instagram"):
+        return jsonify(ok=False, reply="Platform ঠিক বাছো: Facebook, YouTube বা Instagram।"), 400
+    if not topic:
+        return jsonify(ok=False, reply="কী নিয়ে পোস্ট/ভিডিও হবে, আগে বিষয় লেখো।"), 400
+    if platform == "youtube":
+        ask = (f"YouTube ভিডিওর জন্য পরিষ্কার সহজ বাংলায় খসড়া বানাও। বিষয়: {topic}\nভঙ্গি: {tone}\nলিংক: {link or 'নেই'}\n"
+               "দাও: ৩টি title, description, tag, pinned comment। লিংক থাকলে description-এর ভিতরে রাখো।")
+    else:
+        ask = (f"{platform.title()} পোস্টের খসড়া পরিষ্কার সহজ বাংলায় বানাও। বিষয়: {topic}\nভঙ্গি: {tone}\nলিংক: {link or 'নেই'}\n"
+               "ছোট আকর্ষণীয় caption, দরকারি hashtag দাও। লিংক থাকলে caption-এর ভিতরে রাখো। মিথ্যা দাবি করবে না।")
+    draft = ai_chat(ask, [], system=DEV_SYSTEM, lang="bn")
+    configured = {
+        "facebook": bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
+        "instagram": bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
+        "youtube": bool(CFG.get("youtube_access_token")),
+    }
+    return jsonify(ok=True, platform=platform, draft=draft, configured=configured[platform],
+                   permission_required=True,
+                   note="এটা শুধু খসড়া। পোস্ট/আপলোডের আগে Preview দেখে Haa বলতে হবে। Na বললে কিছু হবে না।")
+
+
 @app.route("/api/action/prepare", methods=["POST"])
 def action_prepare():
     data = request.get_json(force=True, silent=True) or {}
@@ -713,12 +1004,12 @@ NO_AI_MSG = ("Bhai, AI brain ekhono bosano nai. Registration charai open-source 
              "AI_BASE_URL=http://localhost:11434/v1, AI_MODEL=qwen2.5:7b, AI_API_KEY=ollama bosao. "
              "Ba Gemini key bosao. GUIDE-BN.md te step ache.")
 
-def ai_chat(message, history=None, system=None, memory=None, summary="", soul="", lang="bn"):
+def ai_chat(message, history=None, system=None, memory=None, summary="", soul="", lang="bn", memory_profile=None):
     prov = ai_provider_name()
     if prov == "none": return NO_AI_MSG
     errors = []
     order = ["openai", "gemini"] if prov.startswith("open") else ["gemini", "openai"]
-    full_system = system or (build_system(memory, summary, soul, lang) + style_hint(message))
+    full_system = system or (build_system(memory, summary, soul, lang, memory_profile) + style_hint(message))
     for which in order:
         try:
             if which == "openai":

@@ -235,7 +235,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-16px);z-index:9999;max-width:88vw;background:rgba(8,30,48,.96);color:#eaffff;border:1px solid #22d3ee;border-radius:16px;padding:12px 18px;font-size:15px;line-height:1.45;text-align:center;box-shadow:0 8px 32px rgba(0,200,255,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ===== v3.5.3 update popup: small, scrollable, sticky buttons ===== */
+/* ===== v3.6.0 update popup: small, scrollable, sticky buttons ===== */
 #updateModal{display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:1000;align-items:center;justify-content:center;padding:16px}
 .updateCard{background:linear-gradient(160deg,#0b1e3f,#1e1b4b);border:2px solid #22d3ee;border-radius:22px;max-width:380px;width:100%;max-height:80vh;max-height:80dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 34px rgba(34,211,238,.55)}
 .updateHead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
@@ -252,7 +252,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 #bubbleHomeBtn{width:calc(100% - 24px);margin:10px 12px 4px;padding:18px 14px;border-radius:20px;border:2px solid #22d3ee;background:linear-gradient(135deg,#0e3a5c,#4c1d95);color:#fff;font-size:20px;font-weight:800;box-shadow:0 8px 28px rgba(34,211,238,.45);cursor:pointer}
 #bubbleHomeBtn.on{background:linear-gradient(135deg,#14532d,#0e3a5c);border-color:#4ade80}
 #bubbleStatus{text-align:center;color:#a5f3fc;font-size:14px;margin:2px 12px 8px}
-/* ===== v3.5.3 AI Developer Studio ===== */
+/* ===== v3.6.0 AI Developer Studio ===== */
 #devHomeBtn{width:calc(100% - 24px);margin:4px 12px 8px;padding:15px 14px;border-radius:20px;border:2px solid #e879f9;background:linear-gradient(135deg,#4c1d95,#0e3a5c);color:#fff;font-size:18px;font-weight:800;box-shadow:0 8px 28px rgba(232,121,249,.35);cursor:pointer}
 .devgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .devgrid button{padding:12px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:800;cursor:pointer}
@@ -264,7 +264,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 #devProgress{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#e879f9,#facc15);transition:width .35s}
 
 
-/* ===== v3.5.3 Premium marketing UI/UX (CSS only, fast on phone) ===== */
+/* ===== v3.6.0 Premium marketing UI/UX (CSS only, fast on phone) ===== */
 :root{--bg:#04060f;--panel:rgba(13,20,44,.72);--panel2:rgba(17,28,58,.78);
 --line:rgba(103,232,249,.22);--cyan:#22d3ee;--violet:#8b5cf6;--pink:#ec4899;
 --gold:#facc15;--txt:#f2f7ff;--mut:#9db8dd;--radius:20px}
@@ -355,6 +355,18 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
 @media(max-width:430px){.hero{padding:19px 15px 15px}.stage{grid-template-columns:104px 1fr}
 #bubbleHomeBtn{font-size:18px}#devHomeBtn{font-size:16.5px}}
 @media(prefers-reduced-motion:reduce){.hero,.signalCard{animation:none}*{transition-duration:.01s!important}}
+
+/* ===== v3.6.0 realtime/memory/file/voice/social ===== */
+.liveCard{padding:16px;background:linear-gradient(155deg,rgba(8,47,73,.9),rgba(30,27,75,.88));border-color:rgba(103,232,249,.42)}
+.liveCard h3{margin:0 0 5px}.liveCard p{margin:0;color:#c7d8f5;font-size:13.5px;line-height:1.55}
+.liveGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.liveGrid button,.voiceGender button{padding:13px 6px;border-radius:15px;border:1px solid var(--line);background:rgba(3,8,24,.55);color:#fff;font-weight:900;cursor:pointer}
+.resultBox{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.65;background:#0b141a;padding:12px;border-radius:12px;display:none;max-height:46dvh;overflow:auto;margin:10px 0}
+.resultBox a{color:#67e8f9}.voiceGender{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.voiceGender button.on{border-color:#4ade80;background:linear-gradient(135deg,#14532d,#0e3a5c);box-shadow:0 0 16px rgba(74,222,128,.4)}
+#fileEditor{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55;min-height:240px}
+.memoryGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.memoryGrid button{padding:11px 6px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:850;cursor:pointer}
+@media(max-width:430px){.liveGrid{grid-template-columns:1fr 1fr 1fr}.liveGrid button{font-size:12.5px;padding:12px 3px}}
 </style>
 </head>
 <body>
@@ -366,7 +378,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.5.3</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.6.0</p><div class="loadbar"><i></i></div></div>
 <div id="chatbg" aria-hidden="true"><img id="chatbgImg" alt=""></div>
 <div id="app">
 <div id="scroll">
@@ -386,14 +398,22 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
   </header>
 
   <section class="hero" aria-label="Personal Assistant premium">
-<span class="heroBadge">✦ PREMIUM AI • v3.5.3 • SMC</span>
+<span class="heroBadge">✦ PREMIUM AI • v3.6.0 • LIVE DATA</span>
 <h2>তোমার নিজের <span class="grad">AI Assistant</span>,<br>এখন আরও শক্তিশালী।</h2>
-<p>লাইভ স্ক্রিন দেখে পরিষ্কার বাংলায় গাইড, SMC ক্যান্ডেল অ্যানালাইসিস, আর AI Developer Studio — সব এক অ্যাপে, registration ছাড়া।</p>
-<div class="heroStats"><span>🫧 Floating Bubble</span><span>📈 BOS • MSS • FVG</span><span>🤖 AI Studio</span><span>🎙️ বাংলা ভয়েস</span></div>
+<p>রিয়েল-টাইম আবহাওয়া, খবর ও খেলার স্কোর, দীর্ঘমেয়াদি মেমরি, ফাইল এডিট, নারী/পুরুষ বাংলা ভয়েস আর SMC অ্যানালাইসিস — সব এক অ্যাপে, registration ছাড়া।</p>
+<div class="heroStats"><span>🫧 Floating Bubble</span><span>📈 BOS • MSS • FVG</span><span>🤖 AI Studio</span><span>🌦️ লাইভ ডাটা</span><span>🎙️ নারী/পুরুষ ভয়েস</span></div>
 </section>
 <button id="bubbleHomeBtn" onclick="toggleFloatingBubble()">🫧 Floating Bubble চালু করো</button>
   <div id="bubbleStatus">🔴 বাবল বন্ধ আছে। একবার চাপ দিলেই চালু হবে।</div>
   <button id="devHomeBtn" onclick="openDevStudio()">🤖 AI Developer Studio — প্রজেক্ট বানাও</button>
+  <section class="card liveCard" aria-label="Real-time data">
+<h3>🌐 রিয়েল-টাইম ডাটা</h3>
+<p>ইন্টারনেট থেকে সরাসরি বর্তমান আবহাওয়া, তাজা খবর আর খেলার স্কোর দেখো।</p>
+<div class="liveGrid">
+<button onclick="openRealtime('weather')">🌦️ আবহাওয়া</button>
+<button onclick="openRealtime('news')">📰 তাজা খবর</button>
+<button onclick="openRealtime('sports')">⚽ খেলার স্কোর</button>
+</div></section>
   <section class="card signalCard" aria-label="SMC signal">
 <h3>📈 SMC Signal Expert</h3>
 <p>Smart Money Concepts দিয়ে লাইভ চার্ট হিসাব: structure ভাঙা, gap, orderblock আর liquidity sweep মিলিয়ে সহজ বাংলায় শুধু আপ / ডাউন / অপেক্ষা।</p>
@@ -461,6 +481,10 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
     <button class="chip" onclick="toggleSheet('screenSheet')">📱<br>Screen Dekho</button>
     <button class="chip" onclick="toggleSheet('fixSheet')">🛠️<br>Test &amp; Fix</button>
     <button class="chip" onclick="openDevStudio()">🤖<br>AI Dev Studio</button>
+    <button class="chip" onclick="openRealtime('weather')">🌐<br>লাইভ ডাটা</button>
+    <button class="chip" onclick="openFileEditor()">📝<br>ফাইল এডিটর</button>
+    <button class="chip" onclick="openVoiceStudio()">🎙️<br>ভয়েস চ্যাট</button>
+    <button class="chip" onclick="openSocialStudio()">📣<br>সোশ্যাল ড্রাফট</button>
       <button class="chip" onclick="toggleSheet('videoSheet')">🎬<br>Video Studio</button>
       <button class="chip" onclick="openRemote()">🕹️<br>Remote</button>
     <button class="chip" onclick="toggleSheet('videoSheet')">🎬<br>Video Studio</button>
@@ -469,7 +493,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.5.3</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.6.0</span></button>
   </div>
 
   <div id="updateModal" onclick="if(event.target===this)closeUpdate()">
@@ -583,6 +607,10 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
       <button class="chip" onclick="toggleSheet('screenSheet')">📱<br>Screen Dekho</button>
       <button class="chip" onclick="toggleSheet('fixSheet')">🛠️<br>Test &amp; Fix</button>
     <button class="chip" onclick="openDevStudio()">🤖<br>AI Dev Studio</button>
+    <button class="chip" onclick="openRealtime('weather')">🌐<br>লাইভ ডাটা</button>
+    <button class="chip" onclick="openFileEditor()">📝<br>ফাইল এডিটর</button>
+    <button class="chip" onclick="openVoiceStudio()">🎙️<br>ভয়েস চ্যাট</button>
+    <button class="chip" onclick="openSocialStudio()">📣<br>সোশ্যাল ড্রাফট</button>
       <button class="chip" onclick="closeAllPanels();quick('Amar repo list dekhao')">📂<br>Repo List</button>
       <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
     </div>
@@ -611,6 +639,12 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
     <button class="go" id="saverBtn" style="background:#365314;color:#ecfccb" onclick="toggleSaver()">🔋 Battery/Data Saver (৩০s): বন্ধ</button>
     <button class="go" id="autoUpdateBtn" style="background:#4c1d95;color:#ede9fe" onclick="toggleAutoUpdate()">⬇️ Auto Update Download: বন্ধ</button>
     <p class="note">Screen share + bubble চালু থাকলে অন্য অ্যাপে গেলেই AI নিজে স্ক্রিন দেখে ভয়েস+টেক্সট গাইড দেবে (Qutex chart হলে UP/DOWN), Analyze চাপতে হবে না। একই স্ক্রিন বারবার বলবে না, password/OTP স্ক্রিনে চুপ থাকবে। Bubble মেনুতে Pause/Resume + Saver আছে। Update এলে popup-এ জিজ্ঞেস করবে; Auto Download চালু থাকলে নিজে download করে install-এর জন্য notification দেবে (Android-এ install তোমাকেই confirm করতে হবে)।</p>
+    <h4 style="color:#a5f3fc;margin:14px 0 8px">🎙️ বাংলা ভয়েস বাছো</h4>
+    <div class="voiceGender">
+      <button id="voiceFemaleBtn" onclick="setVoiceGender('female')">👩 নারী ভয়েস</button>
+      <button id="voiceMaleBtn" onclick="setVoiceGender('male')">👨 পুরুষ ভয়েস</button>
+    </div>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="testVoiceGender()">🔊 ভয়েস শুনে দেখো</button>
     <h4 style="color:#a5f3fc;margin:14px 0 8px">🎞️ GIF Background</h4>
     <div class="gifgrid">
       <button data-gifbg="Q5bXc4eLEjHYCkxPKD" onclick="setGifBg('Q5bXc4eLEjHYCkxPKD')">🌌 Background 1</button>
@@ -676,7 +710,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
 
 
 
-  <!-- AI Developer Studio v3.5.3 -->
+  <!-- AI Developer Studio v3.6.0 -->
   <div class="sheet" id="devSheet"><h3>🤖 AI Developer Studio</h3>
     <p class="note">পড়া মুখস্থ করতে হবে না। এক চাপে প্রজেক্টের ধারণা, template আর code পাবে।
     Code-এর ব্যাখ্যা পরিষ্কার সহজ বাংলায় ছোট করে আসবে। Registration লাগে না।</p>
@@ -723,12 +757,84 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
       onkeydown="if(event.key==='Enter')addTask2()"><button onclick="addTask2()">+</button></div>
     <p class="note">কাজ ফোনেই সেভ থাকে (localStorage), registration লাগে না।</p>
   </div>
-  <div class="sheet" id="memorySheet"><h3>⬢ MEMORY — যা মনে রেখেছি</h3>
-    <p class="note">এই fact গুলো শুধু তোমার ফোনেই (localStorage) থাকে, চ্যাটের সময় ব্রেইনকে দেওয়া হয় যাতে মনে রেখে কথা বলতে পারি। যেকোনো সময় মুছতে পারো।</p>
+
+  <div class="sheet" id="realtimeSheet"><h3>🌐 রিয়েল-টাইম ডাটা</h3>
+    <p class="note">লাইভ তথ্য public API/RSS থেকে আসবে। তথ্য না পেলে বানানো তথ্য দেখানো হবে না।</p>
+    <div class="liveGrid">
+      <button onclick="setRealtimeKind('weather')">🌦️ আবহাওয়া</button>
+      <button onclick="setRealtimeKind('news')">📰 খবর</button>
+      <button onclick="setRealtimeKind('sports')">⚽ স্কোর</button>
+    </div>
+    <label class="note" id="realtimeLabel">জায়গার নাম</label>
+    <input id="realtimeQuery" placeholder="Dhaka / ঢাকা">
+    <select id="realtimeSport"><option value="football">ফুটবল</option><option value="cricket">ক্রিকেট</option><option value="basketball">বাস্কেটবল</option><option value="tennis">টেনিস</option></select>
+    <button class="go" onclick="loadRealtime()">🔎 এখনই লাইভ তথ্য দেখো</button>
+    <div class="resultBox" id="realtimeResult"></div>
+  </div>
+
+  <div class="sheet" id="fileSheet"><h3>📝 ফাইল / কোড / ডকুমেন্ট এডিটর</h3>
+    <p class="note">ফোন থেকে text, code, Markdown, JSON, HTML, Python বা JavaScript ফাইল খুলে সরাসরি এডিট করো। খসড়া ফোনে সেভ থাকবে। AI এডিট চাপলে লেখা backend-এ যাবে।</p>
+    <input id="fileImport" type="file" accept=".txt,.md,.json,.html,.css,.js,.py,.java,.kt,.xml,.csv,.yml,.yaml,text/*" onchange="importEditorFile(this)">
+    <input id="fileName" placeholder="ফাইলের নাম, যেমন main.py / note.md">
+    <textarea id="fileEditor" rows="12" placeholder="এখানে লেখা বা কোড বসাও, অথবা উপরে ফাইল খুলো"></textarea>
+    <input id="fileInstruction" placeholder="AI নির্দেশ, যেমন: সহজ বাংলায় সাজিয়ে দাও">
+    <div class="devgrid">
+      <button onclick="saveEditorDraft()">💾 খসড়া সেভ</button>
+      <button onclick="exportEditorFile()">⬇️ ফাইল Export</button>
+      <button onclick="aiEditFile('check')">✅ চেক করো</button>
+      <button onclick="aiEditFile('improve')">✨ AI সুন্দর করো</button>
+      <button onclick="aiEditFile('fix')">🛠️ AI ভুল ঠিক করো</button>
+      <button onclick="aiEditFile('explain')">📖 AI বুঝিয়ে দাও</button>
+      <button onclick="aiEditFile('summarize')">📌 সামারি করো</button>
+      <button onclick="aiEditFile('custom')">🎯 নির্দেশমতো এডিট</button>
+    </div>
+    <div class="resultBox" id="fileResult"></div>
+  </div>
+
+  <div class="sheet" id="voiceSheet"><h3>🎙️ ভয়েস চ্যাট</h3>
+    <p class="note">নারী বা পুরুষ বাংলা ভয়েস বাছো। কথা বললে পরিষ্কার বাংলায় শুনে উত্তর দেবে। ফোনে বাংলা voice না থাকলে কাছাকাছি voice ও pitch বদলে শোনাবে।</p>
+    <div class="voiceGender">
+      <button id="voiceFemaleBtn2" onclick="setVoiceGender('female')">👩 নারী ভয়েস</button>
+      <button id="voiceMaleBtn2" onclick="setVoiceGender('male')">👨 পুরুষ ভয়েস</button>
+    </div>
+    <button class="go" onclick="testVoiceGender()">🔊 ভয়েস শুনে দেখো</button>
+    <button class="voicebtn" onclick="toggleVoice()">🎤 কথা বলা শুরু / বন্ধ</button>
+    <button class="go" style="background:#7a2e2e;color:#fff" onclick="stopAll()">■ ভয়েস বন্ধ করো</button>
+  </div>
+
+  <div class="sheet" id="socialSheet"><h3>📣 সোশ্যাল মিডিয়া ড্রাফট</h3>
+    <p class="note">আগে AI খসড়া বানাবে। তারপর Preview দেখে <b>Haa</b> বললেই কেবল Facebook/Instagram পোস্ট বা YouTube আপলোড হবে। <b>Na</b> বললে কিছু হবে না। Password/OTP লাগবে না, শুধু GUIDE-BN.md অনুযায়ী token Render env-এ বসাতে হবে।</p>
+    <select id="socialPlatform" onchange="syncSocialDraftButtons()">
+      <option value="facebook">Facebook Page</option><option value="youtube">YouTube</option><option value="instagram">Instagram</option>
+    </select>
+    <textarea id="socialTopic" rows="3" placeholder="কী নিয়ে পোস্ট/ভিডিও হবে?"></textarea>
+    <input id="socialTone" placeholder="ভঙ্গি, যেমন: বন্ধুসুলভ ও পেশাদার">
+    <input id="socialLink" placeholder="লিংক থাকলে দাও (caption-এর ভিতরে থাকবে)">
+    <button class="go" onclick="makeSocialDraft()">✍️ AI খসড়া বানাও</button>
+    <textarea id="socialDraft" rows="8" placeholder="খসড়া এখানে আসবে — চাইলে বদলাতে পারো"></textarea>
+    <p class="note" id="socialStatus">Token অবস্থা দেখতে খসড়া বানাও।</p>
+    <button class="go" id="socialPrepareBtn" onclick="prepareSocialDraft()">👀 Preview + Haa/Na অনুমতি</button>
+    <button class="go" style="background:#3b4a54;color:#fff" onclick="copySocialDraft()">📋 খসড়া Copy করো</button>
+  </div>
+
+  <div class="sheet" id="memorySheet"><h3>⬢ অ্যাডভান্সড মেমরি</h3>
+    <p class="note">তোমার পছন্দ, অপছন্দ, প্রজেক্ট, লক্ষ্য আর গুরুত্বপূর্ণ তথ্য দীর্ঘ সময় মনে থাকবে। মূল মেমরি শুধু এই ফোনের localStorage-এ সেভ থাকে। Backend শুধু সামারি বানাতে সাহায্য করে, স্থায়ীভাবে সেভ করে না। যেকোনো সময় মুছতে পারো।</p>
+    <select id="memoryCategory">
+      <option value="preferences">পছন্দ</option><option value="likes">ভালো লাগে</option>
+      <option value="dislikes">ভালো লাগে না</option><option value="projects">প্রজেক্ট</option>
+      <option value="goals">লক্ষ্য</option><option value="facts">গুরুত্বপূর্ণ তথ্য</option>
+    </select>
+    <input id="memoryInput" placeholder="লেখো, যেমন: আমার প্রজেক্ট Personal Assistant">
+    <button class="go" onclick="addMemoryFact()">➕ মেমরিতে যোগ করো</button>
     <div id="memoryList"></div>
-    <input id="memoryInput" placeholder="নতুন fact লেখো, যেমন: আমার নাম মেহবুব">
-    <button class="go" onclick="addMemoryFact()">➕ Memory-তে যোগ করো</button>
-    <button class="go" style="background:#7a2e2e;color:#fff" onclick="clearMemory()">🗑️ সব Memory মুছো</button>
+    <div class="memoryGrid">
+      <button onclick="memoryBackendSummary()">🧠 সামারি বানাও</button>
+      <button onclick="exportMemory()">⬇️ মেমরি Export</button>
+      <button onclick="document.getElementById('memoryImportFile').click()">⬆️ মেমরি Import</button>
+      <button onclick="clearMemory()">🗑️ সব মেমরি মুছো</button>
+    </div>
+    <input id="memoryImportFile" type="file" accept="application/json,.json" style="display:none" onchange="importMemory(this)">
+    <div class="resultBox" id="memorySummary"></div>
   </div>
 </div>
   <button id="closePanelsBtn" onclick="closeAllPanels()">✕ সব প্যানেল বন্ধ</button>
@@ -751,7 +857,7 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.5.3'; // must match backend/APK: popup only when server > this
+const APP_VERSION='3.6.0'; // must match backend/APK: popup only when server > this
 // Render is ONLY backend. APK bundles this frontend in assets/ and loads it
 // locally (fast startup, offline UI); every API call goes to Render backend.
 const BACKEND_URL='https://personal-assistant-g8s7.onrender.com';
@@ -839,25 +945,103 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)pingOnce(20000).then(ok=>{if(ok)flushUnsent()});
 });
 function save(){localStorage.setItem('pa_history',JSON.stringify(history.slice(-200)))}
-let memoryFacts=JSON.parse(localStorage.getItem('pa_memory')||'[]');
-function saveMemory(){localStorage.setItem('pa_memory',JSON.stringify(memoryFacts.slice(-30)));renderMemory()}
+const MEMORY_KEYS=['preferences','likes','dislikes','projects','goals','facts'];
+const MEMORY_LABELS={preferences:'পছন্দ',likes:'ভালো লাগে',dislikes:'ভালো লাগে না',projects:'প্রজেক্ট',goals:'লক্ষ্য',facts:'গুরুত্বপূর্ণ তথ্য'};
+function emptyMemoryProfile(){const o={updated_at:''};MEMORY_KEYS.forEach(k=>o[k]=[]);return o}
+function loadMemoryProfile(){
+  let profile=emptyMemoryProfile();
+  try{const saved=JSON.parse(localStorage.getItem('pa_memory_profile')||'{}');
+    MEMORY_KEYS.forEach(k=>{if(Array.isArray(saved[k]))profile[k]=saved[k].map(String).slice(-40)});
+    profile.updated_at=saved.updated_at||'';
+  }catch(e){}
+  try{const old=JSON.parse(localStorage.getItem('pa_memory')||'[]');
+    if(Array.isArray(old))old.forEach(x=>{x=String(x);if(x&&!profile.facts.includes(x))profile.facts.push(x)});
+  }catch(e){}
+  return profile;
+}
+let memoryProfile=loadMemoryProfile();
+let memoryFacts=memoryProfile.facts;
+function saveMemory(){
+  memoryProfile.facts=memoryFacts;
+  MEMORY_KEYS.forEach(k=>{memoryProfile[k]=[...new Set((memoryProfile[k]||[]).map(x=>String(x).trim()).filter(Boolean))].slice(-40)});
+  memoryFacts=memoryProfile.facts;
+  memoryProfile.updated_at=new Date().toISOString();
+  localStorage.setItem('pa_memory_profile',JSON.stringify(memoryProfile));
+  localStorage.setItem('pa_memory',JSON.stringify(memoryFacts.slice(-40)));
+  renderMemory();
+}
 function renderMemory(){const el=document.getElementById('memoryList');if(!el)return;el.innerHTML='';
-  if(!memoryFacts.length){el.innerHTML='<div class="note">এখনো কিছু মনে রাখি নাই ভাই। চ্যাটে বলো: মনে রাখো, আমার নাম …</div>';return}
-  memoryFacts.forEach((f,i)=>{const r=document.createElement('div');r.className='memitem';
-    const sp=document.createElement('span');sp.textContent='🧠 '+f;
-    const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{memoryFacts.splice(i,1);saveMemory()};
-    r.append(sp,x);el.appendChild(r)})}
+  let total=0;
+  MEMORY_KEYS.forEach(key=>{
+    (memoryProfile[key]||[]).forEach((f,i)=>{total++;
+      const r=document.createElement('div');r.className='memitem';
+      const sp=document.createElement('span');sp.textContent='🧠 '+MEMORY_LABELS[key]+': '+f;
+      const x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label','মুছো');
+      x.onclick=()=>{memoryProfile[key].splice(i,1);memoryFacts=memoryProfile.facts;saveMemory();toast('মেমরি থেকে মুছে দিলাম।')};
+      r.append(sp,x);el.appendChild(r)});
+  });
+  if(!total)el.innerHTML='<div class="note">এখনো কিছু মনে রাখি নাই। উপরে পছন্দ, প্রজেক্ট বা লক্ষ্য লিখে যোগ করো।</div>';
+}
 function addMemoryFact(){const i=document.getElementById('memoryInput');const t=i.value.trim();if(!t)return;
-  memoryFacts.push(t);i.value='';saveMemory();toast('মনে রাখলাম ভাই: '+t)}
-function clearMemory(){memoryFacts=[];saveMemory();toast('সব memory মুছে দিলাম ভাই।')}
+  const cat=document.getElementById('memoryCategory')?.value||'facts';
+  if(!memoryProfile[cat].includes(t))memoryProfile[cat].push(t);
+  memoryFacts=memoryProfile.facts;i.value='';saveMemory();toast('মনে রাখলাম: '+MEMORY_LABELS[cat]+' — '+t)}
+function clearMemory(){memoryProfile=emptyMemoryProfile();memoryFacts=[];saveMemory();
+  const box=document.getElementById('memorySummary');if(box){box.style.display='none';box.textContent=''}
+  toast('সব মেমরি মুছে দিলাম।')}
+function rememberProfile(category,text){text=String(text||'').trim().slice(0,220);
+  if(text&&MEMORY_KEYS.includes(category)&&!memoryProfile[category].includes(text)){
+    memoryProfile[category].push(text);memoryFacts=memoryProfile.facts;saveMemory();return true}return false}
 function extractMemory(text){
-  const m=text.match(/(?:মনে রাখো|মনে রেখো|remember)[:,\s]+(.+)/i)||text.match(/(আমার নাম\s+\S+)/)||text.match(/(আমি\s+[^।.!?]{3,60}?(?:থাকি|করি|পড়ি|চাই))/);
-  if(m){const fact=m[1].trim().slice(0,160);
-    if(fact&&!memoryFacts.includes(fact)){memoryFacts.push(fact);saveMemory()}}}
+  let m=text.match(/(?:মনে রাখো|মনে রেখো|remember)[:,\s]+(.+)/i);
+  if(m)return rememberProfile('facts',m[1]);
+  m=text.match(/(?:আমার পছন্দ|আমি পছন্দ করি|আমার ভালো লাগে)\s+(.+)/);
+  if(m)return rememberProfile('likes',m[1]);
+  m=text.match(/(?:আমার অপছন্দ|আমি পছন্দ করি না|আমার ভালো লাগে না)\s+(.+)/);
+  if(m)return rememberProfile('dislikes',m[1]);
+  m=text.match(/(?:আমার প্রজেক্ট|আমি বানাচ্ছি|আমি তৈরি করছি)\s+(.+)/);
+  if(m)return rememberProfile('projects',m[1]);
+  m=text.match(/(?:আমার লক্ষ্য|আমি হতে চাই|আমি চাই)\s+(.+)/);
+  if(m)return rememberProfile('goals',m[1]);
+  m=text.match(/(আমার নাম\s+\S+)/)||text.match(/(আমি\s+[^।.!?]{3,60}?(?:থাকি|করি|পড়ি))/);
+  if(m)return rememberProfile('facts',m[1]);
+  return false;
+}
+function memorySummaryLocal(){return MEMORY_KEYS.filter(k=>memoryProfile[k].length)
+  .map(k=>MEMORY_LABELS[k]+': '+memoryProfile[k].join('; ')).join('\n')||'এখনো মেমরিতে কিছু নেই।'}
+async function memoryBackendSummary(){
+  const box=document.getElementById('memorySummary');box.style.display='block';box.textContent='সামারি বানাচ্ছি…';
+  try{await wakePing(false);
+    const d=await postJSON('/api/memory/summary',{memory_profile:memoryProfile,memory:memoryFacts,history:history.slice(-30)});
+    if(d.memory_profile){memoryProfile=d.memory_profile;memoryFacts=memoryProfile.facts||[];saveMemory()}
+    box.textContent=(d.summary||memorySummaryLocal())+'\n\n'+(d.note||'');
+    toast('মেমরি সামারি তৈরি।');
+  }catch(e){box.textContent=memorySummaryLocal()+'\n\nসার্ভারে যোগাযোগ হয়নি, ফোনের মেমরি থেকে সামারি দেখালাম।'}
+}
+function downloadTextFile(name,text,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain;charset=utf-8'}));
+  a.download=name||'personal-assistant.txt';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function exportMemory(){downloadTextFile('personal-assistant-memory.json',JSON.stringify(memoryProfile,null,2),'application/json');toast('মেমরি Export হলো।')}
+async function importMemory(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  try{const data=JSON.parse(await f.text());const incoming=data.memory_profile||data;
+    MEMORY_KEYS.forEach(k=>{if(Array.isArray(incoming[k]))incoming[k].forEach(x=>rememberProfile(k,x))});
+    memoryFacts=memoryProfile.facts;saveMemory();toast('মেমরি Import হলো।');
+  }catch(e){toast('মেমরি ফাইল পড়া গেল না। JSON ফাইল দাও।')}
+  input.value='';
+}
 function historySummary(){
-  if(history.length<=24)return '';
-  const old=history.slice(0,-24).filter(x=>x.role==='user').slice(-8).map(x=>x.text.slice(0,90));
-  return old.length?('আগে user বলেছিল: '+old.join(' | ')):''}
+  const parts=[];
+  const mem=memorySummaryLocal();if(!mem.startsWith('এখনো'))parts.push(mem);
+  if(history.length>24){
+    const old=history.slice(0,-24).filter(x=>x.role==='user').slice(-8).map(x=>x.text.slice(0,90));
+    if(old.length)parts.push('আগে user বলেছিল: '+old.join(' | '));
+  }
+  return parts.join('\n').slice(0,2200);
+}
 function bubble(text,me,action){
   const row=document.createElement('div');row.className='row'+(me?' me':'');
   const b=document.createElement('div');b.className='bubble';b.textContent=text;
@@ -888,7 +1072,7 @@ async function doSendChat(text){
   const typing=bubble('',false);typing.querySelector('.bubble').innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
   try{
     const d=await postJSON('/api/chat',{message:text,history:history.slice(-30),
-      memory:memoryFacts,summary:historySummary(),soul:gender,lang:paLang});
+      memory:memoryFacts,memory_profile:memoryProfile,summary:historySummary(),soul:gender,lang:paLang});
     typing.remove();
     add(d.reply||'Bujhlam na bhai, abar bolo?',false,d.action);
     return true;
@@ -983,8 +1167,8 @@ function navGo(name){
     closeAllPanels();setNavActive('home');
     document.getElementById('scroll').scrollTo({top:0,behavior:'smooth'});
   }else if(name==='voice'){
-    setNavActive('voice');toggleVoice();
-    setTimeout(()=>{if(!document.querySelector('.sheet[style*="block"]'))setNavActive('home')},1200);
+    const was=document.getElementById('voiceSheet').style.display==='block';
+    openVoiceStudio();setNavActive(was?'home':'voice');
   }else if(name==='tools'){
     const was=document.getElementById('toolsSheet').style.display==='block';
     toggleSheet('toolsSheet');setNavActive(was?'home':'tools');
@@ -1243,24 +1427,52 @@ function renderAvatar(){
   document.getElementById('girlBtn').classList.toggle('on',gender==='girl');
   document.getElementById('soulState').textContent=gender==='girl'?'বোন':'ভাই';
 }
-function setGender(g){gender=g;localStorage.setItem('pa_gender',g);renderAvatar();
+function setGender(g){gender=g;localStorage.setItem('pa_gender',g);renderAvatar();setVoiceGender(g==='girl'?'female':'male');
   toast(g==='girl'?'ঠিক আছে ভাই, এখন থেকে বোনের গলায় কথা বলবো।':'ঠিক আছে ভাই, ভাইয়ের গলায় কথা বলবো।')}
 function setTranscript(text,me){
   const el=document.getElementById(me?'trUser':'trAssistant');
   if(el)el.textContent=String(text).slice(0,150);
 }
+let voiceGender=localStorage.getItem('pa_voice_gender')||(gender==='girl'?'female':'male');
+function syncVoiceGenderButtons(){
+  [['voiceFemaleBtn','female'],['voiceMaleBtn','male'],['voiceFemaleBtn2','female'],['voiceMaleBtn2','male']]
+  .forEach(([id,g])=>{const el=document.getElementById(id);if(el)el.classList.toggle('on',voiceGender===g)});
+}
+function setVoiceGender(g){
+  voiceGender=g==='female'?'female':'male';
+  localStorage.setItem('pa_voice_gender',voiceGender);
+  syncVoiceGenderButtons();
+  toast(voiceGender==='female'?'নারী বাংলা ভয়েস বাছাই হলো।':'পুরুষ বাংলা ভয়েস বাছাই হলো।');
+}
+function pickBengaliVoice(){
+  const voices=speechSynthesis.getVoices()||[];
+  const bn=voices.filter(x=>x.lang&&x.lang.toLowerCase().startsWith('bn'));
+  if(!bn.length)return null;
+  const femaleWords=/female|woman|girl|zira|aria|jenny|priya|ananya|nabanita|tanishaa|kalpana|heera|swara|veena|lekha/i;
+  const maleWords=/male|man|boy|david|george|hemant|prabhat|madhur|ravi|arjun|bashkar|pradeep/i;
+  const wanted=voiceGender==='female'?femaleWords:maleWords;
+  const other=voiceGender==='female'?maleWords:femaleWords;
+  return bn.find(x=>wanted.test(x.name))||bn.find(x=>!other.test(x.name))||bn[0];
+}
 function speakText(text){
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(String(text).replace(/[*#`_>]/g,'').slice(0,600));
-    u.lang='bn-BD';u.pitch=gender==='girl'?1.12:0.95;u.rate=0.92;
-    const vs=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith('bn'));
-    if(vs.length)u.voice=vs[0];
+    const u=new SpeechSynthesisUtterance(String(text).replace(/[*#`_>]/g,'').slice(0,700));
+    u.lang='bn-BD';u.pitch=voiceGender==='female'?1.12:0.82;u.rate=0.92;
+    const chosen=pickBengaliVoice();if(chosen)u.voice=chosen;
     document.getElementById('bigAvatar').classList.add('talking');
     u.onend=u.onerror=()=>document.getElementById('bigAvatar').classList.remove('talking');
     speechSynthesis.speak(u);
   }catch(e){}
 }
+function testVoiceGender(){
+  window.speakerOn=true;localStorage.setItem('pa_speaker','on');
+  const b=document.getElementById('speakerBtn');if(b)b.textContent='🔊';
+  speakText(voiceGender==='female'
+    ?'আসসালামু আলাইকুম। আমি তোমার Personal Assistant। এখন নারী বাংলা ভয়েসে পরিষ্কার করে কথা বলছি।'
+    :'আসসালামু আলাইকুম। আমি তোমার Personal Assistant। এখন পুরুষ বাংলা ভয়েসে পরিষ্কার করে কথা বলছি।');
+}
+function openVoiceStudio(){syncVoiceGenderButtons();toggleSheet('voiceSheet')}
 let recog=null,listening=false;
 function toggleVoice(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1647,7 +1859,7 @@ function applyGifBg(){
 function toggleGifAvatar(){toast('ছেলে/মেয়ে avatar এখন normal anime ছবি ভাই, GIF শুধু background-এ।')}
 applyGifBg();
 
-/* ===== v3.5.3 AI Developer Studio ===== */
+/* ===== v3.6.0 AI Developer Studio ===== */
 const DEV_ROADMAP=[
  'HTML, CSS ও JavaScript দিয়ে একটি ছোট ওয়েব পেজ',
  'JavaScript দিয়ে বোতাম, ফর্ম ও হিসাবের কাজ',
@@ -1700,6 +1912,132 @@ async function copyDevResult(){
   catch(e){toast('Copy হলো না। লেখা চেপে ধরে copy করো।')}
 }
 renderDevRoadmap();
+
+/* ===== v3.6.0 realtime / file editor / social drafts ===== */
+let realtimeKind='weather';
+function setRealtimeKind(kind){
+  realtimeKind=['weather','news','sports'].includes(kind)?kind:'news';
+  const label=document.getElementById('realtimeLabel');
+  const q=document.getElementById('realtimeQuery');
+  const sport=document.getElementById('realtimeSport');
+  if(realtimeKind==='weather'){label.textContent='জায়গার নাম';q.placeholder='Dhaka / ঢাকা / Chattogram';sport.style.display='none'}
+  if(realtimeKind==='news'){label.textContent='খবরের বিষয় (খালি রাখলে সর্বশেষ খবর)';q.placeholder='বাংলাদেশ / প্রযুক্তি / খেলা';sport.style.display='none'}
+  if(realtimeKind==='sports'){label.textContent='দলের নাম (খালি রাখলে সব ম্যাচ)';q.placeholder='Bangladesh / Arsenal';sport.style.display='block'}
+}
+function openRealtime(kind){setRealtimeKind(kind||'weather');toggleSheet('realtimeSheet');loadRealtime()}
+function escapeHtml(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadRealtime(){
+  const box=document.getElementById('realtimeResult');box.style.display='block';box.textContent='লাইভ তথ্য আনছি…';
+  try{
+    await wakePing(false);
+    const d=await postJSON('/api/realtime/search',{kind:realtimeKind,query:v('realtimeQuery'),
+      sport:document.getElementById('realtimeSport').value});
+    if(!d.ok)throw new Error(d.error||'লাইভ তথ্য পাওয়া যায়নি');
+    const r=d.result||{};
+    if(realtimeKind==='weather'){
+      box.textContent=`${r.place}\n${r.condition}\nতাপমাত্রা: ${r.temperature}°C (অনুভূত ${r.feels_like}°C)\nআর্দ্রতা: ${r.humidity}% • বাতাস: ${r.wind_kmh} km/h\nআজ: সর্বোচ্চ ${r.today_max}°C, সর্বনিম্ন ${r.today_min}°C\nবৃষ্টির সম্ভাবনা: ${r.rain_probability}%\nতথ্য: ${r.source}`;
+    }else if(realtimeKind==='news'){
+      box.innerHTML='<b>সর্বশেষ খবর — '+escapeHtml(r.source)+'</b>\n'+(r.items||[]).map(x=>
+        '• <a href="'+escapeHtml(x.link)+'" target="_blank" rel="noopener">'+escapeHtml(x.title)+'</a>').join('\n');
+    }else{
+      const events=r.events||[];
+      box.textContent=events.length?('খেলার স্কোর — '+r.source+'\n'+events.map(e=>{
+        const score=(e.teams||[]).map(t=>t.name+' '+(t.score??'')).join(' বনাম ');
+        return '• '+score+' — '+(e.status||e.date||'');
+      }).join('\n')):(r.note||'এই মুহূর্তে ম্যাচ পাওয়া যায়নি।');
+    }
+    toast('লাইভ তথ্য এসেছে।');
+  }catch(e){box.textContent=e.message||'লাইভ তথ্য পাওয়া যায়নি। একটু পরে আবার চেষ্টা করো।';toast('লাইভ তথ্য পাওয়া যায়নি।')}
+}
+function openFileEditor(){
+  const draft=JSON.parse(localStorage.getItem('pa_file_draft')||'{}');
+  if(draft.name)document.getElementById('fileName').value=draft.name;
+  if(draft.content)document.getElementById('fileEditor').value=draft.content;
+  toggleSheet('fileSheet');
+}
+async function importEditorFile(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  if(f.size>1024*1024){toast('ফাইল ১ MB-এর বেশি। ছোট text/code ফাইল দাও।');input.value='';return}
+  try{
+    document.getElementById('fileName').value=f.name;
+    document.getElementById('fileEditor').value=await f.text();
+    saveEditorDraft(false);toast('ফাইল খুলেছে: '+f.name);
+  }catch(e){toast('ফাইল পড়া গেল না। Text/code ফাইল দাও।')}
+  input.value='';
+}
+function saveEditorDraft(showToast=true){
+  localStorage.setItem('pa_file_draft',JSON.stringify({
+    name:v('fileName')||'edited.txt',content:document.getElementById('fileEditor').value,
+    updated_at:new Date().toISOString()}));
+  if(showToast)toast('ফাইলের খসড়া ফোনে সেভ হলো।');
+}
+function exportEditorFile(){
+  const name=v('fileName')||'edited.txt';
+  downloadTextFile(name,document.getElementById('fileEditor').value,'text/plain;charset=utf-8');
+  saveEditorDraft(false);toast('ফাইল Export হলো: '+name);
+}
+async function aiEditFile(mode){
+  const box=document.getElementById('fileResult');box.style.display='block';box.textContent='AI কাজ করছে…';
+  try{
+    await wakePing(false);
+    const d=await postJSON('/api/file/edit',{mode:mode,filename:v('fileName')||'edited.txt',
+      content:document.getElementById('fileEditor').value,instruction:v('fileInstruction')});
+    if(!d.ok)throw new Error(d.reply||'এডিট হয়নি');
+    if(['improve','fix','custom'].includes(mode)&&d.edited_content){
+      document.getElementById('fileEditor').value=d.edited_content;saveEditorDraft(false);
+    }
+    let text=d.reply||'হয়ে গেছে।';
+    if(d.checks)text+='\n\n'+d.checks.map(c=>(c.ok?'✅ ':'❌ ')+(c.check||c.name||'Check')+': '+c.detail).join('\n');
+    box.textContent=text;toast('ফাইল এডিট শেষ।');
+  }catch(e){box.textContent=e.message||'AI এডিট হয়নি। আবার চেষ্টা করো।';toast('AI এডিট হয়নি।')}
+}
+function openSocialStudio(){syncSocialDraftButtons();toggleSheet('socialSheet')}
+function syncSocialDraftButtons(){
+  const p=document.getElementById('socialPlatform')?.value||'facebook';
+  const b=document.getElementById('socialPrepareBtn');if(!b)return;
+  b.textContent=p==='youtube'?'▶️ YouTube আপলোড Preview + Haa/Na':'👀 পোস্ট Preview + Haa/Na অনুমতি';
+}
+async function makeSocialDraft(){
+  const box=document.getElementById('socialDraft');box.value='AI খসড়া বানাচ্ছে…';
+  try{
+    await wakePing(false);
+    const d=await postJSON('/api/social/draft',{platform:document.getElementById('socialPlatform').value,
+      topic:v('socialTopic'),tone:v('socialTone'),link:v('socialLink')});
+    if(!d.ok)throw new Error(d.reply||'খসড়া হয়নি');
+    box.value=d.draft||'';
+    document.getElementById('socialStatus').textContent=(d.configured
+      ?'✅ Token বসানো আছে। Preview দেখে Haa বললেই কাজ হবে।'
+      :'⚠️ Token এখনো বসানো নাই। খসড়া copy করে নিজে পোস্ট করতে পারো, অথবা GUIDE-BN.md দেখে Render env-এ token বসাও।')+' '+d.note;
+    toast('সোশ্যাল খসড়া তৈরি।');
+  }catch(e){box.value='';toast(e.message||'খসড়া হয়নি।')}
+}
+async function copySocialDraft(){
+  const t=document.getElementById('socialDraft').value;
+  if(!t.trim()){toast('আগে খসড়া বানাও।');return}
+  try{await navigator.clipboard.writeText(t);toast('খসড়া Copy হলো।')}
+  catch(e){toast('Copy হলো না। লেখা চেপে ধরে copy করো।')}
+}
+function prepareSocialDraft(){
+  const platform=document.getElementById('socialPlatform').value;
+  const draft=document.getElementById('socialDraft').value.trim();
+  if(!draft){toast('আগে AI খসড়া বানাও।');return}
+  if(platform==='youtube'){
+    document.getElementById('ytTitle').value=(v('socialTopic')||draft.split('\n')[0]).slice(0,100);
+    document.getElementById('ytDesc').value=draft;
+    toggleSheet('ytSheet');
+    toast('ভিডিও ফাইল বেছে Preview চাপো। আপলোডের আগে Haa/Na আসবে।');
+    return;
+  }
+  if(platform==='instagram'){
+    document.getElementById('igText').value=draft;
+    toggleSheet('igSheet');
+    toast('Public image URL দিয়ে Preview চাপো। পোস্টের আগে Haa/Na আসবে।');
+    return;
+  }
+  prepareAction('facebook_post',{text:draft,image_url:''});
+}
+syncVoiceGenderButtons();
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=syncVoiceGenderButtons;
 
 </script>
 </body>

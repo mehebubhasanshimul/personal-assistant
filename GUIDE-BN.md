@@ -325,3 +325,10 @@ v3.5.1 থেকে প্রতিটা build-এ একই স্থায়
 - **ফাইল এডিটর:** Tools → ফাইল এডিটর থেকে text/code/document ফাইল খুলে সরাসরি এডিট, খসড়া সেভ ও Export করা যাবে। AI সুন্দর করা/ভুল ঠিক/বুঝিয়ে দেওয়া/সামারি চাপলে ফাইলের লেখা backend AI-তে যাবে।
 - **নারী/পুরুষ ভয়েস:** Settings বা Tools → ভয়েস চ্যাট থেকে নারী/পুরুষ বাংলা ভয়েস বাছো। ফোনে উপযুক্ত বাংলা voice না থাকলে কাছাকাছি voice ও pitch বদলে শোনাবে।
 - **সোশ্যাল ড্রাফট:** Tools → সোশ্যাল ড্রাফট থেকে Facebook/YouTube/Instagram খসড়া বানাও। পোস্ট/আপলোডের আগে Preview ও **Haa/Na** অনুমতি লাগবে। Facebook/Instagram-এর জন্য `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`, `IG_USER_ID` এবং YouTube-এর জন্য `YOUTUBE_ACCESS_TOKEN` Render env-এ বসাতে হবে। Password/OTP কখনো দেবে না।
+
+## v3.6.1 Universal Screen Guide
+- Bubble/Auto Screen শুধু Qutex নয়: trading, code, error, app বা অন্য স্ক্রিন নিজে চিনে route করে।
+- Trading স্ক্রিনে আগের ফাস্ট Qutex/SMC signal; code/error স্ক্রিনে মূল কারণ, ঠিক করা code, test ধাপ; app স্ক্রিনে exact বোতাম/সেটিংস ধাপ।
+- ভয়েসে পরিষ্কার বাংলায় ছোট মূল কাজ, bubble panel-এ বিস্তারিত টেক্সট। Code থাকলে আলাদা code box, **Code Copy** ও **সব Copy** বোতাম।
+- Password/OTP/PIN/banking/payment secret স্ক্রিন skip; secret আবার বলা হয় না।
+- Screen share শুধু তোমার permission-এ, visible bubble/notification/Stop সহ। Registration নাই।

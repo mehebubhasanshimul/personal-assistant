@@ -80,7 +80,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("তুমি 'Personal Assistant' v3.6.0। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
+SYSTEM = ("তুমি 'Personal Assistant' v3.6.1। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
           "সব উত্তর পরিষ্কার, সহজ ও প্রমিত বাংলায় দাও। বাংলা হরফ ব্যবহার করো। "
           "ছোট ছোট বাক্যে বলো। কঠিন শব্দ, ভারী আঞ্চলিক ভাষা ও Banglish মেশানো কথা বলবে না। "
           "ব্যবহারকারী ইংরেজিতে লিখলেও সহজ বাংলায় উত্তর দাও, তবে কোড, নাম ও কারিগরি শব্দ ঠিক রাখো। "
@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.6.0। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.6.0"
+APP_VERSION = "3.6.1"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -464,7 +464,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.6.0: রিয়েল-টাইম আবহাওয়া, খবর ও খেলার স্কোর; পছন্দ/প্রজেক্টের অ্যাডভান্সড মেমরি; ফাইল/কোড/ডকুমেন্ট এডিটর; নারী/পুরুষ বাংলা ভয়েস; Facebook/YouTube ড্রাফটে Haa/Na অনুমতি। Bubble, ফাস্ট Qutex SMC ও ছোট পপআপ আগের মতোই।")
+        notes="v3.6.1: সব স্ক্রিনের জন্য Universal Screen Guide — trading/code/error/app নিজে চিনে সমাধান ভয়েস+টেক্সটে, bubble panel-এ code ও Copy বোতাম, trading-এ ফাস্ট Qutex, sensitive স্ক্রিন skip। v3.6.0: রিয়েল-টাইম আবহাওয়া, খবর ও খেলার স্কোর; পছন্দ/প্রজেক্টের অ্যাডভান্সড মেমরি; ফাইল/কোড/ডকুমেন্ট এডিটর; নারী/পুরুষ বাংলা ভয়েস; Facebook/YouTube ড্রাফটে Haa/Na অনুমতি। Bubble, ফাস্ট Qutex SMC ও ছোট পপআপ আগের মতোই।")
 
 @app.route("/api/status")
 def status():
@@ -472,7 +472,8 @@ def status():
         ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or CFG.get("_gemini_model_used") or (gemini_models()[0] if CFG.get("gemini_api_key") else ""),
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
-        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, realtime_data=True, advanced_memory=True, file_editor=True, voice_gender=True, social_drafts=True, version=APP_VERSION,
+        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, realtime_data=True, advanced_memory=True, file_editor=True, voice_gender=True, social_drafts=True, universal_screen_guide=True,
+        bubble_code_copy=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -1026,7 +1027,23 @@ def _gemini_text(system, message):
     return gemini_generate([{"role": "user", "parts": [{"text": message}]}],
                            system=system, timeout=120)
 
-SCREEN_PROMPT = (
+
+UNIVERSAL_SCREEN_RULES = (
+    "তুমি professional deep-thinking screen assistant। নীরবে গভীরভাবে ভাবো: স্ক্রিনে ঠিক কী প্রমাণ দেখা যাচ্ছে, "
+    "সমস্যার সবচেয়ে সম্ভাব্য মূল কারণ কী, অন্য সম্ভাবনা কী, সবচেয়ে নিরাপদ ও ছোট সমাধান কোনটা, আর কাজ শেষে কীভাবে যাচাই হবে। "
+    "আগে স্ক্রিনের ধরন নিজে চেনো: trading, code, error, app বা other। Password, OTP, PIN, banking login, payment secret, private key বা recovery code দেখলে শুধু SKIP_SENSITIVE লিখবে। "
+    "উত্তরের ঠিক প্রথম লাইনে লিখবে SCREEN_TYPE: trading/code/error/app/other-এর একটি। "
+    "দ্বিতীয় লাইনে লিখবে VOICE: তারপর পরিষ্কার সহজ বাংলায় সর্বোচ্চ ৪৫ শব্দে মূল সমস্যা ও এখনকার কাজ। VOICE লাইনে code, secret, balance বা লম্বা তালিকা রাখবে না। "
+    "তারপর SOLUTION: লিখে বিস্তারিত টেক্সট সমাধান দেবে। "
+    "Code বা error স্ক্রিন হলে: ১) দৃশ্যমান error/সমস্যা, ২) মূল কারণ, ৩) কোন file-এর কোন জায়গায় বদলাতে হবে, "
+    "৪) পুরো ঠিক করা code বা দরকারি সম্পূর্ণ অংশ একটি code-block-এ, ৫) কীভাবে test করবে, ৬) backup/rollback সতর্কতা। "
+    "Code-এর যে অংশ দেখা যাচ্ছে না তা বানাবে না; দরকার হলে কোন অংশের screenshot/file লাগবে পরিষ্কার বলবে। Secret code-এ লিখতে বলবে না, .env ব্যবহার বলবে। "
+    "App বা other স্ক্রিন হলে: কী দেখা যাচ্ছে, সমস্যা কী, ঠিক কোন বোতাম/সেটিংসে যেতে হবে তা দৃশ্যমান নামসহ নম্বর ধাপে বলো, প্রত্যাশিত ফল ও যাচাই বলো, না হলে পরের নিরাপদ check বলো। "
+    "Trading স্ক্রিন হলে SOLUTION-এর প্রথম লাইনে শুধু আপ/ডাউন/অপেক্ষা সাজেশন, তারপর candle হিসাব, trend, support/resistance, SMC/pattern, কারণ ও ঝুঁকি। নিশ্চিত বা guarantee বলবে না। "
+    "Hacking, cheat, covert monitoring, অন্যের account/network, password/OTP বের করা বা নিরাপত্তা bypass-এর সমাধান দেবে না; নিরাপদ বৈধ বিকল্প দেবে। "
+    "যা দেখা যাচ্ছে না তা নিশ্চিত বলে বলবে না। Generic কথা নয়, এই স্ক্রিনের নির্দিষ্ট সমাধান দাও। ")
+
+SCREEN_PROMPT = (UNIVERSAL_SCREEN_RULES + 
     "তুমি ফোনের সরাসরি স্ক্রিন দেখছো। ব্যবহারকারী নিজে অনুমতি দিয়ে ছবি পাঠিয়েছে। "
     "পরিষ্কার ও সহজ বাংলায় ছোট ছোট বাক্যে বলো। ভারী আঞ্চলিক ভাষা ও Banglish বলবে না। "
     "১) স্ক্রিনে কী আছে। ২) সমস্যা থাকলে সমস্যা কী। ৩) এখন কী করতে হবে। "
@@ -1073,7 +1090,7 @@ QUTEX_PROMPT = (
     "Auto trade, login বা SSID নিয়ে কিছু বলবে না। Password, OTP বা balance আবার বলবে না। "
     "বানানো দাম, সংখ্যা বা level বলবে না।")
 
-AUTO_PROMPT = (
+AUTO_PROMPT = (UNIVERSAL_SCREEN_RULES + 
     "তুমি ব্যবহারকারীর অনুমতি দেওয়া এই মুহূর্তের লাইভ স্ক্রিন নিজে দেখছো। আগের স্ক্রিন মনে রাখবে না। "
     "আগে দেখো password, OTP, PIN, banking login বা payment-এর গোপন তথ্য আছে কিনা। "
     "থাকলে শুধু 'SKIP_SENSITIVE' লিখবে। আর কিছু লিখবে না। "
@@ -1223,19 +1240,69 @@ def enrich_qutex(reply, voice, meta, raw_text):
     except Exception:
         return reply, voice, meta
 
+def parse_screen_output(out):
+    text = str(out or "").strip()
+    screen_type = ""
+    voice = ""
+    lines = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        m = re.match(r"SCREEN_TYPE\s*:\s*(trading|code|error|app|other|sensitive)\b", stripped, re.I)
+        if m and not screen_type:
+            screen_type = m.group(1).lower(); continue
+        m = re.match(r"VOICE\s*:\s*(.+)", stripped, re.I)
+        if m and not voice:
+            voice = m.group(1).strip(); continue
+        if stripped.upper() == "SOLUTION:":
+            continue
+        lines.append(line)
+    body = "\n".join(lines).strip()
+    if not screen_type:
+        low = body.lower()
+        if any(w in low for w in ("আপ ধরো", "ডাউন ধরো", "এখন ধরো না", "candle", "ক্যান্ডেল", "support/resistance")):
+            screen_type = "trading"
+        elif "```" in body or re.search(r"\b(function|const |let |var |def |class |import |<html|SELECT )", body):
+            screen_type = "code"
+        elif any(w in low for w in ("error", "exception", "traceback", "failed", "এরর", "সমস্যা")):
+            screen_type = "error"
+        else:
+            screen_type = "app"
+    return screen_type, voice, body
+
+def extract_screen_code(text):
+    blocks = re.findall(r"```([A-Za-z0-9_+.-]*)\s*\n(.*?)```", str(text or ""), re.S)
+    if not blocks:
+        return "", ""
+    lang, code = max(blocks, key=lambda x: len(x[1]))
+    return code.strip(), (lang or "text").lower()
+
 def screen_reply(out, mode):
-    """(reply, voice_reply, meta) — Qutex-এ ভয়েসে শুধু মূল সাজেশন।"""
+    """Universal screen routing: trading/code/error/app/other.
+
+    Returns reply text, short Bengali voice text, and structured meta with
+    screen_type + copyable code for the bubble panel. Sensitive screens are
+    skipped without repeating secrets.
+    """
     text = str(out or "").strip()
     if text.startswith("SKIP_SENSITIVE"):
-        return "SKIP_SENSITIVE", "", {}
-    is_qutex = mode == "qutex" or (mode == "auto" and (
-        "আপ ধরো" in text or "ডাউন ধরো" in text or "এখন ধরো না" in text
-        or re.search(r"\b(up|down)\b.*(মিনিট|probability|%)", text, re.I | re.S)))
+        return "SKIP_SENSITIVE", "", {"screen_type": "sensitive", "has_code": False}
+    screen_type, voice, body = parse_screen_output(text)
+    is_qutex = mode == "qutex" or screen_type == "trading" or (
+        mode == "auto" and ("আপ ধরো" in body or "ডাউন ধরো" in body or "এখন ধরো না" in body))
     if is_qutex:
-        reply = normalize_qutex(text)
+        reply = normalize_qutex(body)
         first = reply.splitlines()[0]
-        return enrich_qutex(reply, first, candle_meta(reply, first), text)
-    return text, text, {}
+        reply, voice_q, meta = enrich_qutex(reply, first, candle_meta(reply, first), body)
+        meta.update(screen_type="trading", has_code=False, code="", code_language="")
+        return reply, voice_q, meta
+    code, code_language = extract_screen_code(body)
+    if not voice:
+        plain = re.sub(r"```.*?```", "", body, flags=re.S)
+        plain = re.sub(r"[*#`_>]", "", plain)
+        voice = " ".join(plain.split())[:420]
+    meta = {"screen_type": screen_type, "has_code": bool(code), "code": code,
+            "code_language": code_language, "next_check_seconds": 30}
+    return body, voice, meta
 
 
 # ---- Headlines: real RSS only, never fake news ----
@@ -1299,7 +1366,7 @@ def screen_analyze():
         reply = "এখন ধরো না, অপেক্ষা করো।\nহিসাব: লাইভ স্ক্রিন পাওয়া যায়নি, আগের ছবি ব্যবহার করা হয়নি। নতুন ক্যান্ডেল এলে আবার দেখবো।\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
         return jsonify(ok=True, reply=reply, voice_reply="এখন ধরো না, অপেক্ষা করো।",
                        mode=mode, stale=True, frame_age_ms=frame_age_ms,
-                       candle={"signal": "wait", "next_check_seconds": 5})
+                       candle={"signal": "wait", "next_check_seconds": 5, "screen_type": "trading"}, screen={"screen_type": "trading", "has_code": False})
     if mode not in ("guide", "voice", "qutex", "auto"):
         mode = "guide"
     # v3.5.2 fast path: pair already known from a recent chart -> live
@@ -1321,7 +1388,7 @@ def screen_analyze():
             reply, voice, meta = got
             return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False,
                            frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms,
-                           candle=meta, fast=True, latency_ms=int((time.time() - t0) * 1000))
+                           candle=meta, screen=dict(meta, screen_type="trading", has_code=False), fast=True, latency_ms=int((time.time() - t0) * 1000))
     base_prompt = QUTEX_PROMPT if mode == "qutex" else AUTO_PROMPT if mode == "auto" else SCREEN_PROMPT
     prompt = base_prompt + "\n\nUser-er prosno: " + question
     errors = []
@@ -1343,6 +1410,12 @@ def screen_analyze():
         th = threading.Thread(target=_run, daemon=True); th.start(); th.join(10)
         out = box.get("out")
         if box.get("err"): errors.append(box["err"])
+        if not out and mode == "auto" and not hint:
+            reply = "স্ক্রিনটা এখন পরিষ্কার বোঝা যায়নি। একটু স্থির রেখে আবার bubble চাপো, আমি সমস্যা ও সমাধান বলবো।"
+            return jsonify(ok=True, reply=reply, voice_reply=reply, mode=mode, stale=False,
+                           frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms,
+                           candle={}, screen={"screen_type": "other", "has_code": False,
+                                              "next_check_seconds": 30}, vision_timeout=True)
         if not out:
             pair = hint or _LAST_PAIR.get("pair") or "EUR/USD"
             got = fast_signal(pair)
@@ -1352,14 +1425,14 @@ def screen_analyze():
                     reply = reply.replace("ঝুঁকি আছে", "Pair স্ক্রিন থেকে নিশ্চিত হয়নি, EUR/USD ধরে হিসাব। Chart-এ অন্য pair হলে আবার Analyze চাপো।\nঝুঁকি আছে")
                 return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False,
                                frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms,
-                               candle=meta, fast=True, vision_timeout=True)
+                               candle=meta, screen=dict(meta, screen_type="trading", has_code=False), fast=True, vision_timeout=True)
     else:
         try: out = _vision()
         except Exception as e: errors.append(str(e)[:200])
     if out:
         reply, voice, meta = screen_reply(out, mode)
         log_action("screen_analyze", "done", "vision mode=" + mode)
-        return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta)
+        return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta, screen=meta)
     log_action("screen_analyze", "failed", "no vision AI configured")
     return jsonify(ok=False, reply=(
         "Screen dekhte vision AI lagbe bhai. Open-source: Ollama-te `ollama pull llava` kore "

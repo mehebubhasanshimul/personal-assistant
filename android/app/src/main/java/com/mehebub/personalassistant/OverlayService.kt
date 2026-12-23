@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.pm.ServiceInfo
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -54,6 +56,11 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var lastReply = ""
+    private var lastCode = ""
+    private var lastScreenType = "other"
+    private var codeText: TextView? = null
+    private var codeScroll: ScrollView? = null
+    private var copyCodeBtn: Button? = null
     private var lastMode = "guide"
     private val handler = Handler(Looper.getMainLooper())
     private var autoEnabled = pendingAutoEnabled
@@ -157,7 +164,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             background = bg(Color.parseColor("#E60b1e3f"), 18f, Color.parseColor("#22d3ee"))
             setPadding(dp(10), dp(8), dp(10), dp(8))
             layoutParams = LinearLayout.LayoutParams(dp(196), LinearLayout.LayoutParams.WRAP_CONTENT)
-            addView(btn("🔍 স্ক্রিন দেখো (Analyze)", Color.parseColor("#155e75")) { analyze("guide") })
+            addView(btn("🧠 সব স্ক্রিন বুঝে সমাধান", Color.parseColor("#155e75")) { analyze("auto") })
+            addView(btn("🔍 বিস্তারিত Screen Guide", Color.parseColor("#0e7490")) { analyze("guide") })
             addView(btn("🎙️ ভয়েস গাইড", Color.parseColor("#4c1d95")) { analyze("voice") })
             addView(btn("📈 Qutex Analyze (UP/DOWN)", Color.parseColor("#14532d")) { analyze("qutex") })
             autoStatus = TextView(this@OverlayService).apply {
@@ -235,6 +243,19 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                 }
             }
             addView(scroll)
+            codeText = TextView(this@OverlayService).apply {
+                setTextColor(Color.parseColor("#bbf7d0")); textSize = 10.5f
+                typeface = Typeface.MONOSPACE; setPadding(dp(6), dp(5), dp(6), dp(5))
+                setTextIsSelectable(true)
+            }
+            codeScroll = ScrollView(this@OverlayService).apply {
+                visibility = View.GONE
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(150))
+                background = bg(Color.parseColor("#020617"), 10f, Color.parseColor("#22c55e"))
+                addView(codeText)
+            }
+            addView(codeScroll)
             val row = LinearLayout(this@OverlayService).apply { orientation = LinearLayout.HORIZONTAL }
             fun smallBtn(t: String, c: String, fn: () -> Unit) = Button(this@OverlayService).apply {
                 text = t; textSize = 11f; setTextColor(Color.WHITE)
@@ -248,6 +269,12 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             row.addView(smallBtn("🔊 শোনো", "#155e75") { speak(lastReply) })
             row.addView(smallBtn("🔁 আবার দেখো", "#4c1d95") { analyze(lastMode) })
             addView(row)
+            val row2 = LinearLayout(this@OverlayService).apply { orientation = LinearLayout.HORIZONTAL }
+            copyCodeBtn = smallBtn("📋 Code Copy", "#14532d") { copyToClipboard(lastCode, "Code copy হয়েছে") }
+            copyCodeBtn?.visibility = View.GONE
+            row2.addView(copyCodeBtn)
+            row2.addView(smallBtn("📋 সব Copy", "#334155") { copyToClipboard(lastReply, "সমাধান copy হয়েছে") })
+            addView(row2)
         }
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -346,10 +373,32 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
     }
 
-    private fun showPanel(text: String) {
+    private fun copyToClipboard(text: String, msg: String) {
+        if (text.isBlank()) { Toast.makeText(this, "Copy করার মতো লেখা নাই", Toast.LENGTH_SHORT).show(); return }
+        val cm = getSystemService(ClipboardManager::class.java)
+        cm?.setPrimaryClip(ClipData.newPlainText("Personal Assistant", text))
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showPanel(text: String, code: String = lastCode, screenType: String = lastScreenType) {
         handler.post {
             menu?.visibility = View.GONE
-            panelText?.text = text
+            lastCode = code; lastScreenType = screenType
+            val label = when (screenType) {
+                "trading" -> "📈 Trading"
+                "code" -> "💻 Code"
+                "error" -> "🛠️ Error"
+                "app" -> "📱 App"
+                else -> "🧠 Screen"
+            }
+            panelText?.text = label + "\n" + text
+            codeText?.text = code
+            codeScroll?.visibility = if (code.isNotBlank()) View.VISIBLE else View.GONE
+            copyCodeBtn?.visibility = if (code.isNotBlank()) View.VISIBLE else View.GONE
+            // Code needs room; trading stays compact so chart/BUY-SELL show.
+            panel?.layoutParams = LinearLayout.LayoutParams(
+                dp(if (code.isNotBlank()) 300 else 196),
+                LinearLayout.LayoutParams.WRAP_CONTENT)
             panel?.visibility = View.VISIBLE
             root?.visibility = View.VISIBLE
             updateLayout()
@@ -358,7 +407,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
 
     private fun speak(text: String) {
         if (text.isBlank()) return
-        val clean = text.replace(Regex("[*#`_>]"), "").take(1400)
+        val clean = text.replace(Regex("```[\\s\\S]*?```"), " Code panel-এ দেওয়া আছে, Copy বোতাম চাপো। ").replace(Regex("[*#`_>]"), "").take(1400)
         handler.post {
             if (ttsReady) tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "pa-guide")
         }
@@ -427,10 +476,10 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                     conn.doOutput = true
                     conn.setRequestProperty("Content-Type", "application/json")
                     val question = when (mode) {
-                        "auto" -> "এই মুহূর্তের লাইভ স্ক্রিন দেখো, আগের স্ক্রিন নয়। Trading chart হলে শেষ ক্যান্ডেল গুনে হিসাব করে বলো আপ ধরো না ডাউন ধরো, কত মিনিট। অন্য স্ক্রিন হলে পরিষ্কার বাংলায় ছোট ধাপে গাইড দাও। Password বা OTP থাকলে SKIP_SENSITIVE।"
+                        "auto" -> "এই মুহূর্তের লাইভ স্ক্রিনের ধরন নিজে চেনো: trading/code/error/app/other। Trading হলে ফাস্ট আপ/ডাউন হিসাব, code/error হলে মূল কারণ ও ঠিক করা code, app হলে ধাপে ধাপে সমাধান। পরিষ্কার বাংলায় VOICE ছোট, টেক্সট বিস্তারিত। Password/OTP থাকলে SKIP_SENSITIVE।"
                         "qutex" -> "লাইভ chart-এর শেষ ক্যান্ডেল গুনে হিসাব করে বলো: আপ ধরো না ডাউন ধরো, কত মিনিট।"
                         "voice" -> "স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: কী করতে হবে, সমস্যা কী, কোথায় গিয়ে ঠিক করতে হবে। ছোট ধাপে বলো।"
-                        else -> "স্ক্রিন দেখে পরিষ্কার বাংলায় বলো: সমস্যা কী, কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে। ছোট ধাপে বলো।"
+                        else -> "স্ক্রিনের ধরন নিজে চিনে গভীরভাবে ভেবে সমস্যা ও নির্দিষ্ট সমাধান দাও। Code/error হলে ঠিক করা code দাও, app হলে exact ধাপ দাও, trading হলে ফাস্ট হিসাব দাও।"
                     }
                     val body = JSONObject()
                         .put("image_base64", b64).put("mime", "image/jpeg")
@@ -449,6 +498,11 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                     val detectedPair = json.optJSONObject("candle")?.optString("pair") ?: ""
                     if (detectedPair.isNotBlank()) { lastPair = detectedPair; lastPairAtMs = System.currentTimeMillis() }
                     voiceReply = json.optString("voice_reply")
+                    val screenMeta = json.optJSONObject("screen")
+                    lastCode = screenMeta?.optString("code") ?: ""
+                    lastScreenType = screenMeta?.optString("screen_type") ?: "other"
+                    val screenNext = screenMeta?.optInt("next_check_seconds", 0) ?: 0
+                    if (nextCheckSec <= 0 && screenNext > 0) nextCheckSec = screenNext
                     if (!reply.isNullOrBlank()) break
                     lastErr = "empty reply"
                 } catch (e: Exception) {
@@ -466,13 +520,14 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                 return@thread
             }
             lastReply = finalText
-            showPanel(finalText)
+            showPanel(finalText, lastCode, lastScreenType)
             speak(if (!voiceReply.isNullOrBlank()) voiceReply!! else finalText)
             if (auto) {
                 // Align to just after next candle close when backend knows
                 // timeframe; saver waits at least ~45s (next boundary after).
-                var delay = if (nextCheckSec > 0) minOf(nextCheckSec, 15) * 1000L
-                    else if (saver) 30000L else 12000L
+                var delay = if (lastScreenType == "trading" && nextCheckSec > 0) minOf(nextCheckSec, 15) * 1000L
+                    else if (nextCheckSec > 0) maxOf(nextCheckSec, 30) * 1000L
+                    else if (saver) 30000L else 30000L
                 if (saver && delay < 30000L) delay = 30000L
                 scheduleAuto(delay)
             }

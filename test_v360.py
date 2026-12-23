@@ -34,7 +34,7 @@ pa.requests.get = fake_get
 pa._RT_CACHE.clear()
 client = pa.app.test_client()
 
-assert client.get("/health").get_json()["version"] == "3.6.0"
+assert client.get("/health").get_json()["version"] == "3.6.1"
 status = client.get("/api/status").get_json()
 assert status["realtime_data"] and status["advanced_memory"] and status["file_editor"]
 assert status["voice_gender"] and status["social_drafts"]

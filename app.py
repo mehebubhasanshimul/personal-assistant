@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.5.2"
+APP_VERSION = "3.5.3"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -457,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.5.2: fast signal — ছোট compact overlay panel (chart ঢাকবে না, header টেনে সরানো যায়), pair জানা থাকলে vision-এর জন্য অপেক্ষা না করে লাইভ candle_engine ডাটা থেকে সরাসরি সিগনাল, common pair prefetch/cache, auto check ১২ সেকেন্ডে, vision ধীর হলে local indicator fallback, WAIT শুধু শক্ত conflict/choppy হলে। v3.5.1: একই package + একই signing key, তাই আপডেট সাধারণত uninstall ছাড়াই install হবে, ডাটা থাকবে। Package conflict/signature mismatch দেখালে একবার পুরনো অ্যাপ uninstall করে নতুনটা install করো, এরপর থেকে in-place update হবে। v3.5.0: SMC training — BOS (break of structure), MSS (market structure shift), FVG (fair value gap), orderblock zone, liquidity sweep, previous-swing target, confluence/backtest-এ যোগ (guarantee নয়) + premium marketing UI/UX redesign (hero, glass cards, signal card, bottom nav); v3.4.3: classic candlestick patterns (hammer/shooting star/engulfing/morning-evening star/three soldiers-crows/tweezer/marubozu/spinning top) + confluence confidence + backtest win/loss (আগের ফল, guarantee নয়); v3.4.2 professional candle expert — market structure HH/HL LH/LL, trendline, engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover, ATR/choppy, session/news filter, confirmation candle, expiry matching, risk management; আগের liquidity sweep/fakeout/retest-ও আছে। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
+        notes="v3.5.3: আপডেট পপআপ এখন ছোট (সর্বোচ্চ ৮০% স্ক্রিন), লেখা স্ক্রল করা যাবে, Download/Close বাটন নিচে স্থির থাকবে, বাইরে চাপলেই বন্ধ হবে। Qutex ফাস্ট সিগনাল: pair cache, auto ১২ সেকেন্ড, ছোট প্যানেল, ভয়েসে শুধু ‘আপ/ডাউন ধরো, X মিনিট’। Guarantee নয়, ঝুঁকি আছে।")
 
 @app.route("/api/status")
 def status():
@@ -465,7 +465,7 @@ def status():
         ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or CFG.get("_gemini_model_used") or (gemini_models()[0] if CFG.get("gemini_api_key") else ""),
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
-        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, version=APP_VERSION,
+        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),

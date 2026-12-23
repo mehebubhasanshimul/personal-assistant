@@ -235,10 +235,24 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-16px);z-index:9999;max-width:88vw;background:rgba(8,30,48,.96);color:#eaffff;border:1px solid #22d3ee;border-radius:16px;padding:12px 18px;font-size:15px;line-height:1.45;text-align:center;box-shadow:0 8px 32px rgba(0,200,255,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ===== v3.5.3 update popup: small, scrollable, sticky buttons ===== */
+#updateModal{display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.updateCard{background:linear-gradient(160deg,#0b1e3f,#1e1b4b);border:2px solid #22d3ee;border-radius:22px;max-width:380px;width:100%;max-height:80vh;max-height:80dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 34px rgba(34,211,238,.55)}
+.updateHead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.updateHead .uico{font-size:30px;line-height:1}
+.updateHead h3{margin:0;color:#a5f3fc;font-size:18px;flex:1}
+.updateX{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(244,63,94,.7);background:linear-gradient(160deg,#7f1d2d,#450a14);color:#ffe4e6;font-size:17px;font-weight:900;cursor:pointer}
+.updateScroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 10px}
+#updateInfo{color:#e2e8f0;line-height:1.55;font-size:13.5px;text-align:left;white-space:pre-line;word-break:break-word;margin:4px 0 10px}
+.updateGuide{color:#bbf7d0;line-height:1.55;text-align:left;font-size:12.5px;background:rgba(20,83,45,.35);border:1px solid rgba(74,222,128,.45);border-radius:14px;padding:10px 12px;margin:0}
+.updateFoot{flex:0 0 auto;position:sticky;bottom:0;background:linear-gradient(160deg,#0b1e3f,#1e1b4b);padding:10px 16px 14px;border-top:1px solid rgba(103,232,249,.25)}
+.updateFoot .go{width:100%;margin:5px 0}
+
+
 #bubbleHomeBtn{width:calc(100% - 24px);margin:10px 12px 4px;padding:18px 14px;border-radius:20px;border:2px solid #22d3ee;background:linear-gradient(135deg,#0e3a5c,#4c1d95);color:#fff;font-size:20px;font-weight:800;box-shadow:0 8px 28px rgba(34,211,238,.45);cursor:pointer}
 #bubbleHomeBtn.on{background:linear-gradient(135deg,#14532d,#0e3a5c);border-color:#4ade80}
 #bubbleStatus{text-align:center;color:#a5f3fc;font-size:14px;margin:2px 12px 8px}
-/* ===== v3.5.2 AI Developer Studio ===== */
+/* ===== v3.5.3 AI Developer Studio ===== */
 #devHomeBtn{width:calc(100% - 24px);margin:4px 12px 8px;padding:15px 14px;border-radius:20px;border:2px solid #e879f9;background:linear-gradient(135deg,#4c1d95,#0e3a5c);color:#fff;font-size:18px;font-weight:800;box-shadow:0 8px 28px rgba(232,121,249,.35);cursor:pointer}
 .devgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .devgrid button{padding:12px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:800;cursor:pointer}
@@ -250,7 +264,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 #devProgress{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#e879f9,#facc15);transition:width .35s}
 
 
-/* ===== v3.5.2 Premium marketing UI/UX (CSS only, fast on phone) ===== */
+/* ===== v3.5.3 Premium marketing UI/UX (CSS only, fast on phone) ===== */
 :root{--bg:#04060f;--panel:rgba(13,20,44,.72);--panel2:rgba(17,28,58,.78);
 --line:rgba(103,232,249,.22);--cyan:#22d3ee;--violet:#8b5cf6;--pink:#ec4899;
 --gold:#facc15;--txt:#f2f7ff;--mut:#9db8dd;--radius:20px}
@@ -352,7 +366,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.5.2</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.5.3</p><div class="loadbar"><i></i></div></div>
 <div id="chatbg" aria-hidden="true"><img id="chatbgImg" alt=""></div>
 <div id="app">
 <div id="scroll">
@@ -372,7 +386,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
   </header>
 
   <section class="hero" aria-label="Personal Assistant premium">
-<span class="heroBadge">✦ PREMIUM AI • v3.5.2 • SMC</span>
+<span class="heroBadge">✦ PREMIUM AI • v3.5.3 • SMC</span>
 <h2>তোমার নিজের <span class="grad">AI Assistant</span>,<br>এখন আরও শক্তিশালী।</h2>
 <p>লাইভ স্ক্রিন দেখে পরিষ্কার বাংলায় গাইড, SMC ক্যান্ডেল অ্যানালাইসিস, আর AI Developer Studio — সব এক অ্যাপে, registration ছাড়া।</p>
 <div class="heroStats"><span>🫧 Floating Bubble</span><span>📈 BOS • MSS • FVG</span><span>🤖 AI Studio</span><span>🎙️ বাংলা ভয়েস</span></div>
@@ -455,23 +469,23 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.5.2</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.5.3</span></button>
   </div>
 
-  <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
-    <div style="background:linear-gradient(160deg,#0b1e3f,#1e1b4b);border:2px solid #22d3ee;border-radius:22px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 0 34px rgba(34,211,238,.55)">
-      <div style="font-size:44px">🚀</div>
-      <h3 style="margin:8px 0;color:#a5f3fc">নতুন আপডেট আছে!</h3>
-      <p id="updateInfo" style="color:#e2e8f0;line-height:1.6"></p>
-      <p style="color:#bbf7d0;line-height:1.65;text-align:left;font-size:13.5px;background:rgba(20,83,45,.35);border:1px solid rgba(74,222,128,.45);border-radius:14px;padding:11px 12px">
-<b>ইনস্টল গাইড:</b> Download শেষ হলে APK খুলে <b>Install / Update</b> চাপো।
-সাধারণত পুরনো অ্যাপ <b>uninstall করতে হবে না</b>, ডাটা থাকবে।<br>
-যদি <b>“app already exists / package conflicts / signature mismatch”</b> দেখায়,
-তাহলে <b>একবার</b> পুরনো Personal Assistant uninstall করে নতুন APK install করো
-(uninstall-এ ফোনে সেভ করা memory/task মুছতে পারে)।
-এরপর থেকে একই signing key থাকায় পরের আপডেট uninstall ছাড়াই হবে।</p>
-      <button class="go" id="updateDownload" style="width:100%;margin:10px 0">⬇️ Download APK</button>
-      <button class="go" onclick="closeUpdate()" style="width:100%;background:#1e293b">পরে (Later)</button>
+  <div id="updateModal" onclick="if(event.target===this)closeUpdate()">
+    <div class="updateCard" role="dialog" aria-modal="true" aria-label="নতুন আপডেট">
+      <div class="updateHead"><span class="uico">🚀</span><h3>নতুন আপডেট আছে!</h3>
+        <button class="updateX" onclick="closeUpdate()" aria-label="বন্ধ করো">✕</button></div>
+      <div class="updateScroll">
+        <p id="updateInfo"></p>
+        <p class="updateGuide"><b>ইনস্টল গাইড:</b> Download শেষ হলে APK খুলে <b>Install / Update</b> চাপো।
+        সাধারণত পুরনো অ্যাপ <b>uninstall করতে হবে না</b>, ডাটা থাকবে।
+        যদি <b>“package conflicts / signature mismatch”</b> দেখায়, তাহলে <b>একবার</b> পুরনোটা uninstall করে নতুনটা install করো।</p>
+      </div>
+      <div class="updateFoot">
+        <button class="go" id="updateDownload">⬇️ Download APK</button>
+        <button class="go" onclick="closeUpdate()" style="background:#1e293b">পরে (Later)</button>
+      </div>
     </div></div>
   <div id="chat"></div>
   <div class="card" id="progressWrap">
@@ -662,7 +676,7 @@ outline:3px solid rgba(103,232,249,.85);outline-offset:2px}
 
 
 
-  <!-- AI Developer Studio v3.5.2 -->
+  <!-- AI Developer Studio v3.5.3 -->
   <div class="sheet" id="devSheet"><h3>🤖 AI Developer Studio</h3>
     <p class="note">পড়া মুখস্থ করতে হবে না। এক চাপে প্রজেক্টের ধারণা, template আর code পাবে।
     Code-এর ব্যাখ্যা পরিষ্কার সহজ বাংলায় ছোট করে আসবে। Registration লাগে না।</p>
@@ -737,7 +751,7 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.5.2'; // must match backend/APK: popup only when server > this
+const APP_VERSION='3.5.3'; // must match backend/APK: popup only when server > this
 // Render is ONLY backend. APK bundles this frontend in assets/ and loads it
 // locally (fast startup, offline UI); every API call goes to Render backend.
 const BACKEND_URL='https://personal-assistant-g8s7.onrender.com';
@@ -1311,16 +1325,20 @@ function verCmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split(
   for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return 1;if((x[i]||0)<(y[i]||0))return -1}return 0}
 function showVersion(){toast('Personal Assistant v'+APP_VERSION+' চলতেছে ভাই। আপডেট দেখতে Check Update চাপো।')}
 function closeUpdate(){document.getElementById('updateModal').style.display='none';
-  localStorage.setItem('pa_update_later',Date.now())}
+  localStorage.setItem('pa_update_later',Date.now());refreshCloseBtn()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeUpdate()});
 async function checkUpdate(manual){
   try{
     const d=await (await fetch(API_BASE+'/api/version')).json();
     if(d.version&&verCmp(d.version,APP_VERSION)>0){
+      let notes=String(d.notes||'').trim();
+      if(notes.length>420)notes=notes.slice(0,420)+'…';
       document.getElementById('updateInfo').textContent=
-        'তোমার version v'+APP_VERSION+' → নতুন v'+d.version+'\n'+(d.notes||'');
+        'তোমার version v'+APP_VERSION+' → নতুন v'+d.version+'\n'+notes;
       document.getElementById('updateDownload').onclick=()=>{
         if(window.PersonalAssistant&&PersonalAssistant.downloadApk)PersonalAssistant.downloadApk(d.apk_url);
         else window.open(d.apk_url,'_blank');};
+      document.getElementById('closePanelsBtn').style.display='none';
       document.getElementById('updateModal').style.display='flex';
       if(localStorage.getItem('pa_auto_update')==='1'){
         toast('⬇️ নতুন v'+d.version+' নিজে download করতেছি ভাই — শেষ হলে notification থেকে Install confirm করো।');
@@ -1629,7 +1647,7 @@ function applyGifBg(){
 function toggleGifAvatar(){toast('ছেলে/মেয়ে avatar এখন normal anime ছবি ভাই, GIF শুধু background-এ।')}
 applyGifBg();
 
-/* ===== v3.5.2 AI Developer Studio ===== */
+/* ===== v3.5.3 AI Developer Studio ===== */
 const DEV_ROADMAP=[
  'HTML, CSS ও JavaScript দিয়ে একটি ছোট ওয়েব পেজ',
  'JavaScript দিয়ে বোতাম, ফর্ম ও হিসাবের কাজ',

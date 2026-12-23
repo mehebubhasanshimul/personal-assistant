@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.3.1"
+APP_VERSION = "3.4.0"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -457,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.3.1: ছোট overlay panel (chart ঢাকবে না), line chart-এও আপ/ডাউন সিগনাল, Python candle library (numpy EMA/RSI/MACD/Stochastic/ATR/Bollinger) + live market candle হিসাব।")
+        notes="v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
 
 @app.route("/api/status")
 def status():
@@ -465,7 +465,7 @@ def status():
         ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or CFG.get("_gemini_model_used") or (gemini_models()[0] if CFG.get("gemini_api_key") else ""),
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
-        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, version=APP_VERSION,
+        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -525,6 +525,103 @@ def chat():
         _CHAT_CACHE[ckey] = (time.time(), reply)
         if len(_CHAT_CACHE) > 60: _CHAT_CACHE.pop(next(iter(_CHAT_CACHE)))
     return jsonify(reply=reply)
+
+
+# ---------------- AI Developer Studio (v3.4.0) ----------------
+DEV_STACKS = {
+    "html": ("HTML/CSS/JavaScript", "একটি মাত্র index.html ফাইলে সুন্দর responsive ওয়েব অ্যাপ"),
+    "react": ("React", "React component, hooks ও পরিষ্কার folder structure সহ ওয়েব অ্যাপ"),
+    "node": ("Node.js + Express", "Node.js Express REST API, route, validation ও error handling সহ"),
+    "mongo": ("Node.js + MongoDB", "Express + MongoDB/Mongoose CRUD API, schema ও validation সহ"),
+    "llm": ("LLM + Prompt Engineering", "LLM chat অ্যাপ, ভালো system prompt ও streaming-ready API সহ"),
+    "rag": ("RAG", "নিজের document থেকে উত্তর দেওয়া RAG অ্যাপ: chunk, embedding, vector search ও source সহ উত্তর"),
+    "agent": ("AI Agent", "tool ব্যবহার করা AI Agent: plan, tool call, memory ও permission check সহ"),
+    "mcp": ("MCP", "Model Context Protocol (MCP) server: tool, resource ও নিরাপদ permission সহ"),
+    "langgraph": ("LangGraph", "LangGraph workflow: node, edge, state ও human approval সহ"),
+    "saas": ("SaaS", "SaaS অ্যাপ: login, dashboard, plan/limit, payment-ready structure ও admin সহ"),
+}
+DEV_IDEAS = {
+    "html": ["বাংলা টাইপিং প্র্যাকটিস অ্যাপ", "দৈনিক খরচ হিসাবের ওয়েব অ্যাপ", "ছবি থেকে রঙ বের করার টুল"],
+    "react": ["কাজের তালিকা ও reminder dashboard", "বাংলা কুইজ অ্যাপ", "আবহাওয়া ও খবর একসাথে dashboard"],
+    "node": ["নোট সেভ করার REST API", "URL shortener API", "OTP ছাড়া guest ticket API"],
+    "mongo": ["ছাত্রদের হাজিরা সিস্টেম", "বই ধার দেওয়ার হিসাব", "ছোট দোকানের stock হিসাব"],
+    "llm": ["বাংলা পড়া বুঝিয়ে দেওয়া শিক্ষক", "CV লিখতে সাহায্য করা সহকারী", "ব্যবসার পোস্ট লেখার সহকারী"],
+    "rag": ["নিজের PDF থেকে প্রশ্নের উত্তর", "কোম্পানির নিয়ম বই থেকে উত্তর", "পড়ার নোট থেকে quiz বানানো"],
+    "agent": ["খবর পড়ে সারাংশ দেওয়া agent", "কাজ ভাগ করে plan বানানো agent", "GitHub repo দেখে report দেওয়া agent"],
+    "mcp": ["নিজের ফাইল খোঁজার MCP tool", "হিসাব করার MCP calculator tool", "নোট সেভ করার MCP tool"],
+    "langgraph": ["গবেষণা করে report লেখার workflow", "email খসড়া ও অনুমতি workflow", "code লিখে test করার workflow"],
+    "saas": ["ছোট ব্যবসার invoice SaaS", "কোর্স বিক্রির SaaS", "appointment booking SaaS"],
+}
+DEV_TEMPLATES = {
+    "html": "<!doctype html>\n<html lang=\"bn\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>আমার অ্যাপ</title><style>body{font-family:system-ui;margin:20px}button{padding:12px 18px}</style></head>\n<body><h1>আমার অ্যাপ</h1><button id=\"btn\">চাপ দাও</button><p id=\"out\"></p>\n<script>btn.onclick=()=>out.textContent='কাজ হয়েছে!';</script></body></html>",
+    "react": "import { useState } from 'react';\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  return <main><h1>আমার React অ্যাপ</h1>\n    <button onClick={() => setCount(count + 1)}>চাপ: {count}</button></main>;\n}",
+    "node": "import express from 'express';\nconst app = express();\napp.use(express.json());\napp.get('/health', (req, res) => res.json({ ok: true }));\napp.listen(process.env.PORT || 3000);",
+    "mongo": "import mongoose from 'mongoose';\nconst Note = mongoose.model('Note', new mongoose.Schema({\n  title: { type: String, required: true }, text: String\n}, { timestamps: true }));\n// app.post('/notes', async (req,res)=>res.json(await Note.create(req.body)));",
+    "llm": "const system = 'তুমি পরিষ্কার সহজ বাংলায় ছোট বাক্যে উত্তর দাও। জানো না হলে বলো জানো না।';\n// নিজের API key কখনো code-এ লিখবে না, .env ফাইলে রাখবে।\nasync function ask(message) { /* LLM API call এখানে */ }",
+    "rag": "# ধাপ: ১) document পড়ো ২) ছোট chunk করো ৩) embedding বানাও\n# ৪) প্রশ্নের কাছের chunk খোঁজো ৫) source সহ উত্তর দাও\ndef answer(question, chunks):\n    return 'উত্তর + কোন document থেকে এসেছে তা দেখাও'",
+    "agent": "# Agent ধাপ: plan -> tool বাছাই -> অনুমতি দরকার হলে জিজ্ঞাসা -> tool চালানো -> ফল যাচাই\nTOOLS = {'search': 'খোঁজা', 'save_note': 'নোট সেভ'}\ndef run_agent(goal):\n    return {'goal': goal, 'steps': [], 'need_permission': True}",
+    "mcp": "# MCP server-এ ছোট নিরাপদ tool দাও। গোপন তথ্য বা মুছে ফেলার tool অনুমতি ছাড়া দেবে না।\ndef register_tools(server):\n    @server.tool()\n    def add(a: int, b: int) -> int:\n        return a + b",
+    "langgraph": "# LangGraph: state -> plan node -> কাজের node -> যাচাই node -> শেষ\n# মানুষের অনুমতি লাগলে মাঝখানে থামিয়ে জিজ্ঞাসা করো।\nworkflow = {'nodes': ['plan', 'work', 'check'], 'edges': [('plan','work'), ('work','check')]}",
+    "saas": "# SaaS কাঠামো: auth, dashboard, plan limit, billing-ready, admin\nPLANS = {'free': {'limit': 20}, 'pro': {'limit': 1000}}\ndef can_use(user):\n    return user['used'] < PLANS[user['plan']]['limit']",
+}
+DEV_SYSTEM = ("তুমি AI Developer Studio-র শিক্ষক ও coding সহকারী। পরিষ্কার সহজ বাংলায় ছোট ছোট বাক্যে বলো। "
+              "ভারী আঞ্চলিক ভাষা ও Banglish বলবে না। Code দিলে পুরো চলার মতো code code-block-এ দাও। "
+              "তারপর ছোট করে বলো: কী বানালে, কীভাবে চালাবে, পরের ধাপ কী। বেশি লম্বা বক্তৃতা দেবে না। "
+              "API key, password বা গোপন তথ্য code-এ লিখতে বলবে না, .env ব্যবহার করতে বলবে। "
+              "hacking, অন্যের account বা network-এ ঢোকা, cheat বা গোপন নজরদারির code দেবে না।")
+
+def _dev_prompt(stack, idea, features):
+    name, desc = DEV_STACKS.get(stack, DEV_STACKS["html"])
+    return (f"আমি {name} দিয়ে একটি প্রজেক্ট বানাতে চাই: {idea or 'একটি ছোট কাজের অ্যাপ'}।\n"
+            f"ধরন: {desc}।\nফিচার: {features or 'মূল কাজ, সুন্দর design, মোবাইলে চলবে'}।\n"
+            "আমাকে দাও: ১) পুরো চলার মতো code, ২) কোন ফাইলে কী রাখবো, "
+            "৩) কীভাবে চালাবো, ৪) পরিষ্কার সহজ বাংলায় ছোট ব্যাখ্যা, ৫) পরের উন্নতির ধাপ। "
+            "গোপন key code-এ লিখবে না, .env ব্যবহার করবে।")
+
+@app.route("/api/devstudio", methods=["POST"])
+def devstudio():
+    data = request.get_json(force=True, silent=True) or {}
+    mode = str(data.get("mode") or "generate").strip().lower()
+    stack = str(data.get("stack") or "html").strip().lower()
+    if stack not in DEV_STACKS: stack = "html"
+    idea = str(data.get("idea") or "").strip()[:500]
+    features = str(data.get("features") or "").strip()[:1000]
+    prompt = str(data.get("prompt") or "").strip()[:4000]
+    code = str(data.get("code") or "").strip()[:12000]
+    error = str(data.get("error") or "").strip()[:4000]
+    name, desc = DEV_STACKS[stack]
+    built = _dev_prompt(stack, idea, features)
+    if mode == "idea":
+        ideas = DEV_IDEAS[stack]
+        reply = (f"{name} দিয়ে এই প্রজেক্টগুলো বানাতে পারো:\n" +
+                 "\n".join(f"{i+1}. {x}" for i, x in enumerate(ideas)) +
+                 "\n\nএকটা বেছে নিয়ে উপরে লিখে 'Code বানাও' চাপ দাও।")
+        return jsonify(ok=True, mode=mode, stack=stack, reply=reply, built_prompt=built)
+    if mode == "template":
+        reply = (f"{name} starter template:\n\n```\n{DEV_TEMPLATES[stack]}\n```\n\n"
+                 f"এটা {desc}। এখান থেকে শুরু করে নিজের ফিচার যোগ করো।")
+        return jsonify(ok=True, mode=mode, stack=stack, reply=reply, built_prompt=built)
+    if mode == "prompt":
+        return jsonify(ok=True, mode=mode, stack=stack,
+                       reply="তোমার তৈরি prompt নিচের Prompt বাক্সে বসিয়ে দিলাম। চাইলে বদলে 'Code বানাও' চাপ দাও।",
+                       built_prompt=built)
+    if mode == "explain":
+        if not code:
+            return jsonify(ok=False, reply="আগে Code বাক্সে code বসাও, তারপর 'Code বুঝাও' চাপ দাও।"), 400
+        ask = ("নিচের code পরিষ্কার সহজ বাংলায় ছোট করে বুঝাও। প্রথমে এক লাইনে বলো code-টা কী করে। "
+               "তারপর মূল অংশগুলো নম্বর দিয়ে বলো। শেষে একটি ছোট উন্নতির পরামর্শ দাও।\n\n```\n" + code + "\n```")
+    elif mode == "fix":
+        if not code and not error:
+            return jsonify(ok=False, reply="Code অথবা error লেখা বসাও, তারপর 'Error ঠিক করো' চাপ দাও।"), 400
+        ask = ("নিচের সমস্যা ঠিক করো। পরিষ্কার সহজ বাংলায় বলো: ১) ভুলটা কী, ২) কেন হলো, "
+               "৩) ঠিক করা পুরো code code-block-এ, ৪) কীভাবে test করবে।\n\nError:\n" + (error or "দেওয়া হয়নি") +
+               "\n\nCode:\n```\n" + (code or "দেওয়া হয়নি") + "\n```")
+    else:
+        mode = "generate"
+        ask = prompt or built
+    reply = ai_chat(ask, [], system=DEV_SYSTEM, lang="bn")
+    return jsonify(ok=True, mode=mode, stack=stack, reply=reply, built_prompt=built)
+
 
 @app.route("/api/action/prepare", methods=["POST"])
 def action_prepare():

@@ -231,3 +231,13 @@
 - Backend-এ Python candle library: numpy দিয়ে EMA, RSI, MACD, Stochastic, ATR, Bollinger + সবুজ/লাল ক্যান্ডেল হিসাব। Chart-এর pair (যেমন EUR/USD) বুঝে live market-এর ১ মিনিটের candle এনে হিসাব করে, স্ক্রিনের ছবির সাথে মিলিয়ে সিগনাল দেয়। ভয়েসে শুধু "আপ ধরো, ২ মিনিট।" / "ডাউন ধরো, ২ মিনিট।"
 - Update popup শুধু পুরনো version-এ আসবে। Latest version থাকলে popup আসবে না।
 - এটা analysis সাজেশন, guarantee নয়। Auto trade/login নাই।
+
+
+## AI Developer Studio (v3.4.0)
+1. হোমে **AI Developer Studio** বাটন চাপো।
+2. HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS থেকে একটি বাছো।
+3. **প্রজেক্ট ধারণা** বা **Template নাও** চাপলে সাথে সাথে শুরু করার জিনিস পাবে।
+4. ধারণা ও ফিচার লিখে **Prompt বানাও**, তারপর **Code বানাও** চাপলে AI পুরো code দেবে।
+5. Code বসিয়ে **Code বুঝাও** চাপলে পরিষ্কার সহজ বাংলায় ছোট ব্যাখ্যা পাবে।
+6. Code ও error বসিয়ে **Error ঠিক করো** চাপলে কারণ ও ঠিক করা code পাবে।
+7. Roadmap-এ শেষ করা ধাপে টিক দাও, অগ্রগতি ফোনেই সেভ থাকবে।

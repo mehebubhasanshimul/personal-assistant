@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.4.0"
+APP_VERSION = "3.4.1"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -457,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
+        notes="v3.4.1: AI Developer Studio + expert candle techniques (liquidity sweep, fakeout, support/resistance, breakout-retest safe entry, risky entry, clean move)। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
 
 @app.route("/api/status")
 def status():
@@ -761,6 +761,11 @@ QUTEX_PROMPT = (
     "পঞ্চম লাইন: 'Timeframe: ১ মিনিট।' chart-এ যা দেখা যায় তাই লিখবে। না দেখা গেলে 'Timeframe: জানা নাই।'\n"
     "ষষ্ঠ লাইন: 'কারণ:' দিয়ে এক লাইনে খুব ছোট কারণ।\n"
     "সপ্তম লাইন: 'ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।'\n"
+    "কৌশলও যাচাই করো: support/resistance জায়গা, liquidity sweep (জায়গার বাইরে লম্বা wick গিয়ে দাম ফিরে আসা), "
+    "fakeout (ভেঙে বাইরে গিয়ে আবার ভিতরে ফেরা), breakout-এর পর দাম আবার ওই জায়গায় এসে ধরে রাখা (retest, নিরাপদ entry), "
+    "জায়গার গায়ে লেগে তাড়া করা ঝুঁকির entry, আর পরিষ্কার bullish/bearish move (বড় body, ছোট wick)। "
+    "পঞ্চম লাইনের পরে লিখবে 'কৌশল: ছোট করে কোন কৌশল। Entry: নিরাপদ/ঝুঁকির/সাধারণ।' "
+    "ঝুঁকির entry হলে সাজেশন দুর্বল রাখো বা অপেক্ষা বলো। নিশ্চিত বলে কিছু বলবে না। "
     "সময় timeframe, candle-এর গতি, body-এর আকার ও trend-এর শক্তি দেখে বেছে নাও। "
     "সময় শুধু ১, ২, ৩ বা ৫ মিনিট হবে। পরিষ্কার না বুঝলে ২ মিনিট রাখো। "
     "দ্রুত ও শক্ত trend হলে কম সময়। ধীর কিন্তু পরিষ্কার trend হলে বেশি সময়। "
@@ -788,6 +793,11 @@ AUTO_PROMPT = (
     "চতুর্থ লাইন: 'Support/Resistance: ছোট করে অবস্থা। Reversal: আছে/নাই।'\n"
     "পঞ্চম লাইন: 'Timeframe: ১ মিনিট।' না দেখা গেলে 'Timeframe: জানা নাই।'\n"
     "ষষ্ঠ লাইনে 'কারণ:' দিয়ে ছোট কারণ। সপ্তম লাইনে 'ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।' "
+    "কৌশলও যাচাই করো: support/resistance জায়গা, liquidity sweep (জায়গার বাইরে লম্বা wick গিয়ে দাম ফিরে আসা), "
+    "fakeout (ভেঙে বাইরে গিয়ে আবার ভিতরে ফেরা), breakout-এর পর দাম আবার ওই জায়গায় এসে ধরে রাখা (retest, নিরাপদ entry), "
+    "জায়গার গায়ে লেগে তাড়া করা ঝুঁকির entry, আর পরিষ্কার bullish/bearish move (বড় body, ছোট wick)। "
+    "পঞ্চম লাইনের পরে লিখবে 'কৌশল: ছোট করে কোন কৌশল। Entry: নিরাপদ/ঝুঁকির/সাধারণ।' "
+    "ঝুঁকির entry হলে সাজেশন দুর্বল রাখো বা অপেক্ষা বলো। নিশ্চিত বলে কিছু বলবে না। "
     "সময় timeframe, candle-এর গতি ও trend-এর শক্তি দেখে ১, ২, ৩ বা ৫ মিনিট বেছে নাও। "
     "পরিষ্কার না বুঝলে ২ মিনিট। Pair দেখা গেলে শেষে 'Pair: EUR/USD' লিখবে। "
     "Line chart হলে অপেক্ষা বলবে না: slope, গতি, support/resistance দেখে আপ/ডাউন বলবে, "
@@ -850,7 +860,7 @@ def normalize_qutex(out):
             mins = {"1":"১","2":"২","3":"৩","5":"৫"}.get(m.group(1), m.group(1))
         first = ("আপ ধরো, " if up else "ডাউন ধরো, ") + mins + " মিনিট।"
     keep = []
-    prefixes = ("হিসাব", "Trend", "trend", "Momentum", "Support", "support", "Reversal", "Timeframe", "timeframe", "কারণ")
+    prefixes = ("হিসাব", "Trend", "trend", "Momentum", "Support", "support", "Reversal", "Timeframe", "timeframe", "কৌশল", "কারণ")
     for line in text.splitlines():
         line = line.strip(" -*#")
         if any(line.startswith(p) for p in prefixes) and line not in keep:
@@ -859,7 +869,7 @@ def normalize_qutex(out):
         keep.insert(0, "হিসাব: ক্যান্ডেল পরিষ্কার গোনা যায়নি।")
     if not any(k.startswith("কারণ") for k in keep):
         keep.append("কারণ: chart পরিষ্কার নয়।" if first.startswith("এখন") else "কারণ: trend এই দিকেই বেশি।")
-    return first + "\n" + "\n".join(keep[:6]) + "\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
+    return first + "\n" + "\n".join(keep[:7]) + "\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
 
 
 def enrich_qutex(reply, voice, meta, raw_text):

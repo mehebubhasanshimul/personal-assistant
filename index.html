@@ -238,7 +238,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 #bubbleHomeBtn{width:calc(100% - 24px);margin:10px 12px 4px;padding:18px 14px;border-radius:20px;border:2px solid #22d3ee;background:linear-gradient(135deg,#0e3a5c,#4c1d95);color:#fff;font-size:20px;font-weight:800;box-shadow:0 8px 28px rgba(34,211,238,.45);cursor:pointer}
 #bubbleHomeBtn.on{background:linear-gradient(135deg,#14532d,#0e3a5c);border-color:#4ade80}
 #bubbleStatus{text-align:center;color:#a5f3fc;font-size:14px;margin:2px 12px 8px}
-/* ===== v3.4.0 AI Developer Studio ===== */
+/* ===== v3.4.1 AI Developer Studio ===== */
 #devHomeBtn{width:calc(100% - 24px);margin:4px 12px 8px;padding:15px 14px;border-radius:20px;border:2px solid #e879f9;background:linear-gradient(135deg,#4c1d95,#0e3a5c);color:#fff;font-size:18px;font-weight:800;box-shadow:0 8px 28px rgba(232,121,249,.35);cursor:pointer}
 .devgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .devgrid button{padding:12px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);color:var(--txt);font-weight:800;cursor:pointer}
@@ -260,7 +260,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 <path d="M54 26 L54 82" stroke="#e0f7ff" stroke-width="2.5"/>
 <circle cx="38" cy="40" r="4" fill="#fef08a"/><circle cx="70" cy="40" r="4" fill="#a5f3fc"/><circle cx="42" cy="64" r="4" fill="#fbcfe8"/><circle cx="66" cy="64" r="4" fill="#bbf7d0"/>
 <path d="M38 40 L54 52 L70 40 M42 64 L54 52 L66 64" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/>
-<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.4.0</p><div class="loadbar"><i></i></div></div>
+<circle cx="54" cy="52" r="5" fill="#fff"/></svg></div><h2>PERSONAL ASSISTANT</h2><p>🧠 শক্তিশালী AI ব্রেইন চালু হচ্ছে… v3.4.1</p><div class="loadbar"><i></i></div></div>
 <div id="chatbg" aria-hidden="true"><img id="chatbgImg" alt=""></div>
 <div id="app">
 <div id="scroll">
@@ -350,7 +350,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
     <button class="chip" onclick="clearHistory()">🗑️<br>Chat Clear</button>
     <button class="chip" onclick="checkUpdate(true)">⬇️<br>Check Update</button>
     <button class="chip" onclick="wakePing(true)">📶<br>Wake / Ping</button>
-    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.4.0</span></button>
+    <button class="chip" onclick="showVersion()">ℹ️<br><span id="verChip">v3.4.1</span></button>
   </div>
 
   <div id="updateModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,20,.82);z-index:99;align-items:center;justify-content:center;padding:20px">
@@ -545,7 +545,7 @@ border:3px solid rgba(103,232,249,.8);box-shadow:0 0 34px rgba(34,211,238,.65),0
 
 
 
-  <!-- AI Developer Studio v3.4.0 -->
+  <!-- AI Developer Studio v3.4.1 -->
   <div class="sheet" id="devSheet"><h3>🤖 AI Developer Studio</h3>
     <p class="note">পড়া মুখস্থ করতে হবে না। এক চাপে প্রজেক্টের ধারণা, template আর code পাবে।
     Code-এর ব্যাখ্যা পরিষ্কার সহজ বাংলায় ছোট করে আসবে। Registration লাগে না।</p>
@@ -620,7 +620,7 @@ const chatEl=document.getElementById('chat');
 let history=JSON.parse(localStorage.getItem('pa_history')||'[]');
 const v=id=>document.getElementById(id).value.trim();
 
-const APP_VERSION='3.4.0'; // must match backend/APK: popup only when server > this
+const APP_VERSION='3.4.1'; // must match backend/APK: popup only when server > this
 // Render is ONLY backend. APK bundles this frontend in assets/ and loads it
 // locally (fast startup, offline UI); every API call goes to Render backend.
 const BACKEND_URL='https://personal-assistant-g8s7.onrender.com';
@@ -1511,7 +1511,7 @@ function applyGifBg(){
 function toggleGifAvatar(){toast('ছেলে/মেয়ে avatar এখন normal anime ছবি ভাই, GIF শুধু background-এ।')}
 applyGifBg();
 
-/* ===== v3.4.0 AI Developer Studio ===== */
+/* ===== v3.4.1 AI Developer Studio ===== */
 const DEV_ROADMAP=[
  'HTML, CSS ও JavaScript দিয়ে একটি ছোট ওয়েব পেজ',
  'JavaScript দিয়ে বোতাম, ফর্ম ও হিসাবের কাজ',

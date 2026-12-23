@@ -3,6 +3,8 @@
 
 Fetches live public 1-minute candles (Yahoo Finance chart API, no key),
 computes EMA, RSI, MACD, Stochastic, ATR, Bollinger Bands + candle counts,
+support/resistance zones, liquidity sweep, fakeout, breakout+retest,
+safe/risky entry and clean bullish/bearish move,
 and scores UP / DOWN / WAIT with a suggested expiry minute (1/2/3/5).
 Analysis suggestion only -- no guarantee, no auto trade, no broker login.
 """
@@ -41,7 +43,7 @@ def fetch_candles(pair, interval="1m", rng="1d"):
     r = requests.get(
         f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
         params={"interval": interval, "range": rng}, timeout=15,
-        headers={"User-Agent": "Mozilla/5.0 PersonalAssistant/3.3"})
+        headers={"User-Agent": "Mozilla/5.0 PersonalAssistant/3.4"})
     r.raise_for_status()
     result = r.json()["chart"]["result"][0]
     q = result["indicators"]["quote"][0]
@@ -91,6 +93,95 @@ def bollinger(close, n=20):
     w = close[-n:]; mid = w.mean(); sd = w.std()
     return float(mid), float(mid + 2 * sd), float(mid - 2 * sd)
 
+def detect_patterns(candles):
+    """Expert candle techniques on OHLC array.
+
+    Zones come from the prior range (excluding the last 6 candles) so the
+    current move is judged against an older support/resistance area.
+    Returns pattern/direction/entry_quality with a short Bengali reason.
+    """
+    c = np.asarray(candles, dtype=float)
+    if len(c) < 20:
+        return {"pattern": "none", "direction": "wait", "entry_quality": "normal",
+                "support_zone": None, "resistance_zone": None,
+                "reason_bn": "ক্যান্ডেল কম, কৌশল পরিষ্কার নয়"}
+    a = max(atr(c), 1e-9)
+    prior = c[-36:-6] if len(c) >= 36 else c[:-6]
+    support = float(prior[:, 2].min()); resistance = float(prior[:, 1].max())
+    zone = min(max(a * 0.35, (resistance - support) * 0.03, 1e-9),
+               max((resistance - support) * 0.06, 1e-9))
+    last = c[-1]; o, h, l, cl = [float(x) for x in last]
+    body = abs(cl - o); upper = h - max(o, cl); lower = min(o, cl) - l
+    tol = zone * 0.5
+    out = {"pattern": "none", "direction": "wait", "entry_quality": "normal",
+           "support_zone": [round(support - zone, 6), round(support + zone, 6)],
+           "resistance_zone": [round(resistance - zone, 6), round(resistance + zone, 6)],
+           "reason_bn": "পরিষ্কার কৌশল দেখা যায়নি"}
+
+    # Breakout + retest (safe entry): price closed beyond a zone, came back
+    # to the area, and held it. Checked first: it is the safest setup.
+    recent = c[-6:]
+    if np.any(recent[:-1, 3] > resistance + tol) and l <= resistance + zone and cl > resistance + tol:
+        out.update(pattern="breakout_retest", direction="up", entry_quality="safe",
+                   reason_bn="Resistance ভেঙে দাম আবার ওই জায়গায় এসে ধরে রেখেছে (retest)")
+        return out
+    if np.any(recent[:-1, 3] < support - tol) and h >= support - zone and cl < support - tol:
+        out.update(pattern="breakout_retest", direction="down", entry_quality="safe",
+                   reason_bn="Support ভেঙে দাম আবার ওই জায়গায় এসে ধরে রেখেছে (retest)")
+        return out
+
+    # Fakeout: a recent close went beyond the zone, then price closed back
+    # inside the range -> trapped breakout traders, move reverses.
+    if np.any(recent[:-1, 3] > resistance + tol) and cl < resistance - tol:
+        out.update(pattern="fakeout", direction="down", entry_quality="safe",
+                   reason_bn="Resistance-এর উপরে গিয়ে দাম আবার ভিতরে ফিরেছে (fakeout)")
+        return out
+    if np.any(recent[:-1, 3] < support - tol) and cl > support + tol:
+        out.update(pattern="fakeout", direction="up", entry_quality="safe",
+                   reason_bn="Support-এর নিচে গিয়ে দাম আবার ভিতরে ফিরেছে (fakeout)")
+        return out
+
+    # Liquidity sweep: long wick takes stops beyond the zone, close back inside.
+    if l < support - tol and cl > support and lower > max(body * 1.1, a * 0.35):
+        out.update(pattern="liquidity_sweep", direction="up", entry_quality="safe",
+                   reason_bn="Support-এর নিচে লম্বা wick দিয়ে দাম উপরে ফিরেছে (liquidity sweep)")
+        return out
+    if h > resistance + tol and cl < resistance and upper > max(body * 1.1, a * 0.35):
+        out.update(pattern="liquidity_sweep", direction="down", entry_quality="safe",
+                   reason_bn="Resistance-এর উপরে লম্বা wick দিয়ে দাম নিচে ফিরেছে (liquidity sweep)")
+        return out
+
+    # Clean move: last 5 closes mostly one way, bodies dominate wicks.
+    last5 = c[-5:]; bodies = np.abs(last5[:, 3] - last5[:, 0])
+    wicks = (last5[:, 1] - last5[:, 2]) - bodies
+    ups = int(np.sum(last5[:, 3] > last5[:, 0])); downs = int(np.sum(last5[:, 3] < last5[:, 0]))
+    clean = float(bodies.mean()) > float(np.maximum(wicks, 0).mean()) * 1.2
+    if clean and ups >= 4 and cl > float(last5[0, 3]):
+        # Chasing into resistance is risky even in a clean up move.
+        risky = cl >= resistance - zone
+        out.update(pattern="clean_bullish", direction="up",
+                   entry_quality="risky" if risky else "safe",
+                   reason_bn="পরিষ্কার bullish move" + (", কিন্তু দাম resistance-এর কাছে, entry ঝুঁকির" if risky else ", body বড় ও wick ছোট"))
+        return out
+    if clean and downs >= 4 and cl < float(last5[0, 3]):
+        risky = cl <= support + zone
+        out.update(pattern="clean_bearish", direction="down",
+                   entry_quality="risky" if risky else "safe",
+                   reason_bn="পরিষ্কার bearish move" + (", কিন্তু দাম support-এর কাছে, entry ঝুঁকির" if risky else ", body বড় ও wick ছোট"))
+        return out
+
+    # Risky entry: price pressed into a zone with a rejection wick.
+    if cl >= resistance - zone and upper > max(body, a * 0.3):
+        out.update(pattern="resistance_rejection", direction="down", entry_quality="risky",
+                   reason_bn="দাম resistance-এ ধাক্কা খেয়ে wick রেখেছে, আপ entry ঝুঁকির")
+        return out
+    if cl <= support + zone and lower > max(body, a * 0.3):
+        out.update(pattern="support_rejection", direction="up", entry_quality="risky",
+                   reason_bn="দাম support-এ ধাক্কা খেয়ে wick রেখেছে, ডাউন entry ঝুঁকির")
+        return out
+    return out
+
+
 def analyze_candles(candles):
     """candles: np array (open,high,low,close). Returns dict signal/minutes/score/details."""
     close = candles[:, 3]
@@ -129,6 +220,19 @@ def analyze_candles(candles):
     pos = (price - support) / rng
     if pos < 0.12: score += 0.6; reasons.append("support-এর কাছে")
     elif pos > 0.88: score -= 0.6; reasons.append("resistance-এর কাছে")
+    pat = detect_patterns(candles)
+    if pat["direction"] == "up":
+        score += 1.6 if pat["entry_quality"] == "safe" else 0.7
+        reasons.append(pat["reason_bn"])
+    elif pat["direction"] == "down":
+        score -= 1.6 if pat["entry_quality"] == "safe" else 0.7
+        reasons.append(pat["reason_bn"])
+    # Risky chase into a zone: damp the score so it often becomes WAIT.
+    if pat["entry_quality"] == "risky" and pat["pattern"] in ("clean_bullish", "clean_bearish"):
+        score *= 0.55
+    # Safe pattern against the indicator trend = conflict, prefer WAIT.
+    if (pat["direction"] == "up" and score < 0) or (pat["direction"] == "down" and score > 0):
+        score *= 0.35
     signal = "up" if score >= 1.4 else "down" if score <= -1.4 else "wait"
     strength = abs(score)
     # Expiry: strong fast move -> shorter; slow clear trend -> longer.
@@ -145,7 +249,7 @@ def analyze_candles(candles):
         "atr": a, "support": support, "resistance": resistance,
         "trend": "উপরে" if e9 > e21 else "নিচে",
         "momentum": "শক্ত" if strength >= 2.6 else "দুর্বল" if strength < 1.4 else "মাঝারি",
-        "reasons": reasons,
+        "reasons": reasons, "pattern": pat,
     }
 
 def analyze_pair(pair):
@@ -169,15 +273,20 @@ def format_signal(a, vision_signal=None):
         first = "এখন ধরো না, অপেক্ষা করো।"
     else:
         first = ("আপ ধরো, " if signal == "up" else "ডাউন ধরো, ") + bn(minutes) + " মিনিট।"
+    pat = a.get("pattern") or {}
+    entry_bn = {"safe": "নিরাপদ দিকের entry", "risky": "ঝুঁকির entry, সাবধান"}.get(
+        pat.get("entry_quality"), "সাধারণ entry")
     lines = [
         first,
         f"হিসাব: {a['pair']} লাইভ ১ মিনিটের শেষ ১৫ ক্যান্ডেলে সবুজ {bn(a['green'])}, লাল {bn(a['red'])}।",
         f"Trend: {a['trend']}। Momentum: {a['momentum']}। RSI: {bn(a['rsi'])}।",
-        f"কারণ: {', '.join(a['reasons'][:3])}। Score: {bn(round(score,1))}।",
+        f"কৌশল: {pat.get('reason_bn', 'পরিষ্কার কৌশল দেখা যায়নি')}। {entry_bn}।",
+        f"কারণ: {', '.join(a['reasons'][:2])}। Score: {bn(round(score,1))}।",
         "ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।",
     ]
     meta = {"signal": signal, "minutes": minutes if signal != "wait" else None,
             "timeframe_minutes": 1, "green": a["green"], "red": a["red"],
             "pair": a["pair"], "score": round(float(score), 2), "rsi": a["rsi"],
+            "pattern": pat.get("pattern"), "entry_quality": pat.get("entry_quality"),
             "next_check_seconds": 63}
     return "\n".join(lines), first, meta

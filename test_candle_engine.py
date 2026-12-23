@@ -86,3 +86,35 @@ bt=backtest_candles(np.array(up+up,dtype=float), expiry=2)
 print("BACKTEST",bt); assert bt["trades"]>=0 and (bt["winrate"] is None or 0<=bt["winrate"]<=100)
 aa=analyze_candles(np.array(up,dtype=float)); assert 50<=aa["confidence"]<=85
 print("V343 ALL PASS")
+
+# v3.5.0 SMC: BOS / MSS / FVG / orderblock / sweep / target (synthetic only)
+from candle_engine import detect_smc
+def smc_types(rows):
+    s=detect_smc(np.array(rows,dtype=float)); print("SMC",s)
+    return s,[e["type"] for e in s["events"]]
+# BOS up: range swing high 110, recent close breaks it, prior not downtrend
+s,t=smc_types(base()+[(105,106,104,105.5),(105.5,107,105,106.5),(106.5,108,106,107.5),(107.5,112,107,111.5)])
+assert ("bos" in t or "mss" in t) and s["direction"]=="up", s
+# MSS up: clear downtrend (LH/LL) then close breaks last lower high
+downtrend=[(120-i*0.5,121-i*0.5,119-i*0.5,119.5-i*0.5) for i in range(36)]
+for i in (8,18,28): downtrend[i]=(downtrend[i][0],downtrend[i][1]+1.5,downtrend[i][2]+1.0,downtrend[i][3]+1.0)
+s,t=smc_types(downtrend+[(102,103,101,102.5),(102.5,105,102,104.5),(104.5,108,104,107.5),(107.5,110,107,109.5)])
+assert "mss" in t and s["direction"]=="up", s
+# FVG up: impulse leaves gap 101 -> 102.5, price retraces near gap unfilled
+s,t=smc_types(base()+[(100.5,101,99.5,100.2),(100.2,104,100.1,103.8),(103.8,104.6,102.5,104.2),(104.2,104.5,102.8,103.4)])
+assert "fvg" in t and s["fvg"]["direction"]=="up", s
+# Orderblock up: last down candle zone ~100-102, displacement breaks range,
+# price comes back to retest the zone and holds above its low
+s,t=smc_types(base()+[(102,102.4,100,100.6),(100.6,112,100.4,111.6),(111.6,112.2,104,105),(105,105.4,102.2,104.6)])
+assert "orderblock" in t and s["orderblock"]["direction"]=="up", s
+# Liquidity sweep up + target is a previous swing high above price
+s,t=smc_types(base()+[(103,104,98,103.5)])
+assert "liquidity_sweep" in t and s["direction"]=="up", s
+assert s["target"] is not None and s["target"]>103.5 and s["target_kind"]=="previous swing high", s
+# SMC flows into analyze/format/backtest; voice stays simple, no guarantee
+sa=analyze_candles(np.array(base()+[(103,104,98,103.5)],dtype=float)); sa["pair"]="EUR/USD"
+assert sa["smc"]["direction"]=="up", sa["smc"]
+reply,voice,meta=format_signal(sa)
+assert "SMC:" in reply and "নিশ্চিত নয়" in reply and meta["smc"]["direction"]=="up"
+assert voice.startswith(("আপ ধরো","ডাউন ধরো","এখন ধরো না"))
+print("V350 SMC ALL PASS")

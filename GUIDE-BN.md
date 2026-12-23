@@ -272,3 +272,19 @@ Pattern-এর সঙ্গে structure/trendline/EMA/RSI মিললে confl
 confidence লেখায় দেখাবে। আগের ক্যান্ডেলে backtest করে জয়/হার/winrate
 দেখাবে। এটা আগের ফল, ভবিষ্যৎ নির্ভুল বা guarantee নয়।
 ভয়েসে শুধু সহজ আপ/ডাউন/অপেক্ষা শোনাবে।
+
+
+## SMC Expert + Premium UI (v3.5.0)
+Smart Money Concepts যোগ হয়েছে: BOS (break of structure — আগের swing
+high/low ভেঙে close), MSS (market structure shift — আগের trend-এর উল্টো
+দিকে structure বদল), FVG (fair value gap — তিন ক্যান্ডেলের imbalance,
+দাম gap-এ ফিরলে), Orderblock (বড় displacement-এর আগের উল্টো
+ক্যান্ডেলের zone, retest ধরে রাখলে), liquidity sweep, আর target
+আগের swing high/low বা new high/low।
+এগুলো pattern/structure/EMA/RSI-এর সঙ্গে confluence score ও backtest-এ
+যোগ হয়। ভয়েসে শুধু "আপ ধরো, ২ মিনিট" / "ডাউন ধরো, ২ মিনিট" /
+"এখন ধরো না, অপেক্ষা করো"। লেখায় SMC কৌশল ও target থাকবে।
+কোনো সাজেশনই নিশ্চিত নয়, guarantee নাই। ছোট পরিমাণে করো।
+নতুন premium UI: হোমে hero, Floating Bubble ও AI Developer Studio
+বড় বাটন, SMC Signal card, glass card, সুন্দর bottom navigation।
+Avatar আগের static anime ছেলে/মেয়েই আছে, GIF background হালকা।

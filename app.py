@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.4.3"
+APP_VERSION = "3.5.0"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -457,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.4.3: classic candlestick patterns (hammer/shooting star/engulfing/morning-evening star/three soldiers-crows/tweezer/marubozu/spinning top) + confluence confidence + backtest win/loss (আগের ফল, guarantee নয়); v3.4.2 professional candle expert — market structure HH/HL LH/LL, trendline, engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover, ATR/choppy, session/news filter, confirmation candle, expiry matching, risk management; আগের liquidity sweep/fakeout/retest-ও আছে। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
+        notes="v3.5.0: SMC training — BOS (break of structure), MSS (market structure shift), FVG (fair value gap), orderblock zone, liquidity sweep, previous-swing target, confluence/backtest-এ যোগ (guarantee নয়) + premium marketing UI/UX redesign (hero, glass cards, signal card, bottom nav); v3.4.3: classic candlestick patterns (hammer/shooting star/engulfing/morning-evening star/three soldiers-crows/tweezer/marubozu/spinning top) + confluence confidence + backtest win/loss (আগের ফল, guarantee নয়); v3.4.2 professional candle expert — market structure HH/HL LH/LL, trendline, engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover, ATR/choppy, session/news filter, confirmation candle, expiry matching, risk management; আগের liquidity sweep/fakeout/retest-ও আছে। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
 
 @app.route("/api/status")
 def status():
@@ -465,7 +465,7 @@ def status():
         ai_provider=ai_provider_name(), ai_model=CFG.get("ai_model") or CFG.get("_gemini_model_used") or (gemini_models()[0] if CFG.get("gemini_api_key") else ""),
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
-        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, version=APP_VERSION,
+        registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -765,6 +765,7 @@ QUTEX_PROMPT = (
     "fakeout (ভেঙে বাইরে গিয়ে আবার ভিতরে ফেরা), breakout-এর পর দাম আবার ওই জায়গায় এসে ধরে রাখা (retest, নিরাপদ entry), "
     "জায়গার গায়ে লেগে তাড়া করা ঝুঁকির entry, আর পরিষ্কার bullish/bearish move (বড় body, ছোট wick)। "
     "আরও যাচাই করো: market structure HH/HL বা LH/LL, trendline-এর দিক, engulfing, pin bar, doji, inside bar, RSI divergence-এর লক্ষণ, EMA crossover-এর দিক, ATR/range দিয়ে volatility ও choppy কিনা, volume দেখা গেলে volume বাড়ছে কিনা, session-এর সময় ও বড় news-এর ঝুঁকি। Doji/inside bar/choppy/news-এর সময় confirmation candle ছাড়া অপেক্ষা বলো। Expiry timeframe-এর সঙ্গে মিলিয়ে ১/২/৩/৫ মিনিট বাছো। Risk: ছোট পরিমাণ, পরপর হারলে থামা। "
+    "SMC (Smart Money Concepts)ও যাচাই করো: BOS (আগের swing high/low ভেঙে close), MSS (আগের trend-এর উল্টো দিকে structure shift), FVG (তিন ক্যান্ডেলের fair value gap/imbalance, দাম gap-এ ফিরেছে কিনা), orderblock (বড় displacement-এর আগের উল্টো ক্যান্ডেলের zone, দাম zone-এ retest ধরে রেখেছে কিনা), liquidity sweep (swing-এর বাইরে wick গিয়ে close ভিতরে), আর target আগের swing high/low বা new high/low। SMC একা যথেষ্ট নয়: pattern, structure, EMA, RSI মিললে confluence বেশি, উল্টো হলে অপেক্ষা। কৌশলের লাইনে ছোট করে SMC: BOS/MSS/FVG/Orderblock কোনটা আছে লিখবে। "
     "Candlestick patternও যাচাই করো: hammer, shooting star, engulfing, morning/evening star, three white soldiers/black crows, tweezer top/bottom, marubozu, spinning top, pin bar, doji, inside bar। Pattern একা যথেষ্ট নয়: structure, trendline, support/resistance, EMA, RSI divergence মিললে confluence বেশি। লেখায় Confidence শতাংশ দিলেও নির্ভুল বা guarantee বলবে না। "
     "পঞ্চম লাইনের পরে লিখবে 'কৌশল: ছোট করে কোন কৌশল। Entry: নিরাপদ/ঝুঁকির/সাধারণ।' "
     "ঝুঁকির entry হলে সাজেশন দুর্বল রাখো বা অপেক্ষা বলো। নিশ্চিত বলে কিছু বলবে না। "
@@ -799,6 +800,7 @@ AUTO_PROMPT = (
     "fakeout (ভেঙে বাইরে গিয়ে আবার ভিতরে ফেরা), breakout-এর পর দাম আবার ওই জায়গায় এসে ধরে রাখা (retest, নিরাপদ entry), "
     "জায়গার গায়ে লেগে তাড়া করা ঝুঁকির entry, আর পরিষ্কার bullish/bearish move (বড় body, ছোট wick)। "
     "আরও যাচাই করো: market structure HH/HL বা LH/LL, trendline-এর দিক, engulfing, pin bar, doji, inside bar, RSI divergence-এর লক্ষণ, EMA crossover-এর দিক, ATR/range দিয়ে volatility ও choppy কিনা, volume দেখা গেলে volume বাড়ছে কিনা, session-এর সময় ও বড় news-এর ঝুঁকি। Doji/inside bar/choppy/news-এর সময় confirmation candle ছাড়া অপেক্ষা বলো। Expiry timeframe-এর সঙ্গে মিলিয়ে ১/২/৩/৫ মিনিট বাছো। Risk: ছোট পরিমাণ, পরপর হারলে থামা। "
+    "SMC (Smart Money Concepts)ও যাচাই করো: BOS (আগের swing high/low ভেঙে close), MSS (আগের trend-এর উল্টো দিকে structure shift), FVG (তিন ক্যান্ডেলের fair value gap/imbalance, দাম gap-এ ফিরেছে কিনা), orderblock (বড় displacement-এর আগের উল্টো ক্যান্ডেলের zone, দাম zone-এ retest ধরে রেখেছে কিনা), liquidity sweep (swing-এর বাইরে wick গিয়ে close ভিতরে), আর target আগের swing high/low বা new high/low। SMC একা যথেষ্ট নয়: pattern, structure, EMA, RSI মিললে confluence বেশি, উল্টো হলে অপেক্ষা। কৌশলের লাইনে ছোট করে SMC: BOS/MSS/FVG/Orderblock কোনটা আছে লিখবে। "
     "Candlestick patternও যাচাই করো: hammer, shooting star, engulfing, morning/evening star, three white soldiers/black crows, tweezer top/bottom, marubozu, spinning top, pin bar, doji, inside bar। Pattern একা যথেষ্ট নয়: structure, trendline, support/resistance, EMA, RSI divergence মিললে confluence বেশি। লেখায় Confidence শতাংশ দিলেও নির্ভুল বা guarantee বলবে না। "
     "পঞ্চম লাইনের পরে লিখবে 'কৌশল: ছোট করে কোন কৌশল। Entry: নিরাপদ/ঝুঁকির/সাধারণ।' "
     "ঝুঁকির entry হলে সাজেশন দুর্বল রাখো বা অপেক্ষা বলো। নিশ্চিত বলে কিছু বলবে না। "
@@ -864,7 +866,7 @@ def normalize_qutex(out):
             mins = {"1":"১","2":"২","3":"৩","5":"৫"}.get(m.group(1), m.group(1))
         first = ("আপ ধরো, " if up else "ডাউন ধরো, ") + mins + " মিনিট।"
     keep = []
-    prefixes = ("হিসাব", "Trend", "trend", "Momentum", "Support", "support", "Reversal", "Timeframe", "timeframe", "কৌশল", "কারণ")
+    prefixes = ("SMC", "হিসাব", "Trend", "trend", "Momentum", "Support", "support", "Reversal", "Timeframe", "timeframe", "কৌশল", "কারণ")
     for line in text.splitlines():
         line = line.strip(" -*#")
         if any(line.startswith(p) for p in prefixes) and line not in keep:

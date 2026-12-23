@@ -5,6 +5,8 @@ Fetches live public 1-minute candles (Yahoo Finance chart API, no key),
 computes EMA, RSI, MACD, Stochastic, ATR, Bollinger Bands + candle counts,
 support/resistance zones, liquidity sweep, fakeout, breakout+retest,
 safe/risky entry, clean move, market structure (HH/HL, LH/LL), trendline,
+Smart Money Concepts (BOS, MSS, FVG, orderblock, liquidity sweep,
+previous-swing target),
 engulfing, pin bar, hammer, shooting star, morning/evening star,
 three soldiers/crows, tweezer, marubozu, spinning top, doji, inside bar,
 RSI divergence, EMA crossover, confluence scoring and walk-forward backtest,
@@ -155,6 +157,139 @@ def ema_crossover(close):
     if len(d)>=3 and d[-3]<=0 and d[-1]>0: return "bullish"
     if len(d)>=3 and d[-3]>=0 and d[-1]<0: return "bearish"
     return "none"
+
+def detect_smc(candles):
+    """Smart Money Concepts on OHLC array (general textbook concepts).
+
+    BOS  = close breaks the previous swing high/low (continuation).
+    MSS  = that break goes against the prior structure (shift/reversal).
+    FVG  = 3-candle fair value gap (imbalance) still unfilled, price near it.
+    Orderblock = last opposite candle before a displacement that broke the
+                 prior range; active while price retests/holds the zone.
+    Liquidity sweep = wick beyond a swing level, close back inside.
+    Target = nearest previous swing high (up) / swing low (down).
+    Returns events with a net direction/strength for confluence scoring.
+    Analysis only -- no guarantee.
+    """
+    c = np.asarray(candles, dtype=float)
+    out = {"events": [], "direction": "wait", "strength": 0.0,
+           "bos": None, "mss": None, "fvg": None, "orderblock": None,
+           "liquidity_sweep": None, "target": None, "target_kind": None,
+           "reason_bn": "SMC setup পরিষ্কার নয়"}
+    if len(c) < 24:
+        return out
+    a = max(atr(c), 1e-9)
+    price = float(c[-1, 3])
+    highs, lows = _swing_points(c)
+    # Swing levels confirmed at least 3 candles ago (no look-ahead repaint).
+    old_highs = [(i, v) for i, v in highs if i <= len(c) - 4]
+    old_lows = [(i, v) for i, v in lows if i <= len(c) - 4]
+    weights = {"mss": 0.9, "bos": 0.6, "orderblock": 0.55,
+               "liquidity_sweep": 0.6, "fvg": 0.45}
+    score = 0.0
+
+    def add(kind, direction, detail):
+        nonlocal score
+        out["events"].append({"type": kind, "direction": direction, **detail})
+        score += weights[kind] if direction == "up" else -weights[kind]
+
+    # --- BOS / MSS: a recent close through the previous swing level ---
+    prior_dir = market_structure(c[:-4])[1] if len(c) > 34 else "wait"
+    bos_dir = None
+    if old_highs:
+        lvl = old_highs[-1][1]
+        if price > lvl and float(c[-4, 3]) <= lvl + a * 0.1:
+            bos_dir = "up"; out["bos"] = {"direction": "up", "level": round(lvl, 6)}
+    if bos_dir is None and old_lows:
+        lvl = old_lows[-1][1]
+        if price < lvl and float(c[-4, 3]) >= lvl - a * 0.1:
+            bos_dir = "down"; out["bos"] = {"direction": "down", "level": round(lvl, 6)}
+    if bos_dir:
+        if prior_dir in ("up", "down") and prior_dir != bos_dir:
+            out["mss"] = dict(out["bos"])
+            add("mss", bos_dir, {"level": out["bos"]["level"]})
+        else:
+            add("bos", bos_dir, {"level": out["bos"]["level"]})
+
+    # --- Liquidity sweep of the latest swing level ---
+    last = c[-1]; o, h, l, cl = [float(x) for x in last]
+    body = abs(cl - o)
+    if old_lows and l < old_lows[-1][1] - a * 0.05 and cl > old_lows[-1][1] \
+            and (min(o, cl) - l) > max(body * 1.1, a * 0.3):
+        out["liquidity_sweep"] = {"direction": "up", "level": round(old_lows[-1][1], 6)}
+        add("liquidity_sweep", "up", {"level": out["liquidity_sweep"]["level"]})
+    elif old_highs and h > old_highs[-1][1] + a * 0.05 and cl < old_highs[-1][1] \
+            and (h - max(o, cl)) > max(body * 1.1, a * 0.3):
+        out["liquidity_sweep"] = {"direction": "down", "level": round(old_highs[-1][1], 6)}
+        add("liquidity_sweep", "down", {"level": out["liquidity_sweep"]["level"]})
+
+    # --- FVG: latest unfilled 3-candle imbalance, price inside/near it ---
+    for i in range(len(c) - 1, max(len(c) - 14, 2) - 1, -1):
+        gap_lo_b, gap_hi_b = float(c[i - 2, 1]), float(c[i, 2])   # bullish gap
+        gap_lo_s, gap_hi_s = float(c[i, 1]), float(c[i - 2, 2])   # bearish gap
+        if gap_hi_b - gap_lo_b > a * 0.15 and not np.any(c[i + 1:, 2] <= gap_lo_b) \
+                and gap_lo_b - a * 0.6 <= price <= gap_hi_b + a * 1.2:
+            out["fvg"] = {"direction": "up", "zone": [round(gap_lo_b, 6), round(gap_hi_b, 6)]}
+            add("fvg", "up", {"zone": out["fvg"]["zone"]}); break
+        if gap_hi_s - gap_lo_s > a * 0.15 and not np.any(c[i + 1:, 1] >= gap_hi_s) \
+                and gap_lo_s - a * 1.2 <= price <= gap_hi_s + a * 0.6:
+            out["fvg"] = {"direction": "down", "zone": [round(gap_lo_s, 6), round(gap_hi_s, 6)]}
+            add("fvg", "down", {"zone": out["fvg"]["zone"]}); break
+
+    # --- Orderblock: opposite candle before a displacement break ---
+    for j in range(len(c) - 1, max(len(c) - 16, 9) - 1, -1):
+        jo, jh, jl, jc = [float(x) for x in c[j]]
+        if abs(jc - jo) < a * 1.1:
+            continue
+        prior_hi = float(c[j - 8:j, 1].max()); prior_lo = float(c[j - 8:j, 2].min())
+        if jc > jo and jc > prior_hi:  # bullish displacement
+            for k in range(j - 1, max(j - 4, 0) - 1, -1):
+                if c[k, 3] < c[k, 0]:  # last down candle = bullish OB
+                    zlo, zhi = float(c[k, 2]), float(c[k, 1])
+                    if price > zlo and l <= zhi + a * 0.8:
+                        out["orderblock"] = {"direction": "up",
+                                             "zone": [round(zlo, 6), round(zhi, 6)]}
+                        add("orderblock", "up", {"zone": out["orderblock"]["zone"]})
+                    break
+            if out["orderblock"]:
+                break
+        elif jc < jo and jc < prior_lo:  # bearish displacement
+            for k in range(j - 1, max(j - 4, 0) - 1, -1):
+                if c[k, 3] > c[k, 0]:  # last up candle = bearish OB
+                    zlo, zhi = float(c[k, 2]), float(c[k, 1])
+                    if price < zhi and h >= zlo - a * 0.8:
+                        out["orderblock"] = {"direction": "down",
+                                             "zone": [round(zlo, 6), round(zhi, 6)]}
+                        add("orderblock", "down", {"zone": out["orderblock"]["zone"]})
+                    break
+            if out["orderblock"]:
+                break
+
+    # --- Target: nearest previous swing in the net direction ---
+    out["strength"] = round(float(score), 2)
+    out["direction"] = "up" if score >= 0.45 else "down" if score <= -0.45 else "wait"
+    if out["direction"] == "up":
+        above = [v for _, v in highs if v > price]
+        if above:
+            out["target"] = round(min(above), 6); out["target_kind"] = "previous swing high"
+        elif out["bos"]:
+            out["target_kind"] = "new high (আগের swing পার হয়েছে)"
+    elif out["direction"] == "down":
+        below = [v for _, v in lows if v < price]
+        if below:
+            out["target"] = round(max(below), 6); out["target_kind"] = "previous swing low"
+        elif out["bos"]:
+            out["target_kind"] = "new low (আগের swing পার হয়েছে)"
+    names = {"bos": "BOS (structure ভেঙেছে)", "mss": "MSS (structure বদলেছে)",
+             "fvg": "FVG (fair value gap)", "orderblock": "Orderblock zone",
+             "liquidity_sweep": "Liquidity sweep"}
+    if out["events"]:
+        out["reason_bn"] = "SMC: " + ", ".join(
+            names[e["type"]] + (" উপরে" if e["direction"] == "up" else " নিচে")
+            for e in out["events"])
+        if out["target_kind"]:
+            out["reason_bn"] += f"। Target: {out['target_kind']}"
+    return out
 
 def session_quality(now_utc=None):
     now=now_utc or datetime.now(timezone.utc); h=now.hour
@@ -402,6 +537,12 @@ def analyze_candles(candles, now_utc=None):
     elif pat.get("divergence") == "bearish": score -= 0.65; reasons.append("RSI bearish divergence")
     if pat.get("ema_cross") == "bullish": score += 0.55; reasons.append("EMA bullish crossover")
     elif pat.get("ema_cross") == "bearish": score -= 0.55; reasons.append("EMA bearish crossover")
+    # SMC confluence: BOS/MSS/FVG/orderblock/sweep net strength, capped so
+    # it confirms the indicator score instead of overruling it alone.
+    smc = detect_smc(candles)
+    if smc["direction"] != "wait":
+        score += max(-1.6, min(1.6, smc["strength"]))
+        reasons.append(smc["reason_bn"])
     recent_range = float(candles[-20:,1].max()-candles[-20:,2].min())
     choppy = recent_range < a*3.2 or (abs(slope)*20 < a*0.7 and green in (6,7,8,9))
     pat["volatility"] = "choppy" if choppy else ("high" if a > recent_range*0.16 else "normal")
@@ -444,6 +585,7 @@ def analyze_candles(candles, now_utc=None):
         if d == signal: agree += 1
     if (signal=="up" and pat.get("ema_cross")=="bullish") or (signal=="down" and pat.get("ema_cross")=="bearish"): agree += 1
     if (signal=="up" and pat.get("divergence")=="bullish") or (signal=="down" and pat.get("divergence")=="bearish"): agree += 1
+    if smc.get("direction") == signal and signal != "wait": agree += 1
     confidence = 50 if signal=="wait" else min(85, 52 + int(strength*6) + agree*4 - (12 if choppy else 0))
     return {
         "signal": signal, "confidence": confidence, "confluence": agree, "minutes": minutes, "score": round(float(score), 2),
@@ -452,7 +594,7 @@ def analyze_candles(candles, now_utc=None):
         "atr": a, "support": support, "resistance": resistance,
         "trend": "উপরে" if e9 > e21 else "নিচে",
         "momentum": "শক্ত" if strength >= 2.6 else "দুর্বল" if strength < 1.4 else "মাঝারি",
-        "reasons": reasons, "pattern": pat, "session": session_bn,
+        "reasons": reasons, "pattern": pat, "smc": smc, "session": session_bn,
         "volume_note": volume_note, "choppy": bool(choppy),
     }
 
@@ -502,6 +644,7 @@ def format_signal(a, vision_signal=None):
         f"হিসাব: {a['pair']} লাইভ ১ মিনিটের শেষ ১৫ ক্যান্ডেলে সবুজ {bn(a['green'])}, লাল {bn(a['red'])}।",
         f"Trend: {a['trend']}। Momentum: {a['momentum']}। RSI: {bn(a['rsi'])}।",
         f"কৌশল: {pat.get('reason_bn', 'পরিষ্কার কৌশল দেখা যায়নি')}। {entry_bn}।",
+        f"{(a.get('smc') or {}).get('reason_bn', 'SMC setup পরিষ্কার নয়')}।",
         f"কারণ: {', '.join(a['reasons'][:3])}। Score: {bn(round(score,1))}।",
         f"Confluence: {bn(a.get('confluence',0))}টি মিল। Confidence: {bn(a.get('confidence',50))}% (নির্ভুল নয়)।",
         f"Session: {a.get('session','')}। {a.get('volume_note','')}। News-এর সময় এড়াও।",
@@ -516,5 +659,7 @@ def format_signal(a, vision_signal=None):
             "pattern": pat.get("pattern"), "entry_quality": pat.get("entry_quality"),
             "structure": pat.get("structure"), "divergence": pat.get("divergence"),
             "ema_cross": pat.get("ema_cross"), "volatility": pat.get("volatility"),
+            "smc": {k: (a.get("smc") or {}).get(k) for k in
+                    ("direction", "strength", "events", "target", "target_kind")},
             "next_check_seconds": 63}
     return "\n".join(lines), first, meta

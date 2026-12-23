@@ -5,7 +5,9 @@ Fetches live public 1-minute candles (Yahoo Finance chart API, no key),
 computes EMA, RSI, MACD, Stochastic, ATR, Bollinger Bands + candle counts,
 support/resistance zones, liquidity sweep, fakeout, breakout+retest,
 safe/risky entry, clean move, market structure (HH/HL, LH/LL), trendline,
-engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover,
+engulfing, pin bar, hammer, shooting star, morning/evening star,
+three soldiers/crows, tweezer, marubozu, spinning top, doji, inside bar,
+RSI divergence, EMA crossover, confluence scoring and walk-forward backtest,
 ATR volatility/choppy filter, session filter and confirmation candle,
 and scores UP / DOWN / WAIT with a suggested expiry minute (1/2/3/5).
 Analysis suggestion only -- no guarantee, no auto trade, no broker login.
@@ -226,11 +228,11 @@ def detect_patterns(candles):
     # close is not traded: doji/inside bar in a range means wait.
     prev = c[-2]; po,ph,pl,pc = [float(x) for x in prev]
     rng_last = max(h-l,1e-9)
-    if body <= rng_last*0.1 and rng_last >= a*0.35:
+    if body <= rng_last*0.1 and upper>=body*1.5 and lower>=body*1.5:
         out.update(pattern="doji", direction="wait", entry_quality="risky", confirmation="none",
                    reason_bn="Doji: ক্রেতা-বিক্রেতা সমান, confirmation ছাড়া entry নয়")
         return out
-    if h <= ph and l >= pl:
+    if h <= ph and l >= pl and body <= rng_last*0.65:
         out.update(pattern="inside_bar", direction="wait", entry_quality="risky", confirmation="none",
                    reason_bn="Inside bar: breakout ও confirmation candle ছাড়া অপেক্ষা")
         return out
@@ -248,13 +250,76 @@ def detect_patterns(candles):
                    reason_bn="Bearish engulfing confirmation candle" + (" resistance-এর কাছে" if near else ""))
         return out
     # Pin bar / rejection at a zone.
-    if lower >= max(body*2.2, rng_last*0.55) and cl > o and l <= support + zone*1.5:
+    if lower >= max(body*2.2, rng_last*0.55) and cl > o and support-zone*2 <= l <= support + zone*1.5:
         out.update(pattern="bullish_pin_bar", direction="up", entry_quality="safe", confirmation="close",
                    reason_bn="Support-এ bullish pin bar, লম্বা নিচের wick rejection")
         return out
-    if upper >= max(body*2.2, rng_last*0.55) and cl < o and h >= resistance - zone*1.5:
+    if upper >= max(body*2.2, rng_last*0.55) and cl < o and resistance-zone*1.5 <= h <= resistance+zone*2:
         out.update(pattern="bearish_pin_bar", direction="down", entry_quality="safe", confirmation="close",
                    reason_bn="Resistance-এ bearish pin bar, লম্বা উপরের wick rejection")
+        return out
+
+
+    # Classic candlestick patterns (general textbook concepts).
+    c3 = c[-3:]
+    def _body(x): return abs(float(x[3]-x[0]))
+    def _range(x): return max(float(x[1]-x[2]),1e-9)
+    # Three white soldiers / three black crows: three strong same-direction
+    # bodies with progressive closes and small rejection wicks.
+    if all(x[3]>x[0] and _body(x)>=_range(x)*0.55 for x in c3) and c3[2,3]>c3[1,3]>c3[0,3]:
+        risky = cl >= resistance - zone
+        out.update(pattern="three_white_soldiers", direction="up",
+                   entry_quality="risky" if risky else "safe", confirmation="close",
+                   reason_bn="Three white soldiers: পরপর ৩টি শক্ত সবুজ ক্যান্ডেল"+(", resistance কাছে ঝুঁকি" if risky else ""))
+        return out
+    if all(x[3]<x[0] and _body(x)>=_range(x)*0.55 for x in c3) and c3[2,3]<c3[1,3]<c3[0,3]:
+        risky = cl <= support + zone
+        out.update(pattern="three_black_crows", direction="down",
+                   entry_quality="risky" if risky else "safe", confirmation="close",
+                   reason_bn="Three black crows: পরপর ৩টি শক্ত লাল ক্যান্ডেল"+(", support কাছে ঝুঁকি" if risky else ""))
+        return out
+    # Morning / evening star: strong candle, small indecision candle, then
+    # strong confirmation closing back into the first body.
+    a1,a2 = c[-3], c[-2]
+    if a1[3]<a1[0] and _body(a1)>=_range(a1)*0.55 and _body(a2)<=_range(a2)*0.35 and cl>o and cl>=(float(a1[0])+float(a1[3]))/2:
+        out.update(pattern="morning_star", direction="up", entry_quality="safe", confirmation="close",
+                   reason_bn="Morning star: নিচে ছোট ক্যান্ডেলের পর শক্ত সবুজ confirmation")
+        return out
+    if a1[3]>a1[0] and _body(a1)>=_range(a1)*0.55 and _body(a2)<=_range(a2)*0.35 and cl<o and cl<=(float(a1[0])+float(a1[3]))/2:
+        out.update(pattern="evening_star", direction="down", entry_quality="safe", confirmation="close",
+                   reason_bn="Evening star: উপরে ছোট ক্যান্ডেলের পর শক্ত লাল confirmation")
+        return out
+    # Tweezer bottom/top: two nearly equal lows/highs with rejection.
+    if abs(l-pl) <= max(zone*0.6,a*0.12) and l <= support+zone*1.5 and cl>o:
+        out.update(pattern="tweezer_bottom", direction="up", entry_quality="safe", confirmation="close",
+                   reason_bn="Tweezer bottom: দুইবার একই support থেকে দাম ফিরেছে")
+        return out
+    if abs(h-ph) <= max(zone*0.6,a*0.12) and h >= resistance-zone*1.5 and cl<o:
+        out.update(pattern="tweezer_top", direction="down", entry_quality="safe", confirmation="close",
+                   reason_bn="Tweezer top: দুইবার একই resistance থেকে দাম ফিরেছে")
+        return out
+    # Hammer after a fall / shooting star after a rise (trend context matters).
+    prior_slope = float(c[-8,3]-c[-16,3]) if len(c)>=16 else 0.0
+    if prior_slope < -a*0.5 and lower>=max(body*2.0,rng_last*0.5) and upper<=rng_last*0.2 and cl>=o:
+        out.update(pattern="hammer", direction="up", entry_quality="safe", confirmation="close",
+                   reason_bn="Hammer: পতনের পর লম্বা নিচের wick, ক্রেতারা ফিরেছে")
+        return out
+    if prior_slope > a*0.5 and upper>=max(body*2.0,rng_last*0.5) and lower<=rng_last*0.2 and cl<=o:
+        out.update(pattern="shooting_star", direction="down", entry_quality="safe", confirmation="close",
+                   reason_bn="Shooting star: ওঠার পর লম্বা উপরের wick, বিক্রেতারা ফিরেছে")
+        return out
+    # Marubozu: almost no wicks, one side fully in control.
+    if body >= rng_last*0.88:
+        direction = "up" if cl>o else "down"
+        risky = (direction=="up" and cl>=resistance-zone) or (direction=="down" and cl<=support+zone)
+        out.update(pattern="marubozu", direction=direction,
+                   entry_quality="risky" if risky else "safe", confirmation="close",
+                   reason_bn=("Bullish" if direction=="up" else "Bearish")+" marubozu: wick প্রায় নাই, একদিকের শক্তি বেশি"+(", কিন্তু জায়গার কাছে ঝুঁকি" if risky else ""))
+        return out
+    # Spinning top: indecision, wait for confirmation.
+    if body <= rng_last*0.3 and upper>=body*0.8 and lower>=body*0.8 :
+        out.update(pattern="spinning_top", direction="wait", entry_quality="risky", confirmation="none",
+                   reason_bn="Spinning top: সিদ্ধান্তহীন ক্যান্ডেল, confirmation ছাড়া অপেক্ষা")
         return out
 
     # Clean move: last 5 closes mostly one way, bodies dominate wicks.
@@ -349,7 +414,7 @@ def analyze_candles(candles, now_utc=None):
         if v_recent>v_prior*1.25: score *= 1.08
     session_bn, session_factor = session_quality(now_utc)
     score *= session_factor
-    if pat["pattern"] in ("doji","inside_bar"):
+    if pat["pattern"] in ("doji","inside_bar","spinning_top"):
         score *= 0.35
     if pat["direction"] == "up":
         score += 1.6 if pat["entry_quality"] == "safe" else 0.7
@@ -372,8 +437,16 @@ def analyze_candles(candles, now_utc=None):
     elif strength >= 2.6: minutes = 2
     elif strength >= 1.9: minutes = 3
     else: minutes = 5
+    # Confluence confidence: agreement of pattern+structure+trendline+EMA+
+    # divergence raises it, choppy/conflict lowers it. Capped, never 100%.
+    agree = 0
+    for d in (pat.get("direction"), pat.get("structure_direction"), pat.get("trendline")):
+        if d == signal: agree += 1
+    if (signal=="up" and pat.get("ema_cross")=="bullish") or (signal=="down" and pat.get("ema_cross")=="bearish"): agree += 1
+    if (signal=="up" and pat.get("divergence")=="bullish") or (signal=="down" and pat.get("divergence")=="bearish"): agree += 1
+    confidence = 50 if signal=="wait" else min(85, 52 + int(strength*6) + agree*4 - (12 if choppy else 0))
     return {
-        "signal": signal, "minutes": minutes, "score": round(float(score), 2),
+        "signal": signal, "confidence": confidence, "confluence": agree, "minutes": minutes, "score": round(float(score), 2),
         "green": green, "red": red, "price": price, "rsi": round(r, 1),
         "ema9": e9, "ema21": e21, "macd_hist": hist, "stochastic": round(stoch, 1),
         "atr": a, "support": support, "resistance": resistance,
@@ -383,11 +456,28 @@ def analyze_candles(candles, now_utc=None):
         "volume_note": volume_note, "choppy": bool(choppy),
     }
 
+def backtest_candles(candles, expiry=2, step=5):
+    """Walk-forward check on past candles only. Past result, no guarantee."""
+    c=np.asarray(candles,dtype=float); wins=losses=0
+    fixed=datetime(2026,1,1,12,tzinfo=timezone.utc)
+    for i in range(60, len(c)-expiry, step):
+        a=analyze_candles(c[:i+1], now_utc=fixed)
+        if a["signal"]=="wait": continue
+        moved=float(c[i+expiry,3]-c[i,3])
+        if moved==0: continue
+        won=(a["signal"]=="up" and moved>0) or (a["signal"]=="down" and moved<0)
+        wins += int(won); losses += int(not won)
+    total=wins+losses
+    return {"trades":total,"wins":wins,"losses":losses,
+            "winrate":round(wins/total*100,1) if total else None,"expiry":expiry}
+
 def analyze_pair(pair):
     candles = fetch_candles(pair)
     if candles is None: return None
     out = analyze_candles(candles)
     out["pair"] = pair; out["candles"] = int(len(candles))
+    try: out["backtest"] = backtest_candles(candles, expiry=out["minutes"] if out["signal"]!="wait" else 2)
+    except Exception: out["backtest"] = None
     return out
 
 _BN = {"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"}
@@ -413,10 +503,14 @@ def format_signal(a, vision_signal=None):
         f"Trend: {a['trend']}। Momentum: {a['momentum']}। RSI: {bn(a['rsi'])}।",
         f"কৌশল: {pat.get('reason_bn', 'পরিষ্কার কৌশল দেখা যায়নি')}। {entry_bn}।",
         f"কারণ: {', '.join(a['reasons'][:3])}। Score: {bn(round(score,1))}।",
+        f"Confluence: {bn(a.get('confluence',0))}টি মিল। Confidence: {bn(a.get('confidence',50))}% (নির্ভুল নয়)।",
         f"Session: {a.get('session','')}। {a.get('volume_note','')}। News-এর সময় এড়াও।",
         "ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো, পরপর হারলে থামো।",
     ]
-    meta = {"signal": signal, "minutes": minutes if signal != "wait" else None,
+    bt=a.get("backtest")
+    if bt and bt.get("trades"):
+        lines.insert(-1, f"Backtest আগের ক্যান্ডেলে: {bn(bt['trades'])} trade, জয় {bn(bt['wins'])}, হার {bn(bt['losses'])}, winrate {bn(bt['winrate'])}%। আগের ফল ভবিষ্যৎ নিশ্চিত করে না।")
+    meta = {"signal": signal, "confidence": a.get("confidence"), "backtest": bt, "minutes": minutes if signal != "wait" else None,
             "timeframe_minutes": 1, "green": a["green"], "red": a["red"],
             "pair": a["pair"], "score": round(float(score), 2), "rsi": a["rsi"],
             "pattern": pat.get("pattern"), "entry_quality": pat.get("entry_quality"),

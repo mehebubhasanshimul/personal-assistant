@@ -243,7 +243,7 @@
 7. Roadmap-এ শেষ করা ধাপে টিক দাও, অগ্রগতি ফোনেই সেভ থাকবে।
 
 
-## Expert Candle Techniques (v3.4.2)
+## Expert Candle Techniques (v3.4.3)
 Qutex/ExpertOption লাইভ স্ক্রিনে AI এখন এই কৌশলগুলো যাচাই করে:
 liquidity sweep, fakeout, support/resistance জায়গা, breakout-এর পর retest
 (নিরাপদ entry), জায়গার গায়ে তাড়া করা ঝুঁকির entry, পরিষ্কার bullish/bearish move।
@@ -252,7 +252,7 @@ liquidity sweep, fakeout, support/resistance জায়গা, breakout-এর
 কোনো সাজেশনই নিশ্চিত নয়, guarantee নাই।
 
 
-## Professional Candle Expert (v3.4.2)
+## Professional Candle Expert (v3.4.3)
 সাধারণ প্রফেশনাল কৌশল যোগ হয়েছে (কোনো বই/ডকুমেন্টের লেখা কপি নয়):
 market structure HH/HL ও LH/LL, trendline, engulfing, pin bar, doji,
 inside bar, RSI divergence, EMA crossover, ATR volatility/choppy filter,
@@ -262,3 +262,13 @@ volume/range গতি, session ও news সতর্কতা, confirmation can
 "এখন ধরো না, অপেক্ষা করো"। লেখায় ছোট কৌশল ও ঝুঁকি থাকবে।
 কোনো সাজেশনই নিশ্চিত নয়, guarantee নাই। ছোট পরিমাণে করো,
 পরপর হারলে থামো।
+
+
+## Candlestick Patterns + Backtest (v3.4.3)
+সাধারণ pattern যোগ হয়েছে: hammer, shooting star, engulfing,
+morning/evening star, three white soldiers/black crows, tweezer,
+marubozu, spinning top, pin bar, doji, inside bar।
+Pattern-এর সঙ্গে structure/trendline/EMA/RSI মিললে confluence ও
+confidence লেখায় দেখাবে। আগের ক্যান্ডেলে backtest করে জয়/হার/winrate
+দেখাবে। এটা আগের ফল, ভবিষ্যৎ নির্ভুল বা guarantee নয়।
+ভয়েসে শুধু সহজ আপ/ডাউন/অপেক্ষা শোনাবে।

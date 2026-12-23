@@ -103,7 +103,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.3.1। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.4.2"
+APP_VERSION = "3.4.3"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -457,7 +457,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.4.2: professional candle expert — market structure HH/HL LH/LL, trendline, engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover, ATR/choppy, session/news filter, confirmation candle, expiry matching, risk management; আগের liquidity sweep/fakeout/retest-ও আছে। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
+        notes="v3.4.3: classic candlestick patterns (hammer/shooting star/engulfing/morning-evening star/three soldiers-crows/tweezer/marubozu/spinning top) + confluence confidence + backtest win/loss (আগের ফল, guarantee নয়); v3.4.2 professional candle expert — market structure HH/HL LH/LL, trendline, engulfing, pin bar, doji, inside bar, RSI divergence, EMA crossover, ATR/choppy, session/news filter, confirmation candle, expiry matching, risk management; আগের liquidity sweep/fakeout/retest-ও আছে। v3.4.0: AI Developer Studio — এক চাপে project idea/template (HTML/React/Node/Mongo/LLM/RAG/Agent/MCP/LangGraph/SaaS), prompt builder, AI code generation, পরিষ্কার বাংলায় code explain, error fix, roadmap checklist progress save।")
 
 @app.route("/api/status")
 def status():
@@ -765,6 +765,7 @@ QUTEX_PROMPT = (
     "fakeout (ভেঙে বাইরে গিয়ে আবার ভিতরে ফেরা), breakout-এর পর দাম আবার ওই জায়গায় এসে ধরে রাখা (retest, নিরাপদ entry), "
     "জায়গার গায়ে লেগে তাড়া করা ঝুঁকির entry, আর পরিষ্কার bullish/bearish move (বড় body, ছোট wick)। "
     "আরও যাচাই করো: market structure HH/HL বা LH/LL, trendline-এর দিক, engulfing, pin bar, doji, inside bar, RSI divergence-এর লক্ষণ, EMA crossover-এর দিক, ATR/range দিয়ে volatility ও choppy কিনা, volume দেখা গেলে volume বাড়ছে কিনা, session-এর সময় ও বড় news-এর ঝুঁকি। Doji/inside bar/choppy/news-এর সময় confirmation candle ছাড়া অপেক্ষা বলো। Expiry timeframe-এর সঙ্গে মিলিয়ে ১/২/৩/৫ মিনিট বাছো। Risk: ছোট পরিমাণ, পরপর হারলে থামা। "
+    "Candlestick patternও যাচাই করো: hammer, shooting star, engulfing, morning/evening star, three white soldiers/black crows, tweezer top/bottom, marubozu, spinning top, pin bar, doji, inside bar। Pattern একা যথেষ্ট নয়: structure, trendline, support/resistance, EMA, RSI divergence মিললে confluence বেশি। লেখায় Confidence শতাংশ দিলেও নির্ভুল বা guarantee বলবে না। "
     "পঞ্চম লাইনের পরে লিখবে 'কৌশল: ছোট করে কোন কৌশল। Entry: নিরাপদ/ঝুঁকির/সাধারণ।' "
     "ঝুঁকির entry হলে সাজেশন দুর্বল রাখো বা অপেক্ষা বলো। নিশ্চিত বলে কিছু বলবে না। "
     "সময় timeframe, candle-এর গতি, body-এর আকার ও trend-এর শক্তি দেখে বেছে নাও। "
@@ -798,6 +799,7 @@ AUTO_PROMPT = (
     "fakeout (ভেঙে বাইরে গিয়ে আবার ভিতরে ফেরা), breakout-এর পর দাম আবার ওই জায়গায় এসে ধরে রাখা (retest, নিরাপদ entry), "
     "জায়গার গায়ে লেগে তাড়া করা ঝুঁকির entry, আর পরিষ্কার bullish/bearish move (বড় body, ছোট wick)। "
     "আরও যাচাই করো: market structure HH/HL বা LH/LL, trendline-এর দিক, engulfing, pin bar, doji, inside bar, RSI divergence-এর লক্ষণ, EMA crossover-এর দিক, ATR/range দিয়ে volatility ও choppy কিনা, volume দেখা গেলে volume বাড়ছে কিনা, session-এর সময় ও বড় news-এর ঝুঁকি। Doji/inside bar/choppy/news-এর সময় confirmation candle ছাড়া অপেক্ষা বলো। Expiry timeframe-এর সঙ্গে মিলিয়ে ১/২/৩/৫ মিনিট বাছো। Risk: ছোট পরিমাণ, পরপর হারলে থামা। "
+    "Candlestick patternও যাচাই করো: hammer, shooting star, engulfing, morning/evening star, three white soldiers/black crows, tweezer top/bottom, marubozu, spinning top, pin bar, doji, inside bar। Pattern একা যথেষ্ট নয়: structure, trendline, support/resistance, EMA, RSI divergence মিললে confluence বেশি। লেখায় Confidence শতাংশ দিলেও নির্ভুল বা guarantee বলবে না। "
     "পঞ্চম লাইনের পরে লিখবে 'কৌশল: ছোট করে কোন কৌশল। Entry: নিরাপদ/ঝুঁকির/সাধারণ।' "
     "ঝুঁকির entry হলে সাজেশন দুর্বল রাখো বা অপেক্ষা বলো। নিশ্চিত বলে কিছু বলবে না। "
     "সময় timeframe, candle-এর গতি ও trend-এর শক্তি দেখে ১, ২, ৩ বা ৫ মিনিট বেছে নাও। "

@@ -30,12 +30,12 @@ rows+= [(102,103.2,101.9,103.1),(103.1,104.3,103,104.2),(104.2,105.4,104.1,105.3
         (105.3,106.5,105.2,106.4),(106.4,107.6,106.3,107.5)]
 # prior range hi ~106.2 would make last a breakout; widen prior highs
 rows=[(o, max(h,112), min(l,98), c) for o,h,l,c in rows[:30]]+rows[30:]
-check("clean-bullish", rows, "clean_bullish","up")
+check("clean-bullish/soldiers", rows, "three_white_soldiers","up")
 rows2=[(o, max(h,112), min(l,98), c) for o,h,l,c in
        [(107-i*0.2,107.4-i*0.2,106.8-i*0.2,107.1-i*0.2) for i in range(30)]]
 rows2+= [(105,105.1,103.8,103.9),(103.9,104,102.7,102.8),(102.8,102.9,101.6,101.7),
          (101.7,101.8,100.5,100.6),(100.6,100.7,99.4,99.5)]
-check("clean-bearish", rows2, "clean_bearish","down")
+check("clean-bearish/crows", rows2, "three_black_crows","down")
 # analyze + format keeps voice simple, text has technique, no guarantee
 a=analyze_candles(np.array(base()+[(103,104,98,103.5)],dtype=float)); a["pair"]="EUR/USD"
 reply,voice,meta=format_signal(a)
@@ -69,3 +69,20 @@ flat=np.array([(100,100.4,99.6,100.05 if i%2 else 99.95) for i in range(40)],dty
 fa=analyze_candles(flat, now_utc=datetime(2026,1,1,12,tzinfo=timezone.utc))
 assert fa["signal"]=="wait" and fa["choppy"], fa
 print("V342 ALL PASS")
+
+# v3.4.3 classic patterns + confluence/backtest
+from candle_engine import backtest_candles
+check("morning-star", base()+[(106,106.5,102,102.5),(102.3,103,101.8,102.6),(102.6,105.5,102.4,105.2)], "morning_star","up","safe")
+check("evening-star", base()+[(104,108,103.5,107.5),(107.7,108.2,107,107.4),(107.4,107.6,104.5,104.8)], "evening_star","down","safe")
+check("tweezer-bottom", base()+[(102,103,100.1,101),(101,102.5,100.05,101.8)], "tweezer_bottom","up","safe")
+check("tweezer-top", base()+[(108,109.9,107,109),(109,109.95,107.5,108.2)], "tweezer_top","down","safe")
+check("marubozu", base()+[(102,105.05,101.95,105)], "marubozu","up")
+check("spinning-top", base()+[(104,105,103,104.5),(105,106.8,103.5,105.6)], "spinning_top","wait","risky")
+fall=[(112-i*0.35,112.5-i*0.35,111.5-i*0.35,111.7-i*0.35) for i in range(30)]
+check("hammer", fall+[(101.5,101.9,99.2,101.7)], "hammer","up","safe")
+rise=[(98+i*0.35,98.5+i*0.35,97.5+i*0.35,98.3+i*0.35) for i in range(30)]
+check("shooting-star", rise+[(108.5,111,108.1,108.3)], "shooting_star","down","safe")
+bt=backtest_candles(np.array(up+up,dtype=float), expiry=2)
+print("BACKTEST",bt); assert bt["trades"]>=0 and (bt["winrate"] is None or 0<=bt["winrate"]<=100)
+aa=analyze_candles(np.array(up,dtype=float)); assert 50<=aa["confidence"]<=85
+print("V343 ALL PASS")

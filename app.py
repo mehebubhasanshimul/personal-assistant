@@ -80,7 +80,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("তুমি 'Personal Assistant' v3.6.3। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
+SYSTEM = ("তুমি 'Personal Assistant' v3.6.4। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
           "সব উত্তর পরিষ্কার, সহজ ও প্রমিত বাংলায় দাও। বাংলা হরফ ব্যবহার করো। "
           "ছোট ছোট বাক্যে বলো। কঠিন শব্দ, ভারী আঞ্চলিক ভাষা ও Banglish মেশানো কথা বলবে না। "
           "ব্যবহারকারী ইংরেজিতে লিখলেও সহজ বাংলায় উত্তর দাও, তবে কোড, নাম ও কারিগরি শব্দ ঠিক রাখো। "
@@ -105,7 +105,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.6.3। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.6.3"
+APP_VERSION = "3.6.4"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -466,7 +466,7 @@ def ping():
 def api_version():
     return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.6.3: চ্যাটে সরাসরি রিয়েল-টাইম উত্তর — আবহাওয়া, তাজা খবর, খেলার স্কোর, সময়-তারিখ ও ইন্টারনেট সার্চ লিখলেই লাইভ তথ্য আসবে, উৎস ও ঢাকা সময়সহ। নারী/পুরুষ ভয়েস ও ইন্টারনেট সুবিধা AI আর অস্বীকার করবে না।")
+        notes="v3.6.4: স্ক্রিন দেখে সিগনাল ঠিক করা হয়েছে — শুধু সত্যিই অস্পষ্ট হলে অপেক্ষা, নাহলে স্ক্রিনের pair/timeframe ও লাইভ ক্যান্ডেল মিলিয়ে আপ/ডাউন মিনিটসহ পরিষ্কার বাংলায় বলবে।")
 
 @app.route("/api/status")
 def status():
@@ -475,7 +475,7 @@ def status():
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
         registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, realtime_data=True, advanced_memory=True, file_editor=True, voice_gender=True, social_drafts=True, universal_screen_guide=True,
-        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, chat_realtime_intent=True, internet_browse=True, chat_voice_capability=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
+        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, chat_realtime_intent=True, internet_browse=True, chat_voice_capability=True, screen_signal_v364=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -1277,11 +1277,11 @@ QUTEX_PROMPT = (
     "কৌশলও যাচাই করো: support/resistance জায়গা, liquidity sweep (জায়গার বাইরে লম্বা wick গিয়ে দাম ফিরে আসা), "
     "fakeout (ভেঙে বাইরে গিয়ে আবার ভিতরে ফেরা), breakout-এর পর দাম আবার ওই জায়গায় এসে ধরে রাখা (retest, নিরাপদ entry), "
     "জায়গার গায়ে লেগে তাড়া করা ঝুঁকির entry, আর পরিষ্কার bullish/bearish move (বড় body, ছোট wick)। "
-    "আরও যাচাই করো: market structure HH/HL বা LH/LL, trendline-এর দিক, engulfing, pin bar, doji, inside bar, RSI divergence-এর লক্ষণ, EMA crossover-এর দিক, ATR/range দিয়ে volatility ও choppy কিনা, volume দেখা গেলে volume বাড়ছে কিনা, session-এর সময় ও বড় news-এর ঝুঁকি। Doji/inside bar/choppy/news-এর সময় confirmation candle ছাড়া অপেক্ষা বলো। Expiry timeframe-এর সঙ্গে মিলিয়ে ১/২/৩/৫ মিনিট বাছো। Risk: ছোট পরিমাণ, পরপর হারলে থামা। "
+    "আরও যাচাই করো: market structure HH/HL বা LH/LL, trendline-এর দিক, engulfing, pin bar, doji, inside bar, RSI divergence-এর লক্ষণ, EMA crossover-এর দিক, ATR/range দিয়ে volatility ও choppy কিনা, volume দেখা গেলে volume বাড়ছে কিনা, session-এর সময় ও বড় news-এর ঝুঁকি। Doji/inside bar/choppy থাকলেও trend, শেষ ক্যান্ডেল ও support/resistance মিলিয়ে দিক বেছে নাও; শুধু দিক সত্যিই বোঝা না গেলে অপেক্ষা বলো। Expiry timeframe-এর সঙ্গে মিলিয়ে ১/২/৩/৫ মিনিট বাছো। Risk: ছোট পরিমাণ, পরপর হারলে থামা। "
     "SMC (Smart Money Concepts)ও যাচাই করো: BOS (আগের swing high/low ভেঙে close), MSS (আগের trend-এর উল্টো দিকে structure shift), FVG (তিন ক্যান্ডেলের fair value gap/imbalance, দাম gap-এ ফিরেছে কিনা), orderblock (বড় displacement-এর আগের উল্টো ক্যান্ডেলের zone, দাম zone-এ retest ধরে রেখেছে কিনা), liquidity sweep (swing-এর বাইরে wick গিয়ে close ভিতরে), আর target আগের swing high/low বা new high/low। SMC একা যথেষ্ট নয়: pattern, structure, EMA, RSI মিললে confluence বেশি, উল্টো হলে অপেক্ষা। কৌশলের লাইনে ছোট করে SMC: BOS/MSS/FVG/Orderblock কোনটা আছে লিখবে। "
     "Candlestick patternও যাচাই করো: hammer, shooting star, engulfing, morning/evening star, three white soldiers/black crows, tweezer top/bottom, marubozu, spinning top, pin bar, doji, inside bar। Pattern একা যথেষ্ট নয়: structure, trendline, support/resistance, EMA, RSI divergence মিললে confluence বেশি। লেখায় Confidence শতাংশ দিলেও নির্ভুল বা guarantee বলবে না। "
     "পঞ্চম লাইনের পরে লিখবে 'কৌশল: ছোট করে কোন কৌশল। Entry: নিরাপদ/ঝুঁকির/সাধারণ।' "
-    "ঝুঁকির entry হলে সাজেশন দুর্বল রাখো বা অপেক্ষা বলো। নিশ্চিত বলে কিছু বলবে না। "
+    "ঝুঁকির entry হলেও দিক পরিষ্কার থাকলে আপ/ডাউন বলো, ঝুঁকি লেখায় জানাও। নিশ্চিত বলে কিছু বলবে না। "
     "সময় timeframe, candle-এর গতি, body-এর আকার ও trend-এর শক্তি দেখে বেছে নাও। "
     "সময় শুধু ১, ২, ৩ বা ৫ মিনিট হবে। পরিষ্কার না বুঝলে ২ মিনিট রাখো। "
     "দ্রুত ও শক্ত trend হলে কম সময়। ধীর কিন্তু পরিষ্কার trend হলে বেশি সময়। "
@@ -1290,7 +1290,7 @@ QUTEX_PROMPT = (
     "support/resistance ও দামের অবস্থান দেখে আপ বা ডাউন সাজেশন দেবে, হিসাবের লাইনে লিখবে "
     "'হিসাব: লাইন চার্ট, slope উপরে/নিচে।' আর কারণের লাইনে ছোট করে লিখবে, "
     "'ক্যান্ডেল চার্ট চালু করলে হিসাব আরও ভালো হবে।' "
-    "শেষ ক্যান্ডেল এখনো তৈরি হচ্ছে বা chart পরিষ্কার না হলে প্রথম লাইনে লিখবে, "
+    "শুধু chart একদম পড়া না গেলে প্রথম লাইনে লিখবে, "
     "'এখন ধরো না, অপেক্ষা করো।' এর বাইরে আর কিছু লিখবে না। "
     "Auto trade, login বা SSID নিয়ে কিছু বলবে না। Password, OTP বা balance আবার বলবে না। "
     "বানানো দাম, সংখ্যা বা level বলবে না।")
@@ -1312,16 +1312,16 @@ AUTO_PROMPT = (UNIVERSAL_SCREEN_RULES +
     "কৌশলও যাচাই করো: support/resistance জায়গা, liquidity sweep (জায়গার বাইরে লম্বা wick গিয়ে দাম ফিরে আসা), "
     "fakeout (ভেঙে বাইরে গিয়ে আবার ভিতরে ফেরা), breakout-এর পর দাম আবার ওই জায়গায় এসে ধরে রাখা (retest, নিরাপদ entry), "
     "জায়গার গায়ে লেগে তাড়া করা ঝুঁকির entry, আর পরিষ্কার bullish/bearish move (বড় body, ছোট wick)। "
-    "আরও যাচাই করো: market structure HH/HL বা LH/LL, trendline-এর দিক, engulfing, pin bar, doji, inside bar, RSI divergence-এর লক্ষণ, EMA crossover-এর দিক, ATR/range দিয়ে volatility ও choppy কিনা, volume দেখা গেলে volume বাড়ছে কিনা, session-এর সময় ও বড় news-এর ঝুঁকি। Doji/inside bar/choppy/news-এর সময় confirmation candle ছাড়া অপেক্ষা বলো। Expiry timeframe-এর সঙ্গে মিলিয়ে ১/২/৩/৫ মিনিট বাছো। Risk: ছোট পরিমাণ, পরপর হারলে থামা। "
+    "আরও যাচাই করো: market structure HH/HL বা LH/LL, trendline-এর দিক, engulfing, pin bar, doji, inside bar, RSI divergence-এর লক্ষণ, EMA crossover-এর দিক, ATR/range দিয়ে volatility ও choppy কিনা, volume দেখা গেলে volume বাড়ছে কিনা, session-এর সময় ও বড় news-এর ঝুঁকি। Doji/inside bar/choppy থাকলেও trend, শেষ ক্যান্ডেল ও support/resistance মিলিয়ে দিক বেছে নাও; শুধু দিক সত্যিই বোঝা না গেলে অপেক্ষা বলো। Expiry timeframe-এর সঙ্গে মিলিয়ে ১/২/৩/৫ মিনিট বাছো। Risk: ছোট পরিমাণ, পরপর হারলে থামা। "
     "SMC (Smart Money Concepts)ও যাচাই করো: BOS (আগের swing high/low ভেঙে close), MSS (আগের trend-এর উল্টো দিকে structure shift), FVG (তিন ক্যান্ডেলের fair value gap/imbalance, দাম gap-এ ফিরেছে কিনা), orderblock (বড় displacement-এর আগের উল্টো ক্যান্ডেলের zone, দাম zone-এ retest ধরে রেখেছে কিনা), liquidity sweep (swing-এর বাইরে wick গিয়ে close ভিতরে), আর target আগের swing high/low বা new high/low। SMC একা যথেষ্ট নয়: pattern, structure, EMA, RSI মিললে confluence বেশি, উল্টো হলে অপেক্ষা। কৌশলের লাইনে ছোট করে SMC: BOS/MSS/FVG/Orderblock কোনটা আছে লিখবে। "
     "Candlestick patternও যাচাই করো: hammer, shooting star, engulfing, morning/evening star, three white soldiers/black crows, tweezer top/bottom, marubozu, spinning top, pin bar, doji, inside bar। Pattern একা যথেষ্ট নয়: structure, trendline, support/resistance, EMA, RSI divergence মিললে confluence বেশি। লেখায় Confidence শতাংশ দিলেও নির্ভুল বা guarantee বলবে না। "
     "পঞ্চম লাইনের পরে লিখবে 'কৌশল: ছোট করে কোন কৌশল। Entry: নিরাপদ/ঝুঁকির/সাধারণ।' "
-    "ঝুঁকির entry হলে সাজেশন দুর্বল রাখো বা অপেক্ষা বলো। নিশ্চিত বলে কিছু বলবে না। "
+    "ঝুঁকির entry হলেও দিক পরিষ্কার থাকলে আপ/ডাউন বলো, ঝুঁকি লেখায় জানাও। নিশ্চিত বলে কিছু বলবে না। "
     "সময় timeframe, candle-এর গতি ও trend-এর শক্তি দেখে ১, ২, ৩ বা ৫ মিনিট বেছে নাও। "
     "পরিষ্কার না বুঝলে ২ মিনিট। Pair দেখা গেলে শেষে 'Pair: EUR/USD' লিখবে। "
     "Line chart হলে অপেক্ষা বলবে না: slope, গতি, support/resistance দেখে আপ/ডাউন বলবে, "
     "হিসাবে লিখবে 'হিসাব: লাইন চার্ট, slope উপরে/নিচে।' কারণে ছোট করে ক্যান্ডেল চার্ট চালুর পরামর্শ দেবে। "
-    "শেষ ক্যান্ডেল তৈরি হচ্ছে বা chart একদম পরিষ্কার না হলে অপেক্ষা করতে বলো। "
+    "শুধু chart একদম পড়া না গেলে অপেক্ষা বলো; শেষ ক্যান্ডেলের দিক দেখা গেলে সিদ্ধান্ত দাও। "
     "অন্য স্ক্রিন হলে পরিষ্কার ও সহজ বাংলায় ছোট ছোট বাক্যে বলো: কী আছে, সমস্যা কী, "
     "এখন কী করতে হবে, কোথায় গিয়ে ঠিক করতে হবে। ধাপের নম্বর দাও। "
     "ভারী আঞ্চলিক ভাষা ও Banglish বলবে না। বানানো কথা, দাম, সংখ্যা, balance, password বা OTP আবার বলবে না।")
@@ -1333,7 +1333,7 @@ def _bn_num(text):
 def candle_meta(text, first):
     """Structured candle summary parsed from model output (text panel only)."""
     t = str(text or "")
-    meta = {"signal": "wait" if first.startswith("এখন") else ("up" if first.startswith("আপ") else "down"),
+    meta = {"signal": "wait" if "এখন ধরো না" in first else ("up" if "আপ ধরো" in first else "down"),
             "minutes": None, "timeframe_minutes": None, "green": None, "red": None,
             "next_check_seconds": 12}
     m = re.search(r"([১২৩৫1235])\s*মিনিট", first)
@@ -1361,23 +1361,25 @@ def normalize_qutex(out):
     if text.startswith("SKIP_SENSITIVE"):
         return "SKIP_SENSITIVE"
     low = text.lower()
-    wait = ("এখন ধরো না" in text or "অপেক্ষা করো" in text or "wait" in low
-            or "chart clear na" in low or "chart পরিষ্কার না" in text)
-    up = ("আপ ধরো" in text or "up ধরো" in low or re.search(r"\bup\b", low))
-    down = ("ডাউন ধরো" in text or "down ধরো" in low or re.search(r"\bdown\b", low))
+    head = "\n".join(text.splitlines()[:3]).lower()
+    wait = ("এখন ধরো না" in head or "অপেক্ষা করো" in head or "chart পরিষ্কার না" in head)
+    up = ("আপ ধরো" in head or "up ধরো" in head)
+    down = ("ডাউন ধরো" in head or "down ধরো" in head)
+    if not (wait or up or down):
+        up = "আপ ধরো" in text; down = "ডাউন ধরো" in text; wait = "এখন ধরো না" in text
     if up and down and not wait:
         up_at = min([i for i in [text.find("আপ"), low.find("up")] if i >= 0], default=9999)
         down_at = min([i for i in [text.find("ডাউন"), low.find("down")] if i >= 0], default=9999)
         if up_at < down_at: down = False
         else: up = False
     if wait or not (up or down):
-        first = "এখন ধরো না, অপেক্ষা করো।"
+        first = "স্ক্রিন দেখে বলছি, এখন ধরো না, অপেক্ষা করো।"
     else:
         mins = "২"
         m = re.search(r"([১২৩৫1235])\s*মিনিট", text)
         if m:
             mins = {"1":"১","2":"২","3":"৩","5":"৫"}.get(m.group(1), m.group(1))
-        first = ("আপ ধরো, " if up else "ডাউন ধরো, ") + mins + " মিনিট।"
+        first = "স্ক্রিন দেখে বলছি, " + ("আপ ধরো, " if up else "ডাউন ধরো, ") + mins + " মিনিট।"
     keep = []
     prefixes = ("SMC", "হিসাব", "Trend", "trend", "Momentum", "Support", "support", "Reversal", "Timeframe", "timeframe", "কৌশল", "কারণ")
     for line in text.splitlines():
@@ -1387,7 +1389,7 @@ def normalize_qutex(out):
     if not any(k.startswith("হিসাব") for k in keep):
         keep.insert(0, "হিসাব: লাইভ ক্যান্ডেল ডাটা থেকে হিসাব হচ্ছে।")
     if not any(k.startswith("কারণ") for k in keep):
-        keep.append("কারণ: শক্ত conflict/choppy, তাই অপেক্ষা।" if first.startswith("এখন") else "কারণ: trend এই দিকেই বেশি।")
+        keep.append("কারণ: স্ক্রিনে দিক অস্পষ্ট, তাই অপেক্ষা।" if "এখন ধরো না" in first else "কারণ: স্ক্রিনের trend এই দিকেই বেশি।")
     return first + "\n" + "\n".join(keep[:7]) + "\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
 
 

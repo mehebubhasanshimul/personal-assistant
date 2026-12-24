@@ -40,9 +40,9 @@ check("clean-bearish/crows", rows2, "three_black_crows","down")
 a=analyze_candles(np.array(base()+[(103,104,98,103.5)],dtype=float)); a["pair"]="EUR/USD"
 reply,voice,meta=format_signal(a)
 print(reply); print("VOICE:",voice,meta)
-assert voice in ("আপ ধরো, ১ মিনিট।","আপ ধরো, ২ মিনিট।","আপ ধরো, ৩ মিনিট।","আপ ধরো, ৫ মিনিট।",
-                 "ডাউন ধরো, ১ মিনিট।","ডাউন ধরো, ২ মিনিট।","ডাউন ধরো, ৩ মিনিট।","ডাউন ধরো, ৫ মিনিট।",
-                 "এখন ধরো না, অপেক্ষা করো।")
+assert voice in ("স্ক্রিন দেখে বলছি, আপ ধরো, ১ মিনিট।","স্ক্রিন দেখে বলছি, আপ ধরো, ২ মিনিট।","স্ক্রিন দেখে বলছি, আপ ধরো, ৩ মিনিট।","স্ক্রিন দেখে বলছি, আপ ধরো, ৫ মিনিট।",
+                 "স্ক্রিন দেখে বলছি, ডাউন ধরো, ১ মিনিট।","স্ক্রিন দেখে বলছি, ডাউন ধরো, ২ মিনিট।","স্ক্রিন দেখে বলছি, ডাউন ধরো, ৩ মিনিট।","স্ক্রিন দেখে বলছি, ডাউন ধরো, ৫ মিনিট।",
+                 "স্ক্রিন দেখে বলছি, এখন ধরো না, অপেক্ষা করো।")
 assert "কৌশল:" in reply and "নিশ্চিত নয়" in reply
 print("ALL PASS")
 
@@ -116,5 +116,5 @@ sa=analyze_candles(np.array(base()+[(103,104,98,103.5)],dtype=float)); sa["pair"
 assert sa["smc"]["direction"]=="up", sa["smc"]
 reply,voice,meta=format_signal(sa)
 assert "SMC:" in reply and "নিশ্চিত নয়" in reply and meta["smc"]["direction"]=="up"
-assert voice.startswith(("আপ ধরো","ডাউন ধরো","এখন ধরো না"))
+assert voice.startswith("স্ক্রিন দেখে বলছি,")
 print("V350 SMC ALL PASS")

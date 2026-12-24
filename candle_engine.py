@@ -555,7 +555,7 @@ def analyze_candles(candles, now_utc=None):
     choppy = recent_range < a*3.2 or (abs(slope)*20 < a*0.7 and green in (6,7,8,9))
     pat["volatility"] = "choppy" if choppy else ("high" if a > recent_range*0.16 else "normal")
     if choppy:
-        score *= 0.45; reasons.append("choppy market, অপেক্ষা ভালো")
+        score *= 0.72; reasons.append("choppy market, সতর্ক")
     volume_note = "volume তথ্য নাই, range/ATR দিয়ে গতি দেখা হয়েছে"
     if candles.shape[1] > 4 and np.any(candles[-20:,4] > 0):
         v_recent=float(candles[-5:,4].mean()); v_prior=float(candles[-20:-5,4].mean() or 1)
@@ -564,7 +564,7 @@ def analyze_candles(candles, now_utc=None):
     session_bn, session_factor = session_quality(now_utc)
     score *= session_factor
     if pat["pattern"] in ("doji","inside_bar","spinning_top"):
-        score *= 0.35
+        score *= 0.68
     if pat["direction"] == "up":
         score += 1.6 if pat["entry_quality"] == "safe" else 0.7
         reasons.append(pat["reason_bn"])
@@ -573,12 +573,13 @@ def analyze_candles(candles, now_utc=None):
         reasons.append(pat["reason_bn"])
     # Risky chase into a zone: damp the score so it often becomes WAIT.
     if pat["entry_quality"] == "risky" and pat["pattern"] in ("clean_bullish", "clean_bearish"):
-        score *= 0.55
+        score *= 0.82
     # Safe pattern against the indicator trend = conflict, prefer WAIT.
     if (pat["direction"] == "up" and score < 0) or (pat["direction"] == "down" and score > 0):
-        score *= 0.35
+        score *= 0.68
     # Fast signal: WAIT only on weak/conflicting/choppy score (damped above).
-    signal = "up" if score >= 1.0 else "down" if score <= -1.0 else "wait"
+    unclear = choppy and pat["pattern"] in ("doji","inside_bar","spinning_top") and abs(green-red) <= 1 and pat["direction"] == "wait"
+    signal = "wait" if unclear else ("up" if score >= 0.62 else "down" if score <= -0.62 else "wait")
     strength = abs(score)
     # Expiry: strong fast move -> shorter; slow clear trend -> longer.
     vol = a / price if price else 0
@@ -595,7 +596,7 @@ def analyze_candles(candles, now_utc=None):
     if (signal=="up" and pat.get("ema_cross")=="bullish") or (signal=="down" and pat.get("ema_cross")=="bearish"): agree += 1
     if (signal=="up" and pat.get("divergence")=="bullish") or (signal=="down" and pat.get("divergence")=="bearish"): agree += 1
     if smc.get("direction") == signal and signal != "wait": agree += 1
-    confidence = 50 if signal=="wait" else min(85, 52 + int(strength*6) + agree*4 - (12 if choppy else 0))
+    confidence = 50 if signal=="wait" else max(54, min(85, 52 + int(strength*6) + agree*4 - (12 if choppy else 0)))
     return {
         "signal": signal, "confidence": confidence, "confluence": agree, "minutes": minutes, "score": round(float(score), 2),
         "green": green, "red": red, "price": price, "rsi": round(r, 1),
@@ -669,12 +670,12 @@ def format_signal(a, vision_signal=None):
     if vision_signal == "up": score += 0.8
     elif vision_signal == "down": score -= 0.8
     # Fast signal: WAIT only on weak/conflicting/choppy score (damped above).
-    signal = "up" if score >= 1.0 else "down" if score <= -1.0 else "wait"
+    signal = "up" if score >= 0.62 else "down" if score <= -0.62 else "wait"
     minutes = a["minutes"] if signal != "wait" else 2
     if signal == "wait":
-        first = "এখন ধরো না, অপেক্ষা করো।"
+        first = "স্ক্রিন দেখে বলছি, এখন ধরো না, অপেক্ষা করো।"
     else:
-        first = ("আপ ধরো, " if signal == "up" else "ডাউন ধরো, ") + bn(minutes) + " মিনিট।"
+        first = "স্ক্রিন দেখে বলছি, " + ("আপ ধরো, " if signal == "up" else "ডাউন ধরো, ") + bn(minutes) + " মিনিট।"
     pat = a.get("pattern") or {}
     entry_bn = {"safe": "নিরাপদ দিকের entry", "risky": "ঝুঁকির entry, সাবধান"}.get(
         pat.get("entry_quality"), "সাধারণ entry")
@@ -685,13 +686,13 @@ def format_signal(a, vision_signal=None):
         f"কৌশল: {pat.get('reason_bn', 'পরিষ্কার কৌশল দেখা যায়নি')}। {entry_bn}।",
         f"{(a.get('smc') or {}).get('reason_bn', 'SMC setup পরিষ্কার নয়')}।",
         f"কারণ: {', '.join(a['reasons'][:3])}। Score: {bn(round(score,1))}।",
-        f"Confluence: {bn(a.get('confluence',0))}টি মিল। Confidence: {bn(a.get('confidence',50))}% (নির্ভুল নয়)। Session: {a.get('session','')}।",
+        f"Confluence: {bn(a.get('confluence',0))}টি মিল। Confidence: {bn(50 if signal=='wait' else min(85, 54 + int(abs(score)*6)))}% (নির্ভুল নয়)। Session: {a.get('session','')}।",
         "ঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো, পরপর হারলে থামো।",
     ]
     bt=a.get("backtest")
     if bt and bt.get("trades"):
         lines.insert(-1, f"Backtest আগের ক্যান্ডেলে: {bn(bt['trades'])} trade, জয় {bn(bt['wins'])}, হার {bn(bt['losses'])}, winrate {bn(bt['winrate'])}%। আগের ফল ভবিষ্যৎ নিশ্চিত করে না।")
-    meta = {"signal": signal, "confidence": a.get("confidence"), "backtest": bt, "minutes": minutes if signal != "wait" else None,
+    meta = {"signal": signal, "confidence": 50 if signal=="wait" else min(85, 54 + int(abs(score)*6)), "backtest": bt, "minutes": minutes if signal != "wait" else None,
             "timeframe_minutes": 1, "green": a["green"], "red": a["red"],
             "pair": a["pair"], "score": round(float(score), 2), "rsi": a["rsi"],
             "pattern": pat.get("pattern"), "entry_quality": pat.get("entry_quality"),

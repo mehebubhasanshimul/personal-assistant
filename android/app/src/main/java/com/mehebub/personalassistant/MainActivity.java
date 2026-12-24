@@ -16,6 +16,9 @@ import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
+import android.database.Cursor;
 import android.os.Environment;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
@@ -49,7 +52,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         s.setAllowContentAccess(true);
         // Marker so bundled frontend knows it is inside the Android app
         // (bridge detection never falsely says "browser-e na").
-        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.3.0");
+        s.setUserAgentString(s.getUserAgentString() + " PersonalAssistantAndroid/3.6.5");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest request) {
@@ -194,15 +197,44 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 }
             });
         }
-        @JavascriptInterface public void downloadApk(String url) {
+        @JavascriptInterface public void downloadApk(String url) { downloadApkVersion(url, ""); }
+        @JavascriptInterface public void downloadApkVersion(String url, String version) {
+            // v3.6.5: unique filename per version (no stale cached APK),
+            // download-complete opens the installer for in-place update.
+            // Same package + stable signing + higher versionCode means
+            // Android updates in place; user only confirms Install.
+            final String v = (version == null || version.trim().isEmpty()) ? "new" : version.trim();
+            final String fileName = "personal-assistant-v" + v + ".apk";
             try {
-                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                final DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
                 DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
-                req.setTitle("Personal Assistant update");
-                req.setDescription("APK download hocche");
+                req.setTitle("Personal Assistant v" + v + " update");
+                req.setDescription("APK download hocche, sesh hole Install asbe");
+                req.setMimeType("application/vnd.android.package-archive");
                 req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "personal-assistant-update.apk");
-                dm.enqueue(req);
+                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+                final long downloadId = dm.enqueue(req);
+                BroadcastReceiver receiver = new BroadcastReceiver() {
+                    @Override public void onReceive(Context ctx, Intent intent) {
+                        long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                        if (id != downloadId) return;
+                        try { unregisterReceiver(this); } catch (Exception ignored) {}
+                        try {
+                            Uri apkUri = dm.getUriForDownloadedFile(downloadId);
+                            if (apkUri != null) {
+                                Intent install = new Intent(Intent.ACTION_VIEW);
+                                install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                                install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(install);
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                };
+                if (Build.VERSION.SDK_INT >= 33) {
+                    registerReceiver(receiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), Context.RECEIVER_EXPORTED);
+                } else {
+                    registerReceiver(receiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+                }
             } catch (Exception e) {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
             }

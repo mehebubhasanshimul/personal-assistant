@@ -35,14 +35,21 @@ _PREFETCH_STARTED = False
 PREFETCH_PAIRS = ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "XAU/USD", "BTC/USD"]
 
 def detect_pair(text):
-    t = str(text or "").upper()
-    m = re.search(r"\b([A-Z]{3})/([A-Z]{3})\b", t)
-    if m and f"{m.group(1)}/{m.group(2)}" in PAIR_SYMBOLS:
-        return f"{m.group(1)}/{m.group(2)}"
-    if "XAU" in t or "GOLD" in t or "সোনা" in str(text): return "XAU/USD"
+    raw = str(text or ""); t = raw.upper()
+    # Explicit Pair line wins; Quotex often shows EURUSD / EUR/USD OTC.
+    for cand in [t] + [ln.upper() for ln in raw.splitlines() if "PAIR" in ln.upper()]:
+        m = re.search(r"\b([A-Z]{3})\s*[/_-]?\s*([A-Z]{3})\b", cand)
+        if m and f"{m.group(1)}/{m.group(2)}" in PAIR_SYMBOLS:
+            return f"{m.group(1)}/{m.group(2)}"
+    aliases = {"EURO DOLLAR":"EUR/USD","POUND DOLLAR":"GBP/USD","DOLLAR YEN":"USD/JPY",
+               "AUSSIE DOLLAR":"AUD/USD","DOLLAR CAD":"USD/CAD","DOLLAR FRANC":"USD/CHF"}
+    for k,v in aliases.items():
+        if k in t: return v
+    if "XAU" in t or "GOLD" in t or "সোনা" in raw: return "XAU/USD"
+    if "XAG" in t or "SILVER" in t or "রূপা" in raw: return "XAG/USD"
     if "BTC" in t or "BITCOIN" in t: return "BTC/USD"
-    if "ETH" in t: return "ETH/USD"
-    if "DXY" in t: return "DXY"
+    if "ETH" in t or "ETHEREUM" in t: return "ETH/USD"
+    if "DXY" in t or "USD INDEX" in t or "DOLLAR INDEX" in t: return "DXY"
     return None
 
 def fetch_candles(pair, interval="1m", rng="1d"):
@@ -579,7 +586,11 @@ def analyze_candles(candles, now_utc=None):
         score *= 0.68
     # Fast signal: WAIT only on weak/conflicting/choppy score (damped above).
     unclear = choppy and pat["pattern"] in ("doji","inside_bar","spinning_top") and abs(green-red) <= 1 and pat["direction"] == "wait"
-    signal = "wait" if unclear else ("up" if score >= 0.62 else "down" if score <= -0.62 else "wait")
+    # v3.6.5 decisive: WAIT only truly flat (near-zero score + unclear).
+    # A weak but real lean becomes UP/DOWN with lower confidence, not a
+    # repeated wait. Zero score falls back to candle colour/trend lean.
+    lean = score if abs(score) >= 0.05 else (0.2 if green >= red else -0.2)
+    signal = "wait" if unclear else ("up" if lean > 0 else "down")
     strength = abs(score)
     # Expiry: strong fast move -> shorter; slow clear trend -> longer.
     vol = a / price if price else 0
@@ -669,11 +680,16 @@ def format_signal(a, vision_signal=None):
     score = a["score"]
     if vision_signal == "up": score += 0.8
     elif vision_signal == "down": score -= 0.8
-    # Fast signal: WAIT only on weak/conflicting/choppy score (damped above).
-    signal = "up" if score >= 0.62 else "down" if score <= -0.62 else "wait"
+    # v3.6.5: live engine already decided wait only when truly flat.
+    # Vision up/down can tip a flat score; vision wait never overrides lean.
+    if a.get("signal") == "wait" and vision_signal not in ("up","down"):
+        signal = "wait"
+    else:
+        lean = score if abs(score) >= 0.05 else (0.2 if a.get("green",0) >= a.get("red",0) else -0.2)
+        signal = "up" if lean > 0 else "down"
     minutes = a["minutes"] if signal != "wait" else 2
     if signal == "wait":
-        first = "স্ক্রিন দেখে বলছি, এখন ধরো না, অপেক্ষা করো।"
+        first = "স্ক্রিন দেখে বলছি, চার্ট একদম পাশে চলছে, এই ক্যান্ডেলে ধরো না।"
     else:
         first = "স্ক্রিন দেখে বলছি, " + ("আপ ধরো, " if signal == "up" else "ডাউন ধরো, ") + bn(minutes) + " মিনিট।"
     pat = a.get("pattern") or {}
@@ -681,6 +697,7 @@ def format_signal(a, vision_signal=None):
         pat.get("entry_quality"), "সাধারণ entry")
     lines = [
         first,
+        f"স্ক্রিনে দেখছি: {a['pair']} লাইভ চার্ট, trend {a['trend']}, momentum {a['momentum']}।",
         f"হিসাব: {a['pair']} লাইভ ১ মিনিটের শেষ ১৫ ক্যান্ডেলে সবুজ {bn(a['green'])}, লাল {bn(a['red'])}।",
         f"Trend: {a['trend']}। Momentum: {a['momentum']}। RSI: {bn(a['rsi'])}।",
         f"কৌশল: {pat.get('reason_bn', 'পরিষ্কার কৌশল দেখা যায়নি')}। {entry_bn}।",

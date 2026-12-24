@@ -14,8 +14,8 @@ android {
         applicationId 'com.mehebub.personalassistant'
         minSdk 26
         targetSdk 34
-        versionCode 36
-        versionName '3.6.4'
+        versionCode 37
+        versionName '3.6.5'
     }
     signingConfigs {
         debug {

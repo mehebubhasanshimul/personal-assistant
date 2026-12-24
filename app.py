@@ -80,7 +80,7 @@ YES = {"haa", "ha", "yes", "kor", "koro", "ok", "okay", "হ্যাঁ", "হ�
 NO = {"na", "no", "cancel", "না", "বাতিল"}
 
 # ---------------- Gemini ----------------
-SYSTEM = ("তুমি 'Personal Assistant' v3.6.4। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
+SYSTEM = ("তুমি 'Personal Assistant' v3.6.5। তুমি ব্যবহারকারীর বন্ধুর মতো সহকারী। "
           "সব উত্তর পরিষ্কার, সহজ ও প্রমিত বাংলায় দাও। বাংলা হরফ ব্যবহার করো। "
           "ছোট ছোট বাক্যে বলো। কঠিন শব্দ, ভারী আঞ্চলিক ভাষা ও Banglish মেশানো কথা বলবে না। "
           "ব্যবহারকারী ইংরেজিতে লিখলেও সহজ বাংলায় উত্তর দাও, তবে কোড, নাম ও কারিগরি শব্দ ঠিক রাখো। "
@@ -105,7 +105,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.6.4। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.6.4"
+APP_VERSION = "3.6.5"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -464,9 +464,11 @@ def ping():
 
 @app.route("/api/version")
 def api_version():
-    return jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
+    resp = jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.6.4: স্ক্রিন দেখে সিগনাল ঠিক করা হয়েছে — শুধু সত্যিই অস্পষ্ট হলে অপেক্ষা, নাহলে স্ক্রিনের pair/timeframe ও লাইভ ক্যান্ডেল মিলিয়ে আপ/ডাউন মিনিটসহ পরিষ্কার বাংলায় বলবে।")
+        notes="v3.6.5: বারবার অপেক্ষা বন্ধ — লাইভ স্ক্রিনে যা চলছে বলে আপ/ডাউন দেবে, শুধু একদম flat হলে অপেক্ষা। Update popup থেকে download শেষে Install আসবে, uninstall লাগবে না।")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 @app.route("/api/status")
 def status():
@@ -475,7 +477,7 @@ def status():
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
         registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, realtime_data=True, advanced_memory=True, file_editor=True, voice_gender=True, social_drafts=True, universal_screen_guide=True,
-        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, chat_realtime_intent=True, internet_browse=True, chat_voice_capability=True, screen_signal_v364=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
+        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, chat_realtime_intent=True, internet_browse=True, chat_voice_capability=True, screen_signal_v364=True, screen_signal_v365=True, decisive_signal=True, no_repeat_wait=True, inapp_update_install=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -1244,7 +1246,7 @@ UNIVERSAL_SCREEN_RULES = (
     "৪) পুরো ঠিক করা code বা দরকারি সম্পূর্ণ অংশ একটি code-block-এ, ৫) কীভাবে test করবে, ৬) backup/rollback সতর্কতা। "
     "Code-এর যে অংশ দেখা যাচ্ছে না তা বানাবে না; দরকার হলে কোন অংশের screenshot/file লাগবে পরিষ্কার বলবে। Secret code-এ লিখতে বলবে না, .env ব্যবহার বলবে। "
     "App বা other স্ক্রিন হলে: কী দেখা যাচ্ছে, সমস্যা কী, ঠিক কোন বোতাম/সেটিংসে যেতে হবে তা দৃশ্যমান নামসহ নম্বর ধাপে বলো, প্রত্যাশিত ফল ও যাচাই বলো, না হলে পরের নিরাপদ check বলো। "
-    "Trading স্ক্রিন হলে SOLUTION-এর প্রথম লাইনে শুধু আপ/ডাউন/অপেক্ষা সাজেশন, তারপর candle হিসাব, trend, support/resistance, SMC/pattern, কারণ ও ঝুঁকি। নিশ্চিত বা guarantee বলবে না। "
+    "Trading স্ক্রিন হলে SOLUTION-এর প্রথম লাইনে শুধু আপ/ডাউন/অপেক্ষা সাজেশন, দ্বিতীয় লাইনে 'স্ক্রিনে দেখছি:' দিয়ে pair, timeframe ও chart-এ যা চলছে, তারপর candle হিসাব, trend, support/resistance, SMC/pattern, কারণ ও ঝুঁকি। Pair-এর নাম যেমন EURUSD/EUR/USD OTC দেখা গেলেই শেষে Pair: EUR/USD লিখবে। Trend উপরে/নিচে থাকলে অপেক্ষা নয়, সেই দিকেই আপ/ডাউন দেবে; শুধু একদম flat ও দিকহীন হলে অপেক্ষা। নিশ্চিত বা guarantee বলবে না। "
     "Hacking, cheat, covert monitoring, অন্যের account/network, password/OTP বের করা বা নিরাপত্তা bypass-এর সমাধান দেবে না; নিরাপদ বৈধ বিকল্প দেবে। "
     "যা দেখা যাচ্ছে না তা নিশ্চিত বলে বলবে না। Generic কথা নয়, এই স্ক্রিনের নির্দিষ্ট সমাধান দাও। ")
 
@@ -1333,7 +1335,7 @@ def _bn_num(text):
 def candle_meta(text, first):
     """Structured candle summary parsed from model output (text panel only)."""
     t = str(text or "")
-    meta = {"signal": "wait" if "এখন ধরো না" in first else ("up" if "আপ ধরো" in first else "down"),
+    meta = {"signal": "wait" if "ধরো না" in first else ("up" if "আপ ধরো" in first else "down"),
             "minutes": None, "timeframe_minutes": None, "green": None, "red": None,
             "next_check_seconds": 12}
     m = re.search(r"([১২৩৫1235])\s*মিনিট", first)
@@ -1372,8 +1374,13 @@ def normalize_qutex(out):
         down_at = min([i for i in [text.find("ডাউন"), low.find("down")] if i >= 0], default=9999)
         if up_at < down_at: down = False
         else: up = False
+    # v3.6.5: vision said wait but its own trend line has a direction ->
+    # decisive signal instead of repeating wait.
+    if wait and not (up or down):
+        if re.search(r"Trend:\s*উপরে|trend উপরে|slope উপরে", text, re.I): up, wait = True, False
+        elif re.search(r"Trend:\s*নিচে|trend নিচে|slope নিচে", text, re.I): down, wait = True, False
     if wait or not (up or down):
-        first = "স্ক্রিন দেখে বলছি, এখন ধরো না, অপেক্ষা করো।"
+        first = "স্ক্রিন দেখে বলছি, চার্ট একদম পাশে চলছে, এই ক্যান্ডেলে ধরো না।"
     else:
         mins = "২"
         m = re.search(r"([১২৩৫1235])\s*মিনিট", text)
@@ -1381,7 +1388,7 @@ def normalize_qutex(out):
             mins = {"1":"১","2":"২","3":"৩","5":"৫"}.get(m.group(1), m.group(1))
         first = "স্ক্রিন দেখে বলছি, " + ("আপ ধরো, " if up else "ডাউন ধরো, ") + mins + " মিনিট।"
     keep = []
-    prefixes = ("SMC", "হিসাব", "Trend", "trend", "Momentum", "Support", "support", "Reversal", "Timeframe", "timeframe", "কৌশল", "কারণ")
+    prefixes = ("স্ক্রিনে দেখছি", "SMC", "হিসাব", "Trend", "trend", "Momentum", "Support", "support", "Reversal", "Timeframe", "timeframe", "কৌশল", "কারণ", "Pair")
     for line in text.splitlines():
         line = line.strip(" -*#")
         if any(line.startswith(p) for p in prefixes) and line not in keep:
@@ -1389,7 +1396,7 @@ def normalize_qutex(out):
     if not any(k.startswith("হিসাব") for k in keep):
         keep.insert(0, "হিসাব: লাইভ ক্যান্ডেল ডাটা থেকে হিসাব হচ্ছে।")
     if not any(k.startswith("কারণ") for k in keep):
-        keep.append("কারণ: স্ক্রিনে দিক অস্পষ্ট, তাই অপেক্ষা।" if "এখন ধরো না" in first else "কারণ: স্ক্রিনের trend এই দিকেই বেশি।")
+        keep.append("কারণ: স্ক্রিনে দিক একদম flat, পরের ক্যান্ডেলে আবার দেখবো।" if "ধরো না" in first else "কারণ: স্ক্রিনের trend এই দিকেই বেশি।")
     return first + "\n" + "\n".join(keep[:7]) + "\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
 
 
@@ -1422,7 +1429,7 @@ def signal_fast():
     got = fast_signal(pair)
     if not got:
         return jsonify(ok=False, reply="লাইভ ক্যান্ডেল ডাটা এখন পাওয়া যাচ্ছে না, একটু পরে আবার দেখো।",
-                       voice_reply="এখন ধরো না, অপেক্ষা করো।",
+                       voice_reply="লাইভ ক্যান্ডেল ডাটা আসেনি, একটু পরে আবার দেখছি।",
                        candle={"signal": "wait", "pair": pair, "next_check_seconds": 12})
     reply, voice, meta = got
     return jsonify(ok=True, reply=reply, voice_reply=voice, candle=meta,
@@ -1434,12 +1441,17 @@ def enrich_qutex(reply, voice, meta, raw_text):
     try:
         from candle_engine import detect_pair, analyze_pair, format_signal
         pair = detect_pair(raw_text) or detect_pair(reply)
+        pair_guessed = False
+        if not pair and _LAST_PAIR.get("pair") and time.time() - _LAST_PAIR.get("at", 0) < 600:
+            pair = _LAST_PAIR["pair"]; pair_guessed = True
         if not pair: return reply, voice, meta
         _LAST_PAIR.update(pair=pair, at=time.time())
         a = analyze_pair(pair)
         if not a: return reply, voice, meta
         vision_signal = meta.get("signal") if meta else None
         r2, v2, m2 = format_signal(a, vision_signal)
+        if pair_guessed:
+            r2 = r2.replace("ঝুঁকি আছে", f"Pair-এর নাম স্ক্রিনে পড়া যায়নি, আগের {pair} ধরে হিসাব। অন্য pair হলে chart-এ pair-এর নাম দেখিয়ে আবার চাপো।\nঝুঁকি আছে")
         # keep vision line-chart note small if present
         if "লাইন চার্ট" in str(raw_text) or "Line Chart" in str(raw_text):
             r2 = r2.replace("ঝুঁকি আছে", "ক্যান্ডেল চার্ট চালু করলে হিসাব আরও ভালো হবে।\nঝুঁকি আছে")
@@ -1570,8 +1582,8 @@ def screen_analyze():
     except Exception: frame_age_ms = 0
     captured_at_ms = data.get("captured_at_ms")
     if live and frame_age_ms > 15000:
-        reply = "এখন ধরো না, অপেক্ষা করো।\nহিসাব: লাইভ স্ক্রিন পাওয়া যায়নি, আগের ছবি ব্যবহার করা হয়নি। নতুন ক্যান্ডেল এলে আবার দেখবো।\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
-        return jsonify(ok=True, reply=reply, voice_reply="এখন ধরো না, অপেক্ষা করো।",
+        reply = "লাইভ স্ক্রিন ফ্রেম আসেনি, আগের ছবি ব্যবহার করিনি।\nহিসাব: নতুন ফ্রেম এলেই আবার দেখে আপ/ডাউন বলবো।\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
+        return jsonify(ok=True, reply=reply, voice_reply="লাইভ ফ্রেম আসেনি, নতুন ফ্রেম এলেই আবার দেখছি।",
                        mode=mode, stale=True, frame_age_ms=frame_age_ms,
                        candle={"signal": "wait", "next_check_seconds": 5, "screen_type": "trading"}, screen={"screen_type": "trading", "has_code": False})
     if mode not in ("guide", "voice", "qutex", "auto"):
@@ -1588,7 +1600,7 @@ def screen_analyze():
         hint = None
     try: hint_age_ms = int(data.get("pair_hint_age_ms") if data.get("pair_hint_age_ms") is not None else -1)
     except Exception: hint_age_ms = -1
-    if hint and (mode == "qutex" or (mode == "auto" and 0 <= hint_age_ms < 90000)):
+    if hint and (mode == "qutex" or (mode == "auto" and 0 <= hint_age_ms < 600000)):
         t0 = time.time()
         got = fast_signal(hint)
         if got:

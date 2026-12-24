@@ -70,6 +70,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     private var lastHash = ""
     private var lastPair = ""
     private var lastPairAtMs = 0L
+    private var lastSpokenVoice = ""
+    private var lastSpokenAtMs = 0L
     private var autoStatus: TextView? = null
     private val autoRunnable = object : Runnable {
         override fun run() {
@@ -147,6 +149,11 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
         }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (lastPair.isBlank()) {
+            val prefs = getSharedPreferences("pa", Context.MODE_PRIVATE)
+            lastPair = prefs.getString("pa_last_pair", "") ?: ""
+            lastPairAtMs = prefs.getLong("pa_last_pair_at", 0L)
+        }
         if (intent?.action == ACTION_STOP) { stopAll(); return START_NOT_STICKY }
         if (intent?.action == ACTION_AUTO) {
             autoEnabled = intent.getBooleanExtra("enabled", true)
@@ -511,7 +518,9 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                     reply = json.optString("reply")
                     nextCheckSec = json.optJSONObject("candle")?.optInt("next_check_seconds", 0) ?: 0
                     val detectedPair = json.optJSONObject("candle")?.optString("pair") ?: ""
-                    if (detectedPair.isNotBlank()) { lastPair = detectedPair; lastPairAtMs = System.currentTimeMillis() }
+                    if (detectedPair.isNotBlank()) { lastPair = detectedPair; lastPairAtMs = System.currentTimeMillis()
+                        getSharedPreferences("pa", Context.MODE_PRIVATE).edit()
+                            .putString("pa_last_pair", lastPair).putLong("pa_last_pair_at", lastPairAtMs).apply() }
                     voiceReply = json.optString("voice_reply")
                     val screenMeta = json.optJSONObject("screen")
                     lastCode = screenMeta?.optString("code") ?: ""
@@ -536,7 +545,13 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
             }
             lastReply = finalText
             showPanel(finalText, lastCode, lastScreenType)
-            speak(if (!voiceReply.isNullOrBlank()) voiceReply!! else finalText)
+            val toSpeak = if (!voiceReply.isNullOrBlank()) voiceReply!! else finalText
+            // v3.6.5: auto mode never repeats the same wait/flat line aloud.
+            val nowMs = System.currentTimeMillis()
+            val repeatWait = auto && toSpeak == lastSpokenVoice &&
+                (toSpeak.contains("ধরো না") || toSpeak.contains("ফ্রেম আসেনি") || toSpeak.contains("অপেক্ষা")) &&
+                nowMs - lastSpokenAtMs < 180000
+            if (!repeatWait) { speak(toSpeak); lastSpokenVoice = toSpeak; lastSpokenAtMs = nowMs }
             if (auto) {
                 // Align to just after next candle close when backend knows
                 // timeframe; saver waits at least ~45s (next boundary after).

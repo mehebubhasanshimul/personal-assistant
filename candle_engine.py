@@ -22,7 +22,7 @@ import requests
 PAIR_SYMBOLS = {
     "EUR/USD": "EURUSD=X", "GBP/USD": "GBPUSD=X", "USD/JPY": "USDJPY=X",
     "AUD/USD": "AUDUSD=X", "USD/CAD": "USDCAD=X", "USD/CHF": "USDCHF=X",
-    "NZD/USD": "NZDUSD=X", "EUR/GBP": "EURGBP=X", "EUR/JPY": "EURJPY=X",
+    "NZD/USD": "NZDUSD=X", "USD/EGP": "USDEGP=X", "USD/PKR": "USDPKR=X", "USD/INR": "USDINR=X", "EUR/GBP": "EURGBP=X", "EUR/JPY": "EURJPY=X",
     "GBP/JPY": "GBPJPY=X", "USD/BDT": "USDBDT=X",
     "GOLD": "GC=F", "XAU/USD": "GC=F", "SILVER": "SI=F", "XAG/USD": "SI=F",
     "BTC/USD": "BTC-USD", "ETH/USD": "ETH-USD", "BTC": "BTC-USD", "ETH": "ETH-USD",

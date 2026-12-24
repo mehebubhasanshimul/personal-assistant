@@ -475,11 +475,38 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                 override fun onFail(message: String) {
                     root?.visibility = View.VISIBLE
                     analyzing = false
-                    if (auto) scheduleAuto(12000)
-                    else showPanel("Screenshot নেওয়া গেল না ভাই: $message\nআবার bubble চেপে চেষ্টা করো।")
+                    // v3.6.6 frame dead: known pair -> live engine signal
+                    // while telling user to restart share; else restart guide.
+                    if (lastPair.isNotBlank() && (mode == "qutex" || mode == "auto")) {
+                        analyzing = true
+                        showPanel("📈 লাইভ ফ্রেম আটকেছে, $lastPair-এর লাইভ ক্যান্ডেল হিসাব দিচ্ছি…\nস্ক্রিন শেয়ার একবার বন্ধ করে আবার চালু করলে ফ্রেম ঠিক হবে।")
+                        fetchFastSignal(auto)
+                    } else if (auto) {
+                        showPanel("⚠️ লাইভ স্ক্রিন ফ্রেম আসছে না। অ্যাপে গিয়ে স্ক্রিন শেয়ার বন্ধ করে আবার চালু করে Allow দাও, তারপর bubble চাপো।")
+                        speak("লাইভ ফ্রেম আসছে না ভাই। স্ক্রিন শেয়ার বন্ধ করে আবার চালু করো।")
+                        scheduleAuto(30000)
+                    } else {
+                        showPanel("⚠️ লাইভ স্ক্রিন ফ্রেম আসছে না ভাই।\n১) অ্যাপ খোলো  ২) স্ক্রিন শেয়ার বন্ধ করো  ৩) আবার চালু করে Allow দাও  ৪) এই অ্যাপে এসে bubble চাপো।")
+                        speak("লাইভ ফ্রেম আসছে না। অ্যাপে স্ক্রিন শেয়ার আবার চালু করো ভাই।")
+                    }
                 }
             })
         }, 380)
+    }
+
+    private fun fetchFastSignal(auto: Boolean) {
+        thread {
+            try {
+                val conn = URL(BACKEND + "/api/signal/fast?pair=" + java.net.URLEncoder.encode(lastPair, "UTF-8")).openConnection() as HttpURLConnection
+                conn.connectTimeout = 10000; conn.readTimeout = 20000
+                val text = conn.inputStream.bufferedReader().readText()
+                val json = JSONObject(text)
+                val reply = json.optString("reply"); val voice = json.optString("voice_reply")
+                analyzing = false
+                if (reply.isNotBlank()) { lastReply = reply; showPanel(reply, "", "trading"); speak(if (voice.isNotBlank()) voice else reply) }
+            } catch (e: Exception) { analyzing = false }
+            if (auto) scheduleAuto(15000)
+        }
     }
 
     private fun sendToBackend(b64: String, mode: String, auto: Boolean = false, capturedAtMs: Long = 0L, frameAgeMs: Long = 0L) {

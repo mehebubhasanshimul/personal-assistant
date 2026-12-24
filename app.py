@@ -105,7 +105,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.6.5। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.6.5"
+APP_VERSION = "3.6.6"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -466,7 +466,7 @@ def ping():
 def api_version():
     resp = jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.6.5: বারবার অপেক্ষা বন্ধ — লাইভ স্ক্রিনে যা চলছে বলে আপ/ডাউন দেবে, শুধু একদম flat হলে অপেক্ষা। Update popup থেকে download শেষে Install আসবে, uninstall লাগবে না।")
+        notes="v3.6.6: লাইভ স্ক্রিন ফ্রেম ফিক্স — continuous frame buffer, ফ্রেম আটকালে known pair-এ লাইভ হিসাব + শেয়ার restart গাইড। Professional polish, uninstall ছাড়া update।")
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -477,7 +477,7 @@ def status():
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
         registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, realtime_data=True, advanced_memory=True, file_editor=True, voice_gender=True, social_drafts=True, universal_screen_guide=True,
-        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, chat_realtime_intent=True, internet_browse=True, chat_voice_capability=True, screen_signal_v364=True, screen_signal_v365=True, decisive_signal=True, no_repeat_wait=True, inapp_update_install=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
+        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, chat_realtime_intent=True, internet_browse=True, chat_voice_capability=True, screen_signal_v364=True, screen_signal_v365=True, live_frame_buffer=True, frame_dead_fallback=True, decisive_signal=True, no_repeat_wait=True, inapp_update_install=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -1582,10 +1582,25 @@ def screen_analyze():
     except Exception: frame_age_ms = 0
     captured_at_ms = data.get("captured_at_ms")
     if live and frame_age_ms > 15000:
-        reply = "লাইভ স্ক্রিন ফ্রেম আসেনি, আগের ছবি ব্যবহার করিনি।\nহিসাব: নতুন ফ্রেম এলেই আবার দেখে আপ/ডাউন বলবো।\nঝুঁকি আছে, নিশ্চিত নয়। ছোট পরিমাণে করো।"
-        return jsonify(ok=True, reply=reply, voice_reply="লাইভ ফ্রেম আসেনি, নতুন ফ্রেম এলেই আবার দেখছি।",
+        # v3.6.6: frame stale/dead but pair known -> live engine signal
+        # instead of repeated wait; tell user to restart share for frames.
+        try:
+            from candle_engine import detect_pair as _dp2
+            _hint = _dp2(str(data.get("pair_hint") or ""))
+        except Exception:
+            _hint = None
+        if _hint and mode in ("qutex", "auto"):
+            got = fast_signal(_hint)
+            if got:
+                reply, voice, meta = got
+                reply = "📈 লাইভ ফ্রেম আটকেছে, " + _hint + "-এর লাইভ ক্যান্ডেল হিসাব দিচ্ছি। স্ক্রিন শেয়ার একবার বন্ধ করে আবার চালু করলে ফ্রেম ঠিক হবে।\n" + reply
+                return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=True,
+                               frame_age_ms=frame_age_ms, candle=meta,
+                               screen=dict(meta, screen_type="trading", has_code=False), frame_dead_fallback=True)
+        reply = "লাইভ স্ক্রিন ফ্রেম আসছে না ভাই। অ্যাপে গিয়ে স্ক্রিন শেয়ার বন্ধ করে আবার চালু করে Allow দাও, তারপর bubble চাপলেই স্ক্রিন দেখে সমাধান বলবো।"
+        return jsonify(ok=True, reply=reply, voice_reply="লাইভ ফ্রেম আসছে না। স্ক্রিন শেয়ার বন্ধ করে আবার চালু করো ভাই।",
                        mode=mode, stale=True, frame_age_ms=frame_age_ms,
-                       candle={"signal": "wait", "next_check_seconds": 5, "screen_type": "trading"}, screen={"screen_type": "trading", "has_code": False})
+                       candle={"signal": "wait", "next_check_seconds": 15, "screen_type": "other"}, screen={"screen_type": "other", "has_code": False, "next_check_seconds": 30})
     if mode not in ("guide", "voice", "qutex", "auto"):
         mode = "guide"
     # v3.5.2 fast path: pair already known from a recent chart -> live

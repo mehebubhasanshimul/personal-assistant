@@ -18,6 +18,7 @@ import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -65,6 +66,17 @@ public class ScreenCaptureService extends Service {
     private ImageReader imageReader;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean capturePending = false;
+    // v3.6.6 continuous frame buffer: ImageReader is drained constantly by
+    // a listener thread, so the 2-slot queue can never fill with stale
+    // frames and stall the producer (root cause of "live frame aseni").
+    private HandlerThread readerThread;
+    private Handler readerHandler;
+    private volatile String latestB64 = null;
+    private volatile long latestFrameAtMs = 0;   // device time frame produced
+    private volatile long lastFrameReceivedMs = 0;
+    private volatile long lastEncodeMs = 0;
+    private int capWidth = 0, capHeight = 0, capDensity = 0;
+    private DisplayManager.DisplayListener displayListener;
 
     public static boolean isRunning() { return instance != null; }
 
@@ -84,6 +96,7 @@ public class ScreenCaptureService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        if (projection != null) return START_NOT_STICKY; // token is single-use
         instance = this;
         startForegroundWithNotification();
         try {
@@ -130,72 +143,107 @@ public class ScreenCaptureService extends Service {
         }
     }
 
-    private void setupVirtualDisplay() {
+    private int[] captureSize() {
         WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         DisplayMetrics metrics = new DisplayMetrics();
         wm.getDefaultDisplay().getRealMetrics(metrics);
-        int width = metrics.widthPixels;
-        int height = metrics.heightPixels;
-        int density = metrics.densityDpi;
-        imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2);
+        int w = metrics.widthPixels, h = metrics.heightPixels;
+        // Cap long edge at 1440: faster encode/upload, text still readable.
+        int longest = Math.max(w, h);
+        if (longest > 1440) { float sc = 1440f / longest; w = Math.round(w * sc); h = Math.round(h * sc); }
+        w = Math.max(320, w - (w % 2)); h = Math.max(320, h - (h % 2));
+        return new int[]{w, h, metrics.densityDpi};
+    }
+
+    private ImageReader newReader(int w, int h) {
+        ImageReader r = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 3);
+        r.setOnImageAvailableListener(reader -> {
+            Image image = null;
+            try { image = reader.acquireLatestImage(); } catch (Exception ignored) {}
+            if (image == null) return;
+            try {
+                long now = System.currentTimeMillis();
+                lastFrameReceivedMs = now;
+                long age = frameAgeMs(image);
+                // Encode at most ~3x/sec unless a capture is waiting.
+                if (capturePending || now - lastEncodeMs >= 350) {
+                    lastEncodeMs = now;
+                    latestB64 = imageToBase64Jpeg(image);
+                    latestFrameAtMs = now - age;
+                    if (capturePending) handler.post(this::deliverBuffered);
+                }
+            } catch (Exception ignored) {
+            } finally { image.close(); }
+        }, readerHandler);
+        return r;
+    }
+
+    private void setupVirtualDisplay() {
+        readerThread = new HandlerThread("pa-frame-reader");
+        readerThread.start();
+        readerHandler = new Handler(readerThread.getLooper());
+        int[] sz = captureSize();
+        capWidth = sz[0]; capHeight = sz[1]; capDensity = sz[2];
+        imageReader = newReader(capWidth, capHeight);
         virtualDisplay = projection.createVirtualDisplay("PersonalAssistantScreen",
-                width, height, density,
+                capWidth, capHeight, capDensity,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 imageReader.getSurface(), null, handler);
+        // Rotation/resize: resize VD + swap surface (projection token
+        // cannot create a second VirtualDisplay on Android 14+).
+        DisplayManager dm = (DisplayManager) getSystemService(DISPLAY_SERVICE);
+        displayListener = new DisplayManager.DisplayListener() {
+            @Override public void onDisplayAdded(int id) {}
+            @Override public void onDisplayRemoved(int id) {}
+            @Override public void onDisplayChanged(int id) {
+                try {
+                    int[] n = captureSize();
+                    if (Math.abs(n[0] - capWidth) > 8 || Math.abs(n[1] - capHeight) > 8) {
+                        capWidth = n[0]; capHeight = n[1]; capDensity = n[2];
+                        ImageReader nr = newReader(capWidth, capHeight);
+                        virtualDisplay.resize(capWidth, capHeight, capDensity);
+                        virtualDisplay.setSurface(nr.getSurface());
+                        ImageReader old = imageReader; imageReader = nr;
+                        if (old != null) old.close();
+                        latestB64 = null;
+                    }
+                } catch (Exception ignored) {}
+            }
+        };
+        dm.registerDisplayListener(displayListener, handler);
+    }
+
+    private void deliverBuffered() {
+        if (!capturePending || latestB64 == null) return;
+        capturePending = false;
+        long age = Math.max(0, System.currentTimeMillis() - latestFrameAtMs);
+        deliver(latestB64, latestFrameAtMs, age);
     }
 
     private void requestCapture() {
-        if (imageReader == null) {
-            if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail("Screen reader ready nai"); }
-            else if (listener != null) listener.onError("Screen reader ready nai");
+        if (imageReader == null || projection == null) {
+            fail("FRAME_DEAD: screen share bondho, abar chalu korte hobe");
             return;
         }
+        long now = System.currentTimeMillis();
+        // Fresh buffered frame (<1.5s): deliver instantly.
+        if (latestB64 != null && now - latestFrameAtMs < 1500) {
+            deliver(latestB64, latestFrameAtMs, now - latestFrameAtMs);
+            return;
+        }
+        // Wait up to 3s for the listener to deliver a new frame.
         capturePending = true;
-        // v3.3.0 LIVE frame only: drain every buffered/previous frame first,
-        // then wait for a frame produced after this request. The newest
-        // drained frame is kept only as a fallback with its real age, so the
-        // backend can refuse it as stale instead of signalling on old screen.
-        String fallbackB64 = null;
-        long fallbackAgeMs = Long.MAX_VALUE;
-        try {
-            Image old;
-            while ((old = imageReader.acquireLatestImage()) != null) {
-                try {
-                    fallbackAgeMs = frameAgeMs(old);
-                    fallbackB64 = imageToBase64Jpeg(old);
-                } catch (Exception ignored) {}
-                old.close();
+        handler.postDelayed(() -> {
+            if (!capturePending) return;
+            capturePending = false;
+            long t = System.currentTimeMillis();
+            if (latestB64 != null && t - latestFrameAtMs < 20000) {
+                // Static screen: newest frame with true age; backend decides.
+                deliver(latestB64, latestFrameAtMs, t - latestFrameAtMs);
+            } else {
+                fail("FRAME_DEAD: live frame asche na, screen share abar chalu koro");
             }
-        } catch (Exception ignored) {}
-        final String fbB64 = fallbackB64;
-        final long fbAge = fallbackAgeMs;
-        final long requestAtMs = System.currentTimeMillis();
-        handler.postDelayed(new Runnable() {
-            int tries = 0;
-            @Override public void run() {
-                if (!capturePending) return;
-                Image image = null;
-                try { image = imageReader.acquireNextImage(); } catch (Exception ignored) {}
-                if (image != null) {
-                    capturePending = false;
-                    try {
-                        long age = frameAgeMs(image);
-                        String b64 = imageToBase64Jpeg(image);
-                        deliver(b64, System.currentTimeMillis(), age);
-                    } catch (Exception e) {
-                        fail(String.valueOf(e.getMessage()));
-                    } finally { image.close(); }
-                } else if (++tries < 30) {
-                    handler.postDelayed(this, 100);
-                } else {
-                    capturePending = false;
-                    // No new frame in 3s: screen is static. Use drained frame
-                    // ONLY with its true age; backend stale-guard decides.
-                    if (fbB64 != null) deliver(fbB64, requestAtMs, fbAge);
-                    else fail("লাইভ স্ক্রিন ফ্রেম আসেনি, আবার চেষ্টা করো");
-                }
-            }
-        }, 60);
+        }, 3000);
     }
 
     private long frameAgeMs(Image image) {
@@ -244,7 +292,12 @@ public class ScreenCaptureService extends Service {
         capturePending = false;
         if (oneShot != null) { CaptureCallback cb = oneShot; oneShot = null; cb.onFail("Screen share bondho hoye geche"); }
         // Bubble stays (visible) so user can restart share; auto loop waits.
+        try {
+            DisplayManager dm = (DisplayManager) getSystemService(DISPLAY_SERVICE);
+            if (displayListener != null) dm.unregisterDisplayListener(displayListener);
+        } catch (Exception ignored) {}
         try { if (virtualDisplay != null) virtualDisplay.release(); } catch (Exception ignored) {}
+        try { if (readerThread != null) readerThread.quitSafely(); } catch (Exception ignored) {}
         try { if (imageReader != null) imageReader.close(); } catch (Exception ignored) {}
         try { if (projection != null) projection.stop(); } catch (Exception ignored) {}
         if (instance == this) instance = null;

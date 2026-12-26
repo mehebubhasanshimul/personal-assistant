@@ -105,7 +105,7 @@ SYSTEM = ("তুমি 'Personal Assistant' v3.6.5। তুমি ব্যব
           "নিজের device ও network নিরাপদ রাখতে খুশি মনে সাহায্য করো।")
 
 GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"]
-APP_VERSION = "3.6.6"
+APP_VERSION = "3.6.7"
 
 FAST_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.8-flash"]
 def gemini_models(fast=False):
@@ -466,7 +466,7 @@ def ping():
 def api_version():
     resp = jsonify(ok=True, app="personal-assistant", version=APP_VERSION,
         apk_url="https://github.com/mehebubhasanshimul/personal-assistant/releases/download/v2.0.0/app-debug.apk",
-        notes="v3.6.6: লাইভ স্ক্রিন ফ্রেম ফিক্স — continuous frame buffer, ফ্রেম আটকালে known pair-এ লাইভ হিসাব + শেয়ার restart গাইড। Professional polish, uninstall ছাড়া update।")
+        notes="v3.6.7: স্ক্রিন accuracy ফিক্স — vision-first, পুরনো pair ধরে ভুল signal নয়, একই মেসেজ/ভয়েস রিপিট বন্ধ, evidence ছাড়া অনুমান নয়।")
     resp.headers["Cache-Control"] = "no-store"
     return resp
 
@@ -477,7 +477,7 @@ def status():
         open_source_ai=bool(CFG.get("ai_base_url") and CFG.get("ai_model")),
         vision=bool((CFG.get("ai_base_url") and (CFG.get("ai_vision_model") or CFG.get("ai_model"))) or CFG.get("gemini_api_key")),
         registration=False, screen=True, testfix=True, video_studio=True, remote=True, background=True, overlay=True, qutex_analyze=True, dev_studio=True, smc=True, premium_ui=True, fast_signal=True, update_popup_scroll=True, realtime_data=True, advanced_memory=True, file_editor=True, voice_gender=True, social_drafts=True, universal_screen_guide=True,
-        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, chat_realtime_intent=True, internet_browse=True, chat_voice_capability=True, screen_signal_v364=True, screen_signal_v365=True, live_frame_buffer=True, frame_dead_fallback=True, decisive_signal=True, no_repeat_wait=True, inapp_update_install=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
+        bubble_code_copy=True, realtime_fix=True, native_voice_gender=True, no_api_key_realtime=True, chat_realtime_intent=True, internet_browse=True, chat_voice_capability=True, screen_signal_v364=True, screen_signal_v365=True, screen_accuracy_v367=True, no_repeat_message=True, vision_first=True, live_frame_buffer=True, frame_dead_fallback=True, decisive_signal=True, no_repeat_wait=True, inapp_update_install=True, screen_types=["trading","code","error","app","other"], version=APP_VERSION,
         gemini=bool(CFG.get("gemini_api_key")),
         facebook=bool(CFG.get("facebook_page_id") and CFG.get("facebook_page_access_token")),
         instagram=bool(CFG.get("instagram_user_id") and CFG.get("facebook_page_access_token")),
@@ -1240,7 +1240,8 @@ UNIVERSAL_SCREEN_RULES = (
     "সমস্যার সবচেয়ে সম্ভাব্য মূল কারণ কী, অন্য সম্ভাবনা কী, সবচেয়ে নিরাপদ ও ছোট সমাধান কোনটা, আর কাজ শেষে কীভাবে যাচাই হবে। "
     "আগে স্ক্রিনের ধরন নিজে চেনো: trading, code, error, app বা other। Password, OTP, PIN, banking login, payment secret, private key বা recovery code দেখলে শুধু SKIP_SENSITIVE লিখবে। "
     "উত্তরের ঠিক প্রথম লাইনে লিখবে SCREEN_TYPE: trading/code/error/app/other-এর একটি। "
-    "দ্বিতীয় লাইনে লিখবে VOICE: তারপর পরিষ্কার সহজ বাংলায় সর্বোচ্চ ৪৫ শব্দে মূল সমস্যা ও এখনকার কাজ। VOICE লাইনে code, secret, balance বা লম্বা তালিকা রাখবে না। "
+    "দ্বিতীয় লাইনে লিখবে EVIDENCE: স্ক্রিনে সরাসরি দেখা ৩-৬টি নির্দিষ্ট শব্দ/সংখ্যা/বোতামের নাম। Evidence না থাকলে অনুমান করবে না, পরিষ্কার নয় বলবে। "
+    "তৃতীয় লাইনে লিখবে VOICE: তারপর পরিষ্কার সহজ বাংলায় সর্বোচ্চ ৪৫ শব্দে মূল সমস্যা ও এখনকার কাজ। VOICE লাইনে code, secret, balance বা লম্বা তালিকা রাখবে না। "
     "তারপর SOLUTION: লিখে বিস্তারিত টেক্সট সমাধান দেবে। "
     "Code বা error স্ক্রিন হলে: ১) দৃশ্যমান error/সমস্যা, ২) মূল কারণ, ৩) কোন file-এর কোন জায়গায় বদলাতে হবে, "
     "৪) পুরো ঠিক করা code বা দরকারি সম্পূর্ণ অংশ একটি code-block-এ, ৫) কীভাবে test করবে, ৬) backup/rollback সতর্কতা। "
@@ -1562,6 +1563,9 @@ def _warm_candle_cache():
         except Exception:
             pass
 
+def _norm_reply(t):
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\u0980-\u09FF ]", "", str(t or "").lower())).strip()
+
 @app.route("/api/screen/analyze", methods=["POST"])
 def screen_analyze():
     """Consent-based: screenshot only sent when user taps Analyze in app.
@@ -1615,7 +1619,7 @@ def screen_analyze():
         hint = None
     try: hint_age_ms = int(data.get("pair_hint_age_ms") if data.get("pair_hint_age_ms") is not None else -1)
     except Exception: hint_age_ms = -1
-    if hint and (mode == "qutex" or (mode == "auto" and 0 <= hint_age_ms < 600000)):
+    if False and hint:  # v3.6.7 vision-first: stale pair hint must never bypass current screen
         t0 = time.time()
         got = fast_signal(hint)
         if got:
@@ -1641,7 +1645,7 @@ def screen_analyze():
         def _run():
             try: box["out"] = _vision()
             except Exception as e: box["err"] = str(e)[:200]
-        th = threading.Thread(target=_run, daemon=True); th.start(); th.join(10)
+        th = threading.Thread(target=_run, daemon=True); th.start(); th.join(22)
         out = box.get("out")
         if box.get("err"): errors.append(box["err"])
         if not out and mode == "auto" and not hint:
@@ -1651,8 +1655,8 @@ def screen_analyze():
                            candle={}, screen={"screen_type": "other", "has_code": False,
                                               "next_check_seconds": 30}, vision_timeout=True)
         if not out:
-            pair = hint or _LAST_PAIR.get("pair") or "EUR/USD"
-            got = fast_signal(pair)
+            pair = None  # v3.6.7 no signal without seeing current screen
+            got = fast_signal(pair) if pair else None
             if got:
                 reply, voice, meta = got
                 if not hint and not _LAST_PAIR.get("pair"):
@@ -1660,13 +1664,23 @@ def screen_analyze():
                 return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False,
                                frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms,
                                candle=meta, screen=dict(meta, screen_type="trading", has_code=False), fast=True, vision_timeout=True)
+        if not out:
+            reply = "স্ক্রিনটা এই মুহূর্তে পরিষ্কার পড়া যায়নি, তাই অনুমান করে তথ্য দিচ্ছি না। স্ক্রিন স্থির রেখে আবার bubble চাপো।"
+            return jsonify(ok=True, reply=reply, voice_reply=reply, mode=mode, stale=False,
+                           frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms,
+                           candle={}, screen={"screen_type": "other", "has_code": False, "next_check_seconds": 45}, vision_timeout=True, uncertain=True)
     else:
         try: out = _vision()
         except Exception as e: errors.append(str(e)[:200])
     if out:
         reply, voice, meta = screen_reply(out, mode)
+        # v3.6.7 duplicate guard: same normalized voice+reply as client last -> silent
+        dup = bool(data.get("last_reply_norm")) and _norm_reply(voice or reply) == str(data.get("last_reply_norm"))
+        if dup:
+            meta = dict(meta); meta["next_check_seconds"] = max(int(meta.get("next_check_seconds") or 30), 45)
+            return jsonify(ok=True, reply=reply, voice_reply="", duplicate=True, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta, screen=meta)
         log_action("screen_analyze", "done", "vision mode=" + mode)
-        return jsonify(ok=True, reply=reply, voice_reply=voice, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta, screen=meta)
+        return jsonify(ok=True, reply=reply, voice_reply=voice, reply_norm=_norm_reply(voice or reply), duplicate=False, mode=mode, stale=False, frame_age_ms=frame_age_ms, captured_at_ms=captured_at_ms, candle=meta, screen=meta)
     log_action("screen_analyze", "failed", "no vision AI configured")
     return jsonify(ok=False, reply=(
         "Screen dekhte vision AI lagbe bhai. Open-source: Ollama-te `ollama pull llava` kore "

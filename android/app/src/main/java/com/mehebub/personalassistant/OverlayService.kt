@@ -72,6 +72,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
     private var lastPairAtMs = 0L
     private var lastSpokenVoice = ""
     private var lastSpokenAtMs = 0L
+    private var lastReplyNorm = ""
+    private var lastPanelNorm = ""
     private var autoStatus: TextView? = null
     private val autoRunnable = object : Runnable {
         override fun run() {
@@ -521,7 +523,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                     val url = URL(BACKEND + "/api/screen/analyze")
                     val conn = url.openConnection() as HttpURLConnection
                     conn.requestMethod = "POST"
-                    conn.connectTimeout = 10000; conn.readTimeout = 25000
+                    conn.connectTimeout = 10000; conn.readTimeout = 40000
                     conn.doOutput = true
                     conn.setRequestProperty("Content-Type", "application/json")
                     val question = when (mode) {
@@ -537,6 +539,7 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                         .put("frame_age_ms", frameAgeMs)
                         .put("pair_hint", lastPair)
                         .put("pair_hint_age_ms", if (lastPairAtMs > 0) System.currentTimeMillis() - lastPairAtMs else -1)
+                        .put("last_reply_norm", if (auto) lastReplyNorm else "")
                         .toString()
                     OutputStreamWriter(conn.outputStream, "UTF-8").use { it.write(body) }
                     val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
@@ -549,6 +552,8 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                         getSharedPreferences("pa", Context.MODE_PRIVATE).edit()
                             .putString("pa_last_pair", lastPair).putLong("pa_last_pair_at", lastPairAtMs).apply() }
                     voiceReply = json.optString("voice_reply")
+                    if (json.optBoolean("duplicate", false)) voiceReply = ""
+                    val rn = json.optString("reply_norm"); if (rn.isNotBlank()) lastReplyNorm = rn
                     val screenMeta = json.optJSONObject("screen")
                     lastCode = screenMeta?.optString("code") ?: ""
                     lastScreenType = screenMeta?.optString("screen_type") ?: "other"
@@ -570,15 +575,18 @@ class OverlayService : Service(), TextToSpeech.OnInitListener {
                 if (auto) scheduleAuto(if (saver) 30000L else 12000L)
                 return@thread
             }
-            lastReply = finalText
-            showPanel(finalText, lastCode, lastScreenType)
+            val panelNorm = finalText.lowercase().replace(Regex("\\s+"), " ").trim()
+            val samePanel = auto && panelNorm == lastPanelNorm
+            lastReply = finalText; lastPanelNorm = panelNorm
+            if (!samePanel) showPanel(finalText, lastCode, lastScreenType)
             val toSpeak = if (!voiceReply.isNullOrBlank()) voiceReply!! else finalText
             // v3.6.5: auto mode never repeats the same wait/flat line aloud.
             val nowMs = System.currentTimeMillis()
-            val repeatWait = auto && toSpeak == lastSpokenVoice &&
-                (toSpeak.contains("ধরো না") || toSpeak.contains("ফ্রেম আসেনি") || toSpeak.contains("অপেক্ষা")) &&
-                nowMs - lastSpokenAtMs < 180000
-            if (!repeatWait) { speak(toSpeak); lastSpokenVoice = toSpeak; lastSpokenAtMs = nowMs }
+            val normSpeak = toSpeak.lowercase().replace(Regex("[^\\p{L}\\p{N} ]"), "").replace(Regex("\\s+"), " ").trim()
+            val normLast = lastSpokenVoice.lowercase().replace(Regex("[^\\p{L}\\p{N} ]"), "").replace(Regex("\\s+"), " ").trim()
+            // v3.6.7: auto never repeats same message/voice within 5 min (any type)
+            val repeatWait = auto && normSpeak.isNotBlank() && normSpeak == normLast && nowMs - lastSpokenAtMs < 300000
+            if (!repeatWait && toSpeak.isNotBlank()) { speak(toSpeak); lastSpokenVoice = toSpeak; lastSpokenAtMs = nowMs }
             if (auto) {
                 // Align to just after next candle close when backend knows
                 // timeframe; saver waits at least ~45s (next boundary after).
